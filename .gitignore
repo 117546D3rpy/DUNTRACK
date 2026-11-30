@@ -16,3 +16,7 @@ tmp_*
 # Индексы локальной скилл-инфраструктуры
 skills-lock.json
 skills_index.json
+
+# Выгрузка карточек и кэш Python (пересобирается скриптами в tools/)
+tools/ttg/
+tools/__pycache__/

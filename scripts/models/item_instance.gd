@@ -344,6 +344,9 @@ static func _effect_bonus(item: ItemInstance, target: String) -> int:
 					int(item.effects.get("damage_bonus", 0)))
 		"armor":
 			return int(item.effects.get("ac_bonus", 0))
+		"shield":
+			## У щита уже есть собственный +2 к КД; улучшение считается сверх него.
+			return maxi(0, int(item.effects.get("ac_bonus", 0)) - 2)
 		"focus":
 			return int(item.effects.get("spell_attack_bonus", 0))
 	return 0
@@ -428,6 +431,9 @@ func apply_modifier(modifier: Dictionary, source: Dictionary = {}) -> void:
 				effects["damage_bonus"] = effective
 			"armor":
 				effects["ac_bonus"] = effective
+			"shield":
+				## Базовый щит даёт +2; магический бонус добавляется к нему.
+				effects["ac_bonus"] = 2 + effective
 			"focus":
 				effects["spell_attack_bonus"] = effective
 		bonus_text = " +%d" % effective

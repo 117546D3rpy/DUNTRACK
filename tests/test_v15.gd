@@ -23,13 +23,79 @@ func _modifier(db: ItemDB, name: String) -> Dictionary:
 func test_modifier_entries_are_marked() -> bool:
 	var db := _db()
 	for name in ["Оружие +1", "Оружие +2", "Оружие +3", "Доспех +1", "Доспех +2",
-			"Доспех +3", "Боеприпасы +1", "Жестокое оружие",
-			"Волшебная палочка боевого мага +1", "Адамантиновый доспех",
-			"Мифрильный доспех", "Доспех сопротивления", "Доспех уязвимости"]:
+			"Доспех +3", "Щит +1", "Щит +2", "Щит +3", "Боеприпасы +1",
+			"Жестокое оружие", "Волшебная палочка боевого мага +1",
+			"Адамантовое оружие", "Адамантиновый доспех", "Мифрильный доспех",
+			"Доспех сопротивления", "Доспех уязвимости"]:
 		var entry := db.find_exact(name)
 		assert_false(entry.is_empty(), "в словаре есть «%s»" % name)
 		assert_false(ItemInstance.modifier_of(entry).is_empty(),
 				"«%s» помечен модификатором" % name)
+	return true
+
+
+func test_every_modifier_applies_to_a_base() -> bool:
+	var db := _db()
+	var bases := {
+		"weapon": "Рапира",
+		"armor": "Кольчуга",
+		"shield": "Щит",
+		"ammo": "Стрелы (20)",
+		"focus": "Волшебная палочка",
+	}
+	var total := 0
+	var checked := 0
+	for entry in db.items:
+		if not (entry is Dictionary):
+			continue
+		var modifier := ItemInstance.modifier_of(entry)
+		if modifier.is_empty():
+			continue
+		total += 1
+		var target := str(modifier.get("target", ""))
+		assert_true(bases.has(target),
+				"у «%s» известная цель улучшения: %s" % [entry.get("name", ""), target])
+		if not bases.has(target):
+			continue
+		var base_entry: Dictionary = db.find_exact(str(bases[target]))
+		assert_false(base_entry.is_empty(), "есть база для цели " + target)
+		if base_entry.is_empty():
+			continue
+		var item := ItemInstance.from_db(base_entry)
+		var before_name := item.name
+		var before_attack := int(item.effects.get("attack_bonus", 0))
+		var before_damage := int(item.effects.get("damage_bonus", 0))
+		var before_ac := int(item.effects.get("ac_bonus", 0))
+		var before_spell := int(item.effects.get("spell_attack_bonus", 0))
+		item.apply_modifier(modifier, entry)
+		var changed := item.name != before_name \
+				or int(item.effects.get("attack_bonus", 0)) != before_attack \
+				or int(item.effects.get("damage_bonus", 0)) != before_damage \
+				or int(item.effects.get("ac_bonus", 0)) != before_ac \
+				or int(item.effects.get("spell_attack_bonus", 0)) != before_spell \
+				or item.attunement or item.charges is Dictionary
+		assert_true(changed, "улучшение «%s» применилось к «%s»" %
+				[entry.get("name", ""), item.name])
+		var bonus := int(modifier.get("bonus", 0))
+		if bonus > 0:
+			match target:
+				"weapon", "ammo":
+					assert_eq(int(item.effects.get("attack_bonus", 0)), bonus,
+							"«%s»: бонус к атаке" % entry.get("name", ""))
+					assert_eq(int(item.effects.get("damage_bonus", 0)), bonus,
+							"«%s»: бонус к урону" % entry.get("name", ""))
+				"armor":
+					assert_eq(int(item.effects.get("ac_bonus", 0)), bonus,
+							"«%s»: бонус к КД" % entry.get("name", ""))
+				"shield":
+					assert_eq(int(item.effects.get("ac_bonus", 0)), 2 + bonus,
+							"«%s»: щит +2 и магический бонус" % entry.get("name", ""))
+				"focus":
+					assert_eq(int(item.effects.get("spell_attack_bonus", 0)), bonus,
+							"«%s»: бонус к атаке заклинаний" % entry.get("name", ""))
+		checked += 1
+	assert_true(total >= 50, "в словаре достаточно улучшений: %d" % total)
+	assert_eq(checked, total, "проверены все улучшения")
 	return true
 
 
@@ -103,7 +169,7 @@ func test_armor_bonus_and_templates() -> bool:
 
 	var plate := _base(db, "Латный доспех")
 	plate.apply_modifier(ItemInstance.modifier_of(adamantine), adamantine)
-	assert_eq(plate.name, "Адамантиновый латный доспех", "мужской род")
+	assert_eq(plate.name, "Адамантиновые латы", "множественное число сайта")
 
 	var legs := _base(db, "Полулаты")
 	legs.apply_modifier(ItemInstance.modifier_of(adamantine), adamantine)
@@ -123,12 +189,12 @@ func test_armor_bonus_and_templates() -> bool:
 
 func test_focus_bonus_goes_to_spell_attack() -> bool:
 	var db := _db()
-	var staff := _base(db, "Посох")
-	assert_true(staff.is_focus(), "посох — базовый фокус")
+	var staff := _base(db, "Волшебная палочка")
+	assert_true(staff.is_focus(), "палочка — базовый фокус")
 	var source := _modifier(db, "Волшебная палочка боевого мага +2")
 	staff.apply_modifier(ItemInstance.modifier_of(source), source)
 
-	assert_eq(staff.name, "Посох боевого мага +2", "название фокуса")
+	assert_eq(staff.name, "Волшебная палочка боевого мага +2", "название фокуса")
 	assert_eq(int(staff.effects.get("spell_attack_bonus", 0)), 2, "бонус к атаке заклинанием")
 	assert_eq(int(staff.effects.get("attack_bonus", 0)), 0, "оружие не затронуто")
 	assert_eq(int(staff.effects.get("damage_bonus", 0)), 0, "урон оружия не затронут")
@@ -150,10 +216,10 @@ func test_modifier_rejects_wrong_base() -> bool:
 	rapier.apply_modifier(ItemInstance.modifier_of(armor_modifier), armor_modifier)
 	assert_eq(rapier.name, "Рапира", "доспех не применяется к оружию")
 
-	var staff := _base(db, "Посох")
+	var staff := _base(db, "Волшебная палочка")
 	var weapon_modifier := _modifier(db, "Оружие +1")
 	staff.apply_modifier(ItemInstance.modifier_of(weapon_modifier), weapon_modifier)
-	assert_eq(staff.name, "Посох", "оружие не применяется к фокусу")
+	assert_eq(staff.name, "Волшебная палочка", "оружие не применяется к фокусу")
 	return true
 
 

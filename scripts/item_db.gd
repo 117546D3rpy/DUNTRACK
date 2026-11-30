@@ -1,9 +1,9 @@
 class_name ItemDB
 extends RefCounted
-## Словарь предметов SRD 5.1 (data/items_ru.json): загрузка, нормализация,
-## поиск с подсказками и валидация состава.
+## Словарь предметов (data/items.json): карточки 5e14.ttg.club в формате API
+## плюс вычисленный блок "_app". Загрузка, поиск с подсказками и валидация.
 
-const DEFAULT_PATH := "res://data/items_ru.json"
+const DEFAULT_PATH := "res://data/items.json"
 
 var items: Array = []
 var load_error: String = ""
@@ -43,17 +43,45 @@ func load_file(path: String = DEFAULT_PATH) -> bool:
 		load_error = "ожидался JSON-массив"
 		push_error("ItemDB: " + load_error)
 		return false
-	items = parsed
-	for raw in items:
+	for raw in parsed:
 		if not (raw is Dictionary):
 			continue
-		var item_id := str(raw.get("id", ""))
+		var entry := _entry_of(raw)
+		if entry.is_empty():
+			continue
+		items.append(entry)
+		var item_id := str(entry.get("id", ""))
 		if not item_id.is_empty():
-			_by_id[item_id] = raw
-		var normalized := normalize(str(raw.get("name", "")))
-		if not normalized.is_empty():
-			_by_norm[normalized] = raw
+			_by_id[item_id] = entry
+		_index_name(str(entry.get("name", "")), entry)
+		_index_name(str(entry.get("name_eng", "")), entry)
+		var aliases: Variant = entry.get("aliases")
+		if aliases is Array:
+			for alias in aliases:
+				_index_name(str(alias), entry)
 	return true
+
+
+## Карточка сайта: берём вычисленный блок "_app", служебные поля — снаружи.
+## Старый формат (плоский словарь с "name": String) тоже поддерживается.
+func _entry_of(raw: Dictionary) -> Dictionary:
+	var app: Variant = raw.get("_app")
+	if app is Dictionary:
+		var entry: Dictionary = (app as Dictionary).duplicate(true)
+		entry["section"] = str(raw.get("_section", ""))
+		entry["slug"] = str(raw.get("_slug", ""))
+		entry["homebrew"] = bool(raw.get("homebrew", false))
+		return entry
+	if raw.get("name") is String:
+		return raw
+	return {}
+
+
+func _index_name(value: String, entry: Dictionary) -> void:
+	var normalized := normalize(value)
+	if normalized.is_empty() or _by_norm.has(normalized):
+		return
+	_by_norm[normalized] = entry
 
 
 func count() -> int:
@@ -82,12 +110,20 @@ func search(query: String, limit: int = 8) -> Array:
 	for raw in items:
 		if not (raw is Dictionary):
 			continue
-		var candidate := normalize(str(raw.get("name", "")))
-		if candidate.is_empty():
-			continue
-		if candidate.begins_with(normalized):
+		var starts := false
+		var inside := false
+		for candidate in _candidates(raw):
+			var value := normalize(candidate)
+			if value.is_empty():
+				continue
+			if value.begins_with(normalized):
+				starts = true
+				break
+			if value.contains(normalized):
+				inside = true
+		if starts:
 			prefix.append(raw)
-		elif candidate.contains(normalized):
+		elif inside:
 			contains.append(raw)
 	prefix.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var left := str(a.get("name", ""))
@@ -105,6 +141,15 @@ func search(query: String, limit: int = 8) -> Array:
 		if result.size() >= limit:
 			return result
 		result.append(raw)
+	return result
+
+
+func _candidates(entry: Dictionary) -> Array:
+	var result: Array = [str(entry.get("name", "")), str(entry.get("name_eng", ""))]
+	var aliases: Variant = entry.get("aliases")
+	if aliases is Array:
+		for alias in aliases:
+			result.append(str(alias))
 	return result
 
 
@@ -144,16 +189,15 @@ func validate() -> Array:
 			issues.append("дубликат id: " + item_id)
 		else:
 			ids[item_id] = true
+		if category.is_empty():
+			issues.append("пустая категория: " + name)
+		var tags: Variant = raw.get("tags")
+		if not (tags is Array) or (tags as Array).is_empty():
+			issues.append("нет тегов: " + name)
 		if category == "magic":
 			magic_count += 1
-			if raw.get("attunement") == null:
-				issues.append("нет флага настройки: " + name)
 		else:
 			normal_count += 1
-			if raw.get("weight_lb") == null:
-				issues.append("нет веса: " + name)
-			if raw.get("price_cp") == null:
-				issues.append("нет цены: " + name)
 	if normal_count < 100:
 		issues.append("обычных предметов меньше 100: %d" % normal_count)
 	if magic_count < 150:
