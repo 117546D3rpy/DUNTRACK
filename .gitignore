@@ -12,3 +12,7 @@ build/
 # Временные файлы
 tmp_*
 *.tmp
+
+# Индексы локальной скилл-инфраструктуры
+skills-lock.json
+skills_index.json
