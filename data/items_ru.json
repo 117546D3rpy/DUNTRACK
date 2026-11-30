@@ -21,7 +21,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Простое оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "kinzhal",
@@ -45,7 +50,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Простое оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "palitsa",
@@ -69,7 +79,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Простое оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "ruchnoy_topor",
@@ -93,7 +108,13 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Простое оружие",
+   "Рукопашное оружие",
+   "Бросаемое"
+  ]
  },
  {
   "id": "pilum",
@@ -117,7 +138,13 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Простое оружие",
+   "Рукопашное оружие",
+   "Бросаемое"
+  ]
  },
  {
   "id": "legkiy_molot",
@@ -141,7 +168,13 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Простое оружие",
+   "Рукопашное оружие",
+   "Бросаемое"
+  ]
  },
  {
   "id": "bulava",
@@ -165,7 +198,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Простое оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "boevoy_posokh",
@@ -189,7 +227,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Простое оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "serp",
@@ -213,7 +256,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Простое оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "kope",
@@ -237,7 +285,13 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Простое оружие",
+   "Рукопашное оружие",
+   "Бросаемое"
+  ]
  },
  {
   "id": "arbalet_legkiy",
@@ -261,7 +315,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Простое оружие",
+   "Дальнобойное оружие"
+  ]
  },
  {
   "id": "drotik",
@@ -285,7 +344,13 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Простое оружие",
+   "Дальнобойное оружие",
+   "Бросаемое"
+  ]
  },
  {
   "id": "korotkiy_luk",
@@ -309,7 +374,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Простое оружие",
+   "Дальнобойное оружие"
+  ]
  },
  {
   "id": "prashcha",
@@ -333,7 +403,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Простое оружие",
+   "Дальнобойное оружие"
+  ]
  },
  {
   "id": "boevoy_topor",
@@ -357,7 +432,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "tsep",
@@ -381,7 +461,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "glefa",
@@ -405,7 +490,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "dvuruchnyy_topor",
@@ -429,7 +519,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "dvuruchnyy_mech",
@@ -453,7 +548,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "alebarda",
@@ -477,7 +577,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "kavaleriyskoe_kope",
@@ -501,7 +606,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "dlinnyy_mech",
@@ -525,7 +635,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "molot",
@@ -549,7 +664,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "morgenshtern",
@@ -573,7 +693,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "pika",
@@ -597,7 +722,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "rapira",
@@ -621,7 +751,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "skimitar",
@@ -645,7 +780,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "korotkiy_mech",
@@ -669,7 +809,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "trezubets",
@@ -693,7 +838,13 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие",
+   "Бросаемое"
+  ]
  },
  {
   "id": "boevaya_kirka",
@@ -717,7 +868,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "boevoy_molot",
@@ -741,7 +897,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "knut",
@@ -765,7 +926,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "dukhovaya_trubka",
@@ -789,7 +955,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Дальнобойное оружие"
+  ]
  },
  {
   "id": "arbalet_ruchnoy",
@@ -813,7 +984,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Дальнобойное оружие"
+  ]
  },
  {
   "id": "arbalet_tyazhelyy",
@@ -837,7 +1013,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Дальнобойное оружие"
+  ]
  },
  {
   "id": "dlinnyy_luk",
@@ -861,7 +1042,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Дальнобойное оружие"
+  ]
  },
  {
   "id": "set",
@@ -885,7 +1071,13 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Дальнобойное оружие",
+   "Бросаемое"
+  ]
  },
  {
   "id": "steganyy_dospekh",
@@ -909,7 +1101,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Доспех",
+   "Лёгкий доспех"
+  ]
  },
  {
   "id": "kozhanyy_dospekh",
@@ -933,7 +1129,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Доспех",
+   "Лёгкий доспех"
+  ]
  },
  {
   "id": "klepanyy_kozhanyy_dospekh",
@@ -957,7 +1157,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Доспех",
+   "Лёгкий доспех"
+  ]
  },
  {
   "id": "zasada",
@@ -981,7 +1185,11 @@
    "dex_cap": 2,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Доспех",
+   "Средний доспех"
+  ]
  },
  {
   "id": "kolchuzhnaya_rubakha",
@@ -1005,7 +1213,11 @@
    "dex_cap": 2,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Доспех",
+   "Средний доспех"
+  ]
  },
  {
   "id": "cheshuychatyy",
@@ -1029,7 +1241,11 @@
    "dex_cap": 2,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Доспех",
+   "Средний доспех"
+  ]
  },
  {
   "id": "kirasa",
@@ -1053,7 +1269,11 @@
    "dex_cap": 2,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Доспех",
+   "Средний доспех"
+  ]
  },
  {
   "id": "polulaty",
@@ -1077,7 +1297,11 @@
    "dex_cap": 2,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Доспех",
+   "Средний доспех"
+  ]
  },
  {
   "id": "kolechnyy",
@@ -1101,7 +1325,11 @@
    "dex_cap": 0,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Доспех",
+   "Тяжёлый доспех"
+  ]
  },
  {
   "id": "kolchuga",
@@ -1125,7 +1353,11 @@
    "dex_cap": 0,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Доспех",
+   "Тяжёлый доспех"
+  ]
  },
  {
   "id": "plastinchatyy_dospekh",
@@ -1149,7 +1381,11 @@
    "dex_cap": 0,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Доспех",
+   "Тяжёлый доспех"
+  ]
  },
  {
   "id": "latnyy_dospekh",
@@ -1173,7 +1409,11 @@
    "dex_cap": 0,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Доспех",
+   "Тяжёлый доспех"
+  ]
  },
  {
   "id": "shchit",
@@ -1197,7 +1437,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Щит"
+  ]
  },
  {
   "id": "strely_20",
@@ -1221,7 +1464,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Боеприпасы"
+  ]
  },
  {
   "id": "igly_dlya_trubki_50",
@@ -1245,7 +1491,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Боеприпасы"
+  ]
  },
  {
   "id": "arbaletnye_bolty_20",
@@ -1269,7 +1518,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Боеприпасы"
+  ]
  },
  {
   "id": "snaryady_dlya_prashchi_20",
@@ -1293,7 +1545,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Боеприпасы"
+  ]
  },
  {
   "id": "kristall",
@@ -1317,7 +1572,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "focus": true,
+  "tags": [
+   "Магическая фокусировка",
+   "Снаряжение"
+  ]
  },
  {
   "id": "shar",
@@ -1341,7 +1601,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "focus": true,
+  "tags": [
+   "Магическая фокусировка",
+   "Снаряжение"
+  ]
  },
  {
   "id": "zhezl",
@@ -1365,7 +1630,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "focus": true,
+  "tags": [
+   "Магическая фокусировка",
+   "Снаряжение"
+  ]
  },
  {
   "id": "posokh",
@@ -1389,7 +1659,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "focus": true,
+  "tags": [
+   "Магическая фокусировка",
+   "Снаряжение"
+  ]
  },
  {
   "id": "palochka",
@@ -1413,7 +1688,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "focus": true,
+  "tags": [
+   "Магическая фокусировка",
+   "Снаряжение"
+  ]
  },
  {
   "id": "vetochka_omely",
@@ -1437,7 +1717,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "focus": true,
+  "tags": [
+   "Фокусировка друидов",
+   "Снаряжение"
+  ]
  },
  {
   "id": "totem",
@@ -1461,7 +1746,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "focus": true,
+  "tags": [
+   "Фокусировка друидов",
+   "Снаряжение"
+  ]
  },
  {
   "id": "derevyannyy_posokh",
@@ -1485,7 +1775,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "focus": true,
+  "tags": [
+   "Фокусировка друидов",
+   "Снаряжение"
+  ]
  },
  {
   "id": "tisovaya_palochka",
@@ -1509,7 +1804,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "focus": true,
+  "tags": [
+   "Фокусировка друидов",
+   "Снаряжение"
+  ]
  },
  {
   "id": "amulet",
@@ -1533,7 +1833,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "focus": true,
+  "tags": [
+   "Священный символ",
+   "Снаряжение"
+  ]
  },
  {
   "id": "emblema",
@@ -1557,7 +1862,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Священный символ",
+   "Снаряжение"
+  ]
  },
  {
   "id": "relikvariy",
@@ -1581,7 +1890,12 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "focus": true,
+  "tags": [
+   "Священный символ",
+   "Снаряжение"
+  ]
  },
  {
   "id": "svyataya_voda_flyaga",
@@ -1605,7 +1919,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Товары",
+   "Снаряжение"
+  ]
  },
  {
   "id": "schety",
@@ -1629,7 +1947,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kislota_flakon",
@@ -1653,7 +1974,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Товары",
+   "Снаряжение"
+  ]
  },
  {
   "id": "alkhimicheskiy_ogon_flyaga",
@@ -1677,7 +2002,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Товары",
+   "Снаряжение"
+  ]
  },
  {
   "id": "protivoyadie_flakon",
@@ -1701,7 +2030,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Яды и противоядия",
+   "Снаряжение"
+  ]
  },
  {
   "id": "ryukzak",
@@ -1725,7 +2058,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры",
+   "Снаряжение"
+  ]
  },
  {
   "id": "metallicheskie_shariki_1_000_sht_v_sumke",
@@ -1749,7 +2086,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "bochka",
@@ -1773,7 +2113,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры",
+   "Снаряжение"
+  ]
  },
  {
   "id": "korzina",
@@ -1797,7 +2141,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры",
+   "Снаряжение"
+  ]
  },
  {
   "id": "spalnik",
@@ -1821,7 +2169,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kolokolchik",
@@ -1845,7 +2196,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "odeyalo",
@@ -1869,7 +2223,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "blok_i_lebedka",
@@ -1893,7 +2250,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kniga",
@@ -1917,7 +2277,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "butylka_steklyannaya",
@@ -1941,7 +2304,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры",
+   "Снаряжение"
+  ]
  },
  {
   "id": "vedro",
@@ -1965,7 +2332,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры",
+   "Снаряжение"
+  ]
  },
  {
   "id": "kaltropy_20_shtuk_v_sumke",
@@ -1989,7 +2360,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "svecha",
@@ -2013,7 +2387,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Освещение",
+   "Снаряжение"
+  ]
  },
  {
   "id": "konteyner_dlya_arbaletnykh_boltov",
@@ -2037,7 +2415,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры",
+   "Снаряжение"
+  ]
  },
  {
   "id": "tubus_dlya_svitkov_ili_kart",
@@ -2061,7 +2443,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры",
+   "Снаряжение"
+  ]
  },
  {
   "id": "tsep_10_futov",
@@ -2085,7 +2471,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "mel_1_kusochek",
@@ -2109,7 +2498,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "sunduk",
@@ -2133,7 +2525,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры",
+   "Снаряжение"
+  ]
  },
  {
   "id": "nabor_verkholaza",
@@ -2157,7 +2553,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Наборы",
+   "Снаряжение"
+  ]
  },
  {
   "id": "odezhda_obychnaya",
@@ -2181,7 +2581,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда",
+   "Снаряжение"
+  ]
  },
  {
   "id": "odezhda_stsenicheskiy_kostyum",
@@ -2205,7 +2609,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда",
+   "Снаряжение"
+  ]
  },
  {
   "id": "odezhda_paradnaya",
@@ -2229,7 +2637,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда",
+   "Снаряжение"
+  ]
  },
  {
   "id": "odezhda_dorozhnaya",
@@ -2253,7 +2665,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда",
+   "Снаряжение"
+  ]
  },
  {
   "id": "meshochek_s_komponentami",
@@ -2277,7 +2693,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры",
+   "Снаряжение"
+  ]
  },
  {
   "id": "lomik",
@@ -2301,7 +2721,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "rybolovnye_snasti",
@@ -2325,7 +2748,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "flyazhka_ili_kruzhka",
@@ -2349,7 +2775,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры",
+   "Снаряжение"
+  ]
  },
  {
   "id": "kryuk_koshka",
@@ -2373,7 +2803,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "molot_kuznechnyy",
@@ -2397,7 +2830,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "nabor_lekarya",
@@ -2421,7 +2857,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Наборы",
+   "Снаряжение"
+  ]
  },
  {
   "id": "pesochnye_chasy",
@@ -2445,7 +2885,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "okhotnichiy_kapkan",
@@ -2469,7 +2912,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "chernila_butylochka_1_untsiya_30_gramm",
@@ -2493,7 +2939,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Товары",
+   "Снаряжение"
+  ]
  },
  {
   "id": "pischee_pero",
@@ -2517,7 +2967,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Товары",
+   "Снаряжение"
+  ]
  },
  {
   "id": "kuvshin_ili_grafin",
@@ -2541,7 +2995,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры",
+   "Снаряжение"
+  ]
  },
  {
   "id": "lestnitsa_10_futov",
@@ -2565,7 +3023,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "lampa",
@@ -2589,7 +3050,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Освещение",
+   "Снаряжение"
+  ]
  },
  {
   "id": "fonar_bychiy_glaz",
@@ -2613,7 +3078,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Освещение",
+   "Снаряжение"
+  ]
  },
  {
   "id": "fonar_zakrytyy",
@@ -2637,7 +3106,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Освещение",
+   "Снаряжение"
+  ]
  },
  {
   "id": "zamok",
@@ -2661,7 +3134,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "uvelichitelnoe_steklo",
@@ -2685,7 +3161,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kandaly",
@@ -2709,7 +3188,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "stolovyy_nabor",
@@ -2733,7 +3215,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "zerkalo_stalnoe",
@@ -2757,7 +3242,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "maslo_kolba",
@@ -2781,7 +3269,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Товары",
+   "Снаряжение"
+  ]
  },
  {
   "id": "bumaga_odin_list",
@@ -2805,7 +3297,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Товары",
+   "Снаряжение"
+  ]
  },
  {
   "id": "pergament_odin_list",
@@ -2829,7 +3325,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Товары",
+   "Снаряжение"
+  ]
  },
  {
   "id": "dukhi_flakon",
@@ -2853,7 +3353,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Товары",
+   "Снаряжение"
+  ]
  },
  {
   "id": "kirka_gornyatskaya",
@@ -2877,7 +3381,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "shlyambur",
@@ -2901,7 +3408,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "yad_bazovyy_flakon",
@@ -2925,7 +3435,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Яды и противоядия",
+   "Снаряжение"
+  ]
  },
  {
   "id": "shest_10_futov",
@@ -2949,7 +3463,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "gorshok_zheleznyy",
@@ -2973,7 +3490,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры",
+   "Снаряжение"
+  ]
  },
  {
   "id": "zele_lecheniya",
@@ -2997,7 +3518,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Еда и напитки",
+   "Снаряжение"
+  ]
  },
  {
   "id": "koshel",
@@ -3021,7 +3546,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры",
+   "Снаряжение"
+  ]
  },
  {
   "id": "kolchan",
@@ -3045,7 +3574,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры",
+   "Снаряжение"
+  ]
  },
  {
   "id": "taran_portativnyy",
@@ -3069,7 +3602,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Осадное снаряжение",
+   "Снаряжение"
+  ]
  },
  {
   "id": "ratsiony_1_den",
@@ -3093,7 +3630,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Еда и напитки",
+   "Снаряжение"
+  ]
  },
  {
   "id": "roby",
@@ -3117,7 +3658,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда",
+   "Снаряжение"
+  ]
  },
  {
   "id": "verevka_penkovaya_50_futov",
@@ -3141,7 +3686,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "verevka_shelkovaya_50_futov",
@@ -3165,7 +3713,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "meshok",
@@ -3189,7 +3740,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры",
+   "Снаряжение"
+  ]
  },
  {
   "id": "torgovye_vesy",
@@ -3213,7 +3768,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Товары",
+   "Снаряжение"
+  ]
  },
  {
   "id": "surguch",
@@ -3237,7 +3796,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Товары",
+   "Снаряжение"
+  ]
  },
  {
   "id": "lopata",
@@ -3261,7 +3824,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "signalnyy_svistok",
@@ -3285,7 +3851,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_pechatka",
@@ -3309,7 +3878,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Товары",
+   "Снаряжение"
+  ]
  },
  {
   "id": "mylo",
@@ -3333,7 +3906,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Товары",
+   "Снаряжение"
+  ]
  },
  {
   "id": "kniga_zaklinaniy",
@@ -3357,7 +3934,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "shipy_zheleznye_10",
@@ -3381,7 +3961,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "podzornaya_truba",
@@ -3405,7 +3988,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "palatka_dvukhmestnaya",
@@ -3429,7 +4015,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "trutnitsa",
@@ -3453,7 +4042,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "fakel",
@@ -3477,7 +4069,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Освещение",
+   "Снаряжение"
+  ]
  },
  {
   "id": "flakon",
@@ -3501,7 +4097,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры",
+   "Снаряжение"
+  ]
  },
  {
   "id": "burdyuk",
@@ -3525,7 +4125,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры",
+   "Снаряжение"
+  ]
  },
  {
   "id": "tochilnyy_kamen",
@@ -3549,7 +4153,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Товары",
+   "Снаряжение"
+  ]
  },
  {
   "id": "instrumenty_alkhimika",
@@ -3573,7 +4181,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Инструменты",
+   "Инструменты ремесленников"
+  ]
  },
  {
   "id": "instrumenty_pivovara",
@@ -3597,7 +4209,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Инструменты",
+   "Инструменты ремесленников"
+  ]
  },
  {
   "id": "instrumenty_kalligrafa",
@@ -3621,7 +4237,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Инструменты",
+   "Инструменты ремесленников"
+  ]
  },
  {
   "id": "instrumenty_plotnika",
@@ -3645,7 +4265,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Инструменты",
+   "Инструменты ремесленников"
+  ]
  },
  {
   "id": "instrumenty_kartografa",
@@ -3669,7 +4293,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Инструменты",
+   "Инструменты ремесленников"
+  ]
  },
  {
   "id": "instrumenty_sapozhnika",
@@ -3693,7 +4321,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Инструменты",
+   "Инструменты ремесленников"
+  ]
  },
  {
   "id": "instrumenty_povara",
@@ -3717,7 +4349,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Инструменты",
+   "Инструменты ремесленников"
+  ]
  },
  {
   "id": "instrumenty_stekloduva",
@@ -3741,7 +4377,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Инструменты",
+   "Инструменты ремесленников"
+  ]
  },
  {
   "id": "yuvelirnye_instrumenty",
@@ -3765,7 +4405,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Инструменты",
+   "Инструменты ремесленников"
+  ]
  },
  {
   "id": "instrumenty_kozhevnika",
@@ -3789,7 +4433,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Инструменты",
+   "Инструменты ремесленников"
+  ]
  },
  {
   "id": "instrumenty_kamenshchika",
@@ -3813,7 +4461,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Инструменты",
+   "Инструменты ремесленников"
+  ]
  },
  {
   "id": "instrumenty_khudozhnika",
@@ -3837,7 +4489,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Инструменты",
+   "Инструменты ремесленников"
+  ]
  },
  {
   "id": "instrumenty_gonchara",
@@ -3861,7 +4517,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Инструменты",
+   "Инструменты ремесленников"
+  ]
  },
  {
   "id": "instrumenty_kuznetsa",
@@ -3885,7 +4545,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Инструменты",
+   "Инструменты ремесленников"
+  ]
  },
  {
   "id": "instrumenty_zhestyanshchika",
@@ -3909,7 +4573,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Инструменты",
+   "Инструменты ремесленников"
+  ]
  },
  {
   "id": "instrumenty_tkacha",
@@ -3933,7 +4601,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Инструменты",
+   "Инструменты ремесленников"
+  ]
  },
  {
   "id": "instrumenty_rezchika_po_derevu",
@@ -3957,7 +4629,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Инструменты",
+   "Инструменты ремесленников"
+  ]
  },
  {
   "id": "nabor_dlya_grima",
@@ -3981,7 +4657,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Наборы"
+  ]
  },
  {
   "id": "nabor_dlya_falsifikatsii",
@@ -4005,7 +4684,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Наборы"
+  ]
  },
  {
   "id": "kosti",
@@ -4029,7 +4711,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Игровой набор"
+  ]
  },
  {
   "id": "karty",
@@ -4053,7 +4738,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Игровой набор"
+  ]
  },
  {
   "id": "volynka",
@@ -4077,7 +4765,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Муз. инструменты",
+   "Инструменты"
+  ]
  },
  {
   "id": "baraban",
@@ -4101,7 +4793,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Муз. инструменты",
+   "Инструменты"
+  ]
  },
  {
   "id": "tsimbaly",
@@ -4125,7 +4821,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Муз. инструменты",
+   "Инструменты"
+  ]
  },
  {
   "id": "fleyta",
@@ -4149,7 +4849,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Муз. инструменты",
+   "Инструменты"
+  ]
  },
  {
   "id": "lyutnya",
@@ -4173,7 +4877,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Муз. инструменты",
+   "Инструменты"
+  ]
  },
  {
   "id": "lira",
@@ -4197,7 +4905,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Муз. инструменты",
+   "Инструменты"
+  ]
  },
  {
   "id": "rozhok",
@@ -4221,7 +4933,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Муз. инструменты",
+   "Инструменты"
+  ]
  },
  {
   "id": "svirel",
@@ -4245,7 +4961,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Муз. инструменты",
+   "Инструменты"
+  ]
  },
  {
   "id": "shalmey",
@@ -4269,7 +4989,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Муз. инструменты",
+   "Инструменты"
+  ]
  },
  {
   "id": "viola",
@@ -4293,7 +5017,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Муз. инструменты",
+   "Инструменты"
+  ]
  },
  {
   "id": "nabor_travnika",
@@ -4317,7 +5045,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Наборы"
+  ]
  },
  {
   "id": "instrumenty_navigatora",
@@ -4341,7 +5072,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Инструменты",
+   "Инструменты ремесленников"
+  ]
  },
  {
   "id": "instrumenty_otravitelya",
@@ -4365,7 +5100,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Наборы"
+  ]
  },
  {
   "id": "vorovskie_instrumenty",
@@ -4389,7 +5127,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Инструменты"
+  ]
  },
  {
   "id": "upryazh_i_uzdechka",
@@ -4413,7 +5154,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Товары",
+   "Снаряжение"
+  ]
  },
  {
   "id": "povozka",
@@ -4437,7 +5182,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Транспорт (наземный)",
+   "Снаряжение"
+  ]
  },
  {
   "id": "telezhka",
@@ -4461,7 +5210,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Транспорт (наземный)",
+   "Снаряжение"
+  ]
  },
  {
   "id": "kolesnitsa",
@@ -4485,7 +5238,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Транспорт (наземный)",
+   "Снаряжение"
+  ]
  },
  {
   "id": "korm_v_den",
@@ -4509,7 +5266,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Еда и напитки",
+   "Снаряжение"
+  ]
  },
  {
   "id": "sani",
@@ -4533,7 +5294,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Транспорт (наземный)",
+   "Снаряжение"
+  ]
  },
  {
   "id": "konyushnya_v_den",
@@ -4557,7 +5322,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Товары",
+   "Снаряжение"
+  ]
  },
  {
   "id": "furgon",
@@ -4581,7 +5350,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Транспорт (наземный)",
+   "Снаряжение"
+  ]
  },
  {
   "id": "ekzoticheskoe",
@@ -4605,7 +5378,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Товары",
+   "Снаряжение"
+  ]
  },
  {
   "id": "voennoe",
@@ -4629,7 +5406,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Товары",
+   "Снаряжение"
+  ]
  },
  {
   "id": "gruzovoe",
@@ -4653,7 +5434,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Товары",
+   "Снаряжение"
+  ]
  },
  {
   "id": "ezdovoe",
@@ -4677,7 +5462,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Товары",
+   "Снаряжение"
+  ]
  },
  {
   "id": "sedelnye_sumki",
@@ -4701,7 +5490,11 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры",
+   "Снаряжение"
+  ]
  },
  {
   "id": "adamantinovyy_dospekh",
@@ -4725,7 +5518,19 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "modifier": {
+   "target": "armor",
+   "prefix_forms": {
+    "m": "Адамантиновый",
+    "f": "Адамантиновая",
+    "n": "Адамантиновое",
+    "pl": "Адамантиновые"
+   }
+  },
+  "tags": [
+   "Доспех"
+  ]
  },
  {
   "id": "boepripasy_1",
@@ -4749,7 +5554,14 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "modifier": {
+   "target": "ammo",
+   "bonus": 1
+  },
+  "tags": [
+   "Боеприпасы"
+  ]
  },
  {
   "id": "boepripasy_2",
@@ -4773,7 +5585,14 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "modifier": {
+   "target": "ammo",
+   "bonus": 2
+  },
+  "tags": [
+   "Боеприпасы"
+  ]
  },
  {
   "id": "boepripasy_3",
@@ -4797,13 +5616,20 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "modifier": {
+   "target": "ammo",
+   "bonus": 3
+  },
+  "tags": [
+   "Боеприпасы"
+  ]
  },
  {
   "id": "amulet_zdorovya",
   "name": "Амулет здоровья",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -4821,13 +5647,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "amulet_zashchity_ot_obnaruzheniya_i_poiska",
   "name": "Амулет защиты от обнаружения и поиска",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -4845,13 +5674,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "amulet_planov",
   "name": "Амулет планов",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -4869,13 +5701,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "zhivoy_shchit",
   "name": "Живой щит",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 6.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -4893,13 +5728,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Щит"
+  ]
  },
  {
   "id": "apparat_kvalisha",
   "name": "Аппарат Квалиша",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 500.0,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": false,
@@ -4917,7 +5755,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Транспорт (водный)"
+  ]
  },
  {
   "id": "dospekh_1",
@@ -4941,7 +5782,14 @@
    "dex_cap": null,
    "ac_bonus": 1,
    "dc_bonus": 0
-  }
+  },
+  "modifier": {
+   "target": "armor",
+   "bonus": 1
+  },
+  "tags": [
+   "Доспех"
+  ]
  },
  {
   "id": "dospekh_2",
@@ -4965,7 +5813,14 @@
    "dex_cap": null,
    "ac_bonus": 2,
    "dc_bonus": 0
-  }
+  },
+  "modifier": {
+   "target": "armor",
+   "bonus": 2
+  },
+  "tags": [
+   "Доспех"
+  ]
  },
  {
   "id": "dospekh_3",
@@ -4989,13 +5844,20 @@
    "dex_cap": null,
    "ac_bonus": 3,
    "dc_bonus": 0
-  }
+  },
+  "modifier": {
+   "target": "armor",
+   "bonus": 3
+  },
+  "tags": [
+   "Доспех"
+  ]
  },
  {
   "id": "dospekh_neuyazvimosti",
   "name": "Доспех неуязвимости",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 65.0,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -5013,7 +5875,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Доспех"
+  ]
  },
  {
   "id": "dospekh_soprotivleniya",
@@ -5037,7 +5902,14 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "modifier": {
+   "target": "armor",
+   "suffix": "сопротивления"
+  },
+  "tags": [
+   "Доспех"
+  ]
  },
  {
   "id": "dospekh_uyazvimosti",
@@ -5061,13 +5933,20 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "modifier": {
+   "target": "armor",
+   "suffix": "уязвимости"
+  },
+  "tags": [
+   "Доспех"
+  ]
  },
  {
   "id": "lovyashchiy_strely_shchit",
   "name": "Ловящий стрелы щит",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 6.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -5085,13 +5964,16 @@
    "dex_cap": null,
    "ac_bonus": 2,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Щит"
+  ]
  },
  {
   "id": "strela_ubiystva",
   "name": "Стрела убийства",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -5109,13 +5991,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Боеприпасы"
+  ]
  },
  {
   "id": "sumka_s_bobami",
   "name": "Сумка с бобами",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -5133,13 +6018,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры"
+  ]
  },
  {
   "id": "sumka_pozhiraniya",
   "name": "Сумка пожирания",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -5157,13 +6045,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры"
+  ]
  },
  {
   "id": "sumka_khraneniya",
   "name": "Сумка хранения",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 15.0,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -5181,13 +6072,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры"
+  ]
  },
  {
   "id": "sumka_fokusov",
   "name": "Сумка фокусов",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -5205,13 +6099,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры"
+  ]
  },
  {
   "id": "busina_sily",
   "name": "Бусина силы",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -5229,13 +6126,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "poyas_dvarfov",
   "name": "Пояс дварфов",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -5253,13 +6153,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "poyas_sily_kholmovogo_velikana",
   "name": "Пояс силы холмового великана",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -5277,13 +6180,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "poyas_sily_kamennogo_velikana",
   "name": "Пояс силы каменного великана",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -5301,13 +6207,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "poyas_sily_ledyanogo_velikana",
   "name": "Пояс силы ледяного великана",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -5325,13 +6234,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "poyas_sily_ognennogo_velikana",
   "name": "Пояс силы огненного великана",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -5349,13 +6261,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "poyas_sily_oblachnogo_velikana",
   "name": "Пояс силы облачного великана",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -5373,13 +6288,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "poyas_sily_grozovogo_velikana",
   "name": "Пояс силы грозового великана",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -5397,13 +6315,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "topor_berserka",
   "name": "Топор берсерка",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 4.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -5421,13 +6342,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Воинское оружие"
+  ]
  },
  {
   "id": "elfiyskie_sapogi",
   "name": "Эльфийские сапоги",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -5445,13 +6371,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "sapogi_levitatsii",
   "name": "Сапоги левитации",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -5469,13 +6398,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "sapogi_skorosti",
   "name": "Сапоги скорости",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -5493,13 +6425,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "sapogi_khodby_i_pryzhkov",
   "name": "Сапоги ходьбы и прыжков",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -5517,13 +6452,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "zapolyarnye_sapogi",
   "name": "Заполярные сапоги",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -5541,13 +6479,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "chasha_komandovaniya_vodyanymi_elementalyami",
   "name": "Чаша командования водяными элементалями",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 3.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -5565,13 +6506,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "naruchi_strelby_iz_luka",
   "name": "Наручи стрельбы из лука",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -5589,13 +6533,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "naruchi_zashchity",
   "name": "Наручи защиты",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -5613,13 +6560,16 @@
    "dex_cap": null,
    "ac_bonus": 2,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "zharovnya_komandovaniya_ognennymi_elementalyami",
   "name": "Жаровня командования огненными элементалями",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 5.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -5637,13 +6587,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "brosh_zashchity",
   "name": "Брошь защиты",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -5661,13 +6614,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "pomelo_poleta",
   "name": "Помело полёта",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 3.0,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -5685,13 +6641,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Транспорт (воздушный)"
+  ]
  },
  {
   "id": "svecha_molby",
   "name": "Свеча мольбы",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -5709,13 +6668,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Освещение"
+  ]
  },
  {
   "id": "plashch_sharlatana",
   "name": "Плащ шарлатана",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -5733,13 +6695,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "kover_samolet",
   "name": "Ковёр-самолёт",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 5.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -5757,13 +6722,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Транспорт (воздушный)"
+  ]
  },
  {
   "id": "kadilo_kontrolirovaniya_vozdushnykh_elementaley",
   "name": "Кадило контролирования воздушных элементалей",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -5781,13 +6749,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kolokolchik_otkryvaniya",
   "name": "Колокольчик открывания",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -5805,13 +6776,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "obruch_szhiganiya",
   "name": "Обруч сжигания",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -5829,13 +6803,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "plashch_pauka",
   "name": "Плащ паука",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -5853,13 +6830,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "plashch_uskolzaniya",
   "name": "Плащ ускользания",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -5877,13 +6857,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "elfiyskiy_plashch",
   "name": "Эльфийский плащ",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -5901,13 +6884,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "plashch_zashchity",
   "name": "Плащ защиты",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -5925,13 +6911,16 @@
    "dex_cap": null,
    "ac_bonus": 1,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "plashch_letuchey_myshi",
   "name": "Плащ летучей мыши",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -5949,13 +6938,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "plashch_skata",
   "name": "Плащ ската",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -5973,13 +6965,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "khrustalnyy_shar",
   "name": "Хрустальный шар",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -5997,13 +6992,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kub_silovogo_polya",
   "name": "Куб силового поля",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -6021,13 +7019,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kub_vrat",
   "name": "Куб врат",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": false,
@@ -6045,13 +7046,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kinzhal_yada",
   "name": "Кинжал яда",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -6069,13 +7073,19 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Простое оружие",
+   "Яды и противоядия"
+  ]
  },
  {
   "id": "tantsuyushchiy_mech",
   "name": "Танцующий меч",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 3.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -6093,13 +7103,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Воинское оружие"
+  ]
  },
  {
   "id": "grafin_beskonechnoy_vody",
   "name": "Графин бесконечной воды",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 2.0,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -6117,13 +7132,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры"
+  ]
  },
  {
   "id": "koloda_illyuziy",
   "name": "Колода иллюзий",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -6141,13 +7159,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Игровой набор"
+  ]
  },
  {
   "id": "koloda_mnogikh_veshchey",
   "name": "Колода многих вещей",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": false,
@@ -6165,13 +7186,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Игровой набор"
+  ]
  },
  {
   "id": "zashchitnik",
   "name": "Защитник",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 3.0,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -6189,13 +7213,18 @@
    "dex_cap": null,
    "ac_bonus": 2,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "demonicheskiy_dospekh",
   "name": "Демонический доспех",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 65.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -6213,13 +7242,18 @@
    "dex_cap": null,
    "ac_bonus": 1,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Доспех"
+  ]
  },
  {
   "id": "okovy_izmereniy",
   "name": "Оковы измерений",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -6237,13 +7271,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "dospekh_iz_drakoney_cheshui",
   "name": "Доспех из драконьей чешуи",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 45.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -6261,13 +7298,16 @@
    "dex_cap": null,
    "ac_bonus": 1,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Доспех"
+  ]
  },
  {
   "id": "ubiytsa_drakonov",
   "name": "Убийца драконов",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 3.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -6285,13 +7325,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "poroshok_ischeznoveniya",
   "name": "Порошок исчезновения",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -6309,13 +7354,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "poroshok_sukhosti",
   "name": "Порошок сухости",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -6333,13 +7381,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "poroshok_chikhaniya_i_udushya",
   "name": "Порошок чихания и удушья",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -6357,13 +7408,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "laty_dvarfov",
   "name": "Латы дварфов",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 65.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -6381,13 +7435,17 @@
    "dex_cap": null,
    "ac_bonus": 2,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Доспех",
+   "Тяжёлый доспех"
+  ]
  },
  {
   "id": "dvarfskiy_metatel",
   "name": "Дварфский метатель",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 2.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -6405,13 +7463,19 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие",
+   "Бросаемое"
+  ]
  },
  {
   "id": "kolchan_elonny",
   "name": "Колчан Элонны",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 2.0,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -6429,13 +7493,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры"
+  ]
  },
  {
   "id": "butylka_s_ifritom",
   "name": "Бутылка с ифритом",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -6453,13 +7520,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры"
+  ]
  },
  {
   "id": "kamen_elementalya",
   "name": "Камень элементаля",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -6477,13 +7547,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "elfiyskaya_kolchuga",
   "name": "Эльфийская кольчуга",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 20.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -6501,13 +7574,17 @@
    "dex_cap": null,
    "ac_bonus": 1,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Доспех",
+   "Тяжёлый доспех"
+  ]
  },
  {
   "id": "vechnodymyashchayasya_butylka",
   "name": "Вечнодымящаяся бутылка",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -6525,13 +7602,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры"
+  ]
  },
  {
   "id": "ochki_ocharovaniya",
   "name": "Очки очарования",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -6549,13 +7629,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "ochki_detalnogo_zreniya",
   "name": "Очки детального зрения",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -6573,13 +7656,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "ochki_orlinogo_zreniya",
   "name": "Очки орлиного зрения",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -6597,13 +7683,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "pero_kvalya",
   "name": "Перо Кваля",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -6621,13 +7710,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "bronzovyy_grifon_statuetka_chudesnoy_sily",
   "name": "Бронзовый грифон (Статуэтка чудесной силы)",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -6645,13 +7737,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "ebenovaya_mukha_statuetka_chudesnoy_sily",
   "name": "Эбеновая муха (Статуэтка чудесной силы)",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -6669,13 +7764,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kostyanye_kozly_statuetka_chudesnoy_sily",
   "name": "Костяные козлы (Статуэтка чудесной силы)",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -6693,13 +7791,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "mramornyy_slon_statuetka_chudesnoy_sily",
   "name": "Мраморный слон (Статуэтка чудесной силы)",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -6717,13 +7818,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "obsidianovyy_skakun_statuetka_chudesnoy_sily",
   "name": "Обсидиановый скакун (Статуэтка чудесной силы)",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -6741,13 +7845,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "oniksovaya_sobaka_statuetka_chudesnoy_sily",
   "name": "Ониксовая собака (Статуэтка чудесной силы)",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -6765,13 +7872,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "serpentinovaya_sova_statuetka_chudesnoy_sily",
   "name": "Серпентиновая сова (Статуэтка чудесной силы)",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -6789,13 +7899,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "serebryanyy_voron_statuetka_chudesnoy_sily",
   "name": "Серебряный ворон (Статуэтка чудесной силы)",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -6813,13 +7926,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "yazyk_plameni",
   "name": "Язык пламени",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 3.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -6837,13 +7953,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "skladnaya_lodka",
   "name": "Складная лодка",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 4.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -6861,13 +7982,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Транспорт (водный)"
+  ]
  },
  {
   "id": "moroznyy_klinok",
   "name": "Морозный клинок",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 3.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -6885,13 +8009,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Воинское оружие"
+  ]
  },
  {
   "id": "rukavitsy_sily_ogra",
   "name": "Рукавицы силы огра",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -6909,13 +8038,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "kamen_siyaniya",
   "name": "Камень сияния",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -6933,13 +8065,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kamen_zreniya",
   "name": "Камень зрения",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -6957,13 +8092,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "ubiytsa_velikanov",
   "name": "Убийца великанов",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 3.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -6981,13 +8119,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "krasivyy_proklepannyy_dospekh",
   "name": "Красивый проклёпанный доспех",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 13.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -7005,13 +8148,17 @@
    "dex_cap": null,
    "ac_bonus": 1,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Доспех",
+   "Лёгкий доспех"
+  ]
  },
  {
   "id": "perchatki_lovli_snaryadov",
   "name": "Перчатки ловли снарядов",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -7029,13 +8176,17 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Яды и противоядия",
+   "Одежда"
+  ]
  },
  {
   "id": "perchatki_plavaniya_i_lazaniya",
   "name": "Перчатки плавания и лазания",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -7053,13 +8204,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "nochnye_ochki",
   "name": "Ночные очки",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -7077,13 +8231,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "molot_groma",
   "name": "Молот грома",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 2.0,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": false,
@@ -7101,13 +8258,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Воинское оружие"
+  ]
  },
  {
   "id": "udobnyy_ryukzak_khevarda",
   "name": "Удобный рюкзак Хеварда",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 5.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -7125,13 +8287,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры"
+  ]
  },
  {
   "id": "shapka_maskirovki",
   "name": "Шапка маскировки",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -7149,13 +8314,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "povyazka_intellekta",
   "name": "Повязка интеллекта",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -7173,13 +8341,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "shlem_bleska",
   "name": "Шлем блеска",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -7197,13 +8368,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "shlem_ponimaniya_yazykov",
   "name": "Шлем понимания языков",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -7221,13 +8395,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "shlem_telepatii",
   "name": "Шлем телепатии",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -7245,13 +8422,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "shlem_teleportatsii",
   "name": "Шлем телепортации",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -7269,13 +8449,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "svyatoy_mstitel",
   "name": "Святой мститель",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 3.0,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -7293,13 +8476,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "rog_vzryva",
   "name": "Рог взрыва",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -7317,13 +8505,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Муз. инструменты"
+  ]
  },
  {
   "id": "rog_valgally",
   "name": "Рог Валгаллы",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -7341,13 +8532,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Муз. инструменты"
+  ]
  },
  {
   "id": "podkovy_vetra",
   "name": "Подковы ветра",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -7365,13 +8559,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "podkovy_skorosti",
   "name": "Подковы скорости",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -7389,13 +8586,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "nepodvizhnyy_zhezl",
   "name": "Неподвижный жезл",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 2.0,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -7413,13 +8613,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "mgnovennaya_krepost_daerna",
   "name": "Мгновенная крепость Даэрна",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -7437,13 +8640,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kamen_youn_pogloshchenie",
   "name": "Камень Йоун (Поглощение)",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -7461,13 +8667,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kamen_youn_provorstvo",
   "name": "Камень Йоун (Проворство)",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -7485,13 +8694,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kamen_youn_vospriyatie",
   "name": "Камень Йоун (Восприятие)",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -7509,13 +8721,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kamen_youn_stoykost",
   "name": "Камень Йоун (Стойкость)",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -7533,13 +8748,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kamen_youn_bolshoe_pogloshchenie",
   "name": "Камень Йоун (Большое поглощение)",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -7557,13 +8775,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kamen_youn_pronitsatelnost",
   "name": "Камень Йоун (Проницательность)",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -7581,13 +8802,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kamen_youn_rassudok",
   "name": "Камень Йоун (Рассудок)",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -7605,13 +8829,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kamen_youn_liderstvo",
   "name": "Камень Йоун (Лидерство)",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -7629,13 +8856,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kamen_youn_masterstvo",
   "name": "Камень Йоун (Мастерство)",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -7653,13 +8883,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kamen_youn_zashchita",
   "name": "Камень Йоун (Защита)",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -7677,13 +8910,16 @@
    "dex_cap": null,
    "ac_bonus": 1,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kamen_youn_regeneratsiya",
   "name": "Камень Йоун (Регенерация)",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -7701,13 +8937,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kamen_youn_rezerv",
   "name": "Камень Йоун (Резерв)",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -7725,13 +8964,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kamen_youn_sila",
   "name": "Камень Йоун (Сила)",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -7749,13 +8991,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kamen_youn_pitanie",
   "name": "Камень Йоун (Питание)",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -7773,13 +9018,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "zheleznye_lenty_bilarro",
   "name": "Железные ленты Биларро",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -7797,13 +9045,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "zheleznaya_flyaga",
   "name": "Железная фляга",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": false,
@@ -7821,13 +9072,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Контейнеры"
+  ]
  },
  {
   "id": "metatelnoe_kope_molnii",
   "name": "Метательное копьё молнии",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 2.0,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -7845,13 +9099,19 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Простое оружие",
+   "Бросаемое"
+  ]
  },
  {
   "id": "fonar_obnaruzheniya",
   "name": "Фонарь обнаружения",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 2.0,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -7869,13 +9129,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Освещение"
+  ]
  },
  {
   "id": "klinok_udachi",
   "name": "Клинок удачи",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 3.0,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -7893,13 +9156,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Воинское оружие"
+  ]
  },
  {
   "id": "bulava_raspada",
   "name": "Булава распада",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 4.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -7917,13 +9185,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Простое оружие"
+  ]
  },
  {
   "id": "bulava_kary",
   "name": "Булава кары",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 4.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -7941,13 +9214,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Простое оружие"
+  ]
  },
  {
   "id": "bulava_uzhasa",
   "name": "Булава ужаса",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 4.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -7965,13 +9243,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Простое оружие"
+  ]
  },
  {
   "id": "mantiya_soprotivleniya_zaklinaniyam",
   "name": "Мантия сопротивления заклинаниям",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -7989,13 +9272,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "spravochnik_telesnogo_zdorovya",
   "name": "Справочник телесного здоровья",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -8013,13 +9299,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "spravochnik_poleznykh_uprazhneniy",
   "name": "Справочник полезных упражнений",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -8037,13 +9326,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "spravochnik_po_golemam",
   "name": "Справочник по големам",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -8061,13 +9353,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "spravochnik_bystroty_deystviy",
   "name": "Справочник быстроты действий",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -8085,13 +9380,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "chudesnye_kraski_nolzura",
   "name": "Чудесные краски Нолзура",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -8109,13 +9407,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "medalon_mysley",
   "name": "Медальон мыслей",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -8133,13 +9434,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "zerkalo_pokhishcheniya_zhizni",
   "name": "Зеркало похищения жизни",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 50.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -8157,7 +9461,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "mifrilnyy_dospekh",
@@ -8181,13 +9488,25 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "modifier": {
+   "target": "armor",
+   "prefix_forms": {
+    "m": "Мифрильный",
+    "f": "Мифрильная",
+    "n": "Мифрильное",
+    "pl": "Мифрильные"
+   }
+  },
+  "tags": [
+   "Доспех"
+  ]
  },
  {
   "id": "ozherele_adaptatsii",
   "name": "Ожерелье адаптации",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -8205,13 +9524,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "ozherele_ognennykh_sharov",
   "name": "Ожерелье огненных шаров",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -8229,13 +9551,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "ozherele_molitvennykh_chetok",
   "name": "Ожерелье молитвенных чёток",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -8253,13 +9578,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "vor_devyati_zhizney",
   "name": "Вор девяти жизней",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 3.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -8277,13 +9605,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Воинское оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "maslo_efirnosti",
   "name": "Масло эфирности",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -8301,13 +9634,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "maslo_ostroty",
   "name": "Масло остроты",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -8325,13 +9661,17 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "maslo_uskolzaniya",
   "name": "Масло ускользания",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -8349,13 +9689,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "oko_drakona",
   "name": "Око Дракона",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "артефакт",
   "attunement": true,
@@ -8373,13 +9716,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "zhemchuzhina_sily",
   "name": "Жемчужина силы",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -8397,13 +9743,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "medalon_zdorovya",
   "name": "Медальон здоровья",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -8421,13 +9770,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "medalon_zashchity_ot_yada",
   "name": "Медальон защиты от яда",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -8445,13 +9797,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Яды и противоядия"
+  ]
  },
  {
   "id": "medalon_zatyagivayushchikhsya_ran",
   "name": "Медальон затягивающихся ран",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -8469,13 +9824,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "lyubovnoe_zele",
   "name": "Любовное зелье",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -8493,13 +9851,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Еда и напитки"
+  ]
  },
  {
   "id": "svirel_uzhasa",
   "name": "Свирель ужаса",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -8517,13 +9878,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Муз. инструменты"
+  ]
  },
  {
   "id": "svirel_kanalizatsii",
   "name": "Свирель канализации",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -8541,13 +9905,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Муз. инструменты"
+  ]
  },
  {
   "id": "latnyy_dospekh_efirnosti",
   "name": "Латный доспех эфирности",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 65.0,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -8565,13 +9932,17 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Доспех",
+   "Тяжёлый доспех"
+  ]
  },
  {
   "id": "perenosnaya_dyra",
   "name": "Переносная дыра",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -8589,13 +9960,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "zele_druzhby_s_zhivotnymi",
   "name": "Зелье дружбы с животными",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -8613,13 +9987,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Еда и напитки"
+  ]
  },
  {
   "id": "zele_yasnovideniya",
   "name": "Зелье ясновидения",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -8637,13 +10014,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Еда и напитки"
+  ]
  },
  {
   "id": "zele_lazaniya",
   "name": "Зелье лазания",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "обычный",
   "attunement": false,
@@ -8661,13 +10041,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Еда и напитки"
+  ]
  },
  {
   "id": "zele_umensheniya",
   "name": "Зелье уменьшения",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -8685,13 +10068,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Еда и напитки"
+  ]
  },
  {
   "id": "zele_poleta",
   "name": "Зелье полёта",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -8709,13 +10095,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Еда и напитки"
+  ]
  },
  {
   "id": "zele_gazoobraznoy_formy",
   "name": "Зелье газообразной формы",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -8733,13 +10122,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Еда и напитки"
+  ]
  },
  {
   "id": "zele_sily_kholmovogo_velikana",
   "name": "Зелье силы холмового великана",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -8757,13 +10149,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Еда и напитки"
+  ]
  },
  {
   "id": "zele_sily_kamennogo_velikana",
   "name": "Зелье силы каменного великана",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -8781,13 +10176,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Еда и напитки"
+  ]
  },
  {
   "id": "zele_sily_ledyanogo_velikana",
   "name": "Зелье силы ледяного великана",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -8805,13 +10203,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Еда и напитки"
+  ]
  },
  {
   "id": "zele_sily_ognennogo_velikana",
   "name": "Зелье силы огненного великана",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -8829,13 +10230,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Еда и напитки"
+  ]
  },
  {
   "id": "zele_sily_oblachnogo_velikana",
   "name": "Зелье силы облачного великана",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -8853,13 +10257,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Еда и напитки"
+  ]
  },
  {
   "id": "zele_sily_grozovogo_velikana",
   "name": "Зелье силы грозового великана",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": false,
@@ -8877,13 +10284,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Еда и напитки"
+  ]
  },
  {
   "id": "zele_uvelicheniya",
   "name": "Зелье увеличения",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -8901,13 +10311,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Еда и напитки"
+  ]
  },
  {
   "id": "zele_geroizma",
   "name": "Зелье героизма",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -8925,13 +10338,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Еда и напитки"
+  ]
  },
  {
   "id": "zele_nevidimosti",
   "name": "Зелье невидимости",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -8949,13 +10365,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Еда и напитки"
+  ]
  },
  {
   "id": "zele_chteniya_mysley",
   "name": "Зелье чтения мыслей",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -8973,13 +10392,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Еда и напитки"
+  ]
  },
  {
   "id": "zele_yada",
   "name": "Зелье яда",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -8997,13 +10419,17 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Еда и напитки",
+   "Яды и противоядия"
+  ]
  },
  {
   "id": "zele_soprotivleniya",
   "name": "Зелье сопротивления",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -9021,13 +10447,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Еда и напитки"
+  ]
  },
  {
   "id": "zele_skorosti",
   "name": "Зелье скорости",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -9045,13 +10474,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Еда и напитки"
+  ]
  },
  {
   "id": "zele_podvodnogo_dykhaniya",
   "name": "Зелье подводного дыхания",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -9069,13 +10501,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Еда и напитки"
+  ]
  },
  {
   "id": "maz_keogtoma",
   "name": "Мазь Кеогтома",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -9093,13 +10528,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_vliyaniya_na_zhivotnykh",
   "name": "Кольцо влияния на животных",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -9117,13 +10555,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_prizyva_dzhinna",
   "name": "Кольцо призыва джинна",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -9141,13 +10582,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_komandovaniya_vozdushnymi_elementalyami",
   "name": "Кольцо командования воздушными элементалями",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -9165,13 +10609,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_komandovaniya_zemlyanymi_elementalyami",
   "name": "Кольцо командования земляными элементалями",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -9189,13 +10636,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_komandovaniya_ognennymi_elementalyami",
   "name": "Кольцо командования огненными элементалями",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -9213,13 +10663,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_komandovaniya_vodyanymi_elementalyami",
   "name": "Кольцо командования водяными элементалями",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -9237,13 +10690,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_ukloneniya",
   "name": "Кольцо уклонения",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -9261,13 +10717,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_padeniya_peryshkom",
   "name": "Кольцо падения пёрышком",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -9285,13 +10744,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_svobodnykh_deystviy",
   "name": "Кольцо свободных действий",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -9309,13 +10771,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_nevidimosti",
   "name": "Кольцо невидимости",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -9333,13 +10798,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_pryzhkov",
   "name": "Кольцо прыжков",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -9357,13 +10825,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_zashchity_razuma",
   "name": "Кольцо защиты разума",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -9381,13 +10852,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_zashchity",
   "name": "Кольцо защиты",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -9405,13 +10879,16 @@
    "dex_cap": null,
    "ac_bonus": 1,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_regeneratsii",
   "name": "Кольцо регенерации",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -9429,13 +10906,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_soprotivleniya",
   "name": "Кольцо сопротивления",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -9453,13 +10933,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_padayushchikh_zvezd",
   "name": "Кольцо падающих звёзд",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -9477,13 +10960,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_khraneniya_zaklinaniy",
   "name": "Кольцо хранения заклинаний",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -9501,13 +10987,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_otrazheniya_zaklinaniy",
   "name": "Кольцо отражения заклинаний",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -9525,13 +11014,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_plavaniya",
   "name": "Кольцо плавания",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -9549,13 +11041,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_telekineza",
   "name": "Кольцо телекинеза",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -9573,13 +11068,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_tarana",
   "name": "Кольцо тарана",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -9597,13 +11095,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_trekh_zhelaniy",
   "name": "Кольцо трёх желаний",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": false,
@@ -9621,13 +11122,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_tepla",
   "name": "Кольцо тепла",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -9645,13 +11149,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_khozhdeniya_po_vode",
   "name": "Кольцо хождения по воде",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -9669,13 +11176,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "koltso_pronikayushchego_zreniya",
   "name": "Кольцо проникающего зрения",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -9693,13 +11203,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "mantiya_glaz",
   "name": "Мантия глаз",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -9717,13 +11230,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "mantiya_siyayushchikh_tsvetov",
   "name": "Мантия сияющих цветов",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -9741,13 +11257,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "mantiya_zvezd",
   "name": "Мантия звёзд",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -9765,13 +11284,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "mantiya_arkhimaga",
   "name": "Мантия архимага",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -9789,13 +11311,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "mantiya_poleznykh_predmetov",
   "name": "Мантия полезных предметов",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -9813,13 +11338,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "zhezl_bditelnosti",
   "name": "Жезл бдительности",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 2.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -9837,13 +11365,16 @@
    "dex_cap": null,
    "ac_bonus": 1,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "zhezl_velichestvennoy_moshchi",
   "name": "Жезл величественной мощи",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 2.0,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -9861,13 +11392,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "zhezl_pravleniya",
   "name": "Жезл правления",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 2.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -9885,13 +11421,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "zhezl_bezopasnosti",
   "name": "Жезл безопасности",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 2.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -9909,13 +11448,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "verevka_lazaniya",
   "name": "Верёвка лазания",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 3.0,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -9933,13 +11475,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "verevka_oputyvaniya",
   "name": "Верёвка опутывания",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 3.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -9957,13 +11502,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "skarabey_zashchity",
   "name": "Скарабей защиты",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -9981,13 +11529,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "skimitar_skorosti",
   "name": "Скимитар скорости",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 3.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -10005,13 +11556,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Воинское оружие"
+  ]
  },
  {
   "id": "shchit_prityagivaniya_snaryadov",
   "name": "Щит притягивания снарядов",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 6.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -10029,13 +11585,17 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Щит",
+   "Яды и противоядия"
+  ]
  },
  {
   "id": "tufli_pauka",
   "name": "Туфли паука",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -10053,13 +11613,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Одежда"
+  ]
  },
  {
   "id": "prevoskhodnyy_kley",
   "name": "Превосходный клей",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": false,
@@ -10077,13 +11640,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "svitok_zaklinaniya_zagovora",
   "name": "Свиток заклинания (заговора)",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "обычный",
   "attunement": false,
@@ -10101,13 +11667,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "svitok_zaklinaniya_1_urovnya",
   "name": "Свиток заклинания 1 уровня",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "обычный",
   "attunement": false,
@@ -10125,13 +11694,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "svitok_zaklinaniya_2_urovnya",
   "name": "Свиток заклинания 2 уровня",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -10149,13 +11721,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "svitok_zaklinaniya_3_urovnya",
   "name": "Свиток заклинания 3 уровня",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -10173,13 +11748,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "svitok_zaklinaniya_4_urovnya",
   "name": "Свиток заклинания 4 уровня",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -10197,13 +11775,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "svitok_zaklinaniya_5_urovnya",
   "name": "Свиток заклинания 5 уровня",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -10221,13 +11802,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "svitok_zaklinaniya_6_urovnya",
   "name": "Свиток заклинания 6 уровня",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -10245,13 +11829,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "svitok_zaklinaniya_7_urovnya",
   "name": "Свиток заклинания 7 уровня",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -10269,13 +11856,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "svitok_zaklinaniya_8_urovnya",
   "name": "Свиток заклинания 8 уровня",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -10293,13 +11883,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "svitok_zaklinaniya_9_urovnya",
   "name": "Свиток заклинания 9 уровня",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": false,
@@ -10317,13 +11910,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "shchit_ot_zaklinaniy",
   "name": "Щит от заклинаний",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 6.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -10341,13 +11937,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Щит"
+  ]
  },
  {
   "id": "sfera_annigilyatsii",
   "name": "Сфера аннигиляции",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": false,
@@ -10365,13 +11964,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "posokh_ocharovaniya",
   "name": "Посох очарования",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 4.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -10389,13 +11991,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "posokh_ognya",
   "name": "Посох огня",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 4.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -10413,13 +12018,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "posokh_moroza",
   "name": "Посох мороза",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 4.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -10437,13 +12045,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "posokh_lecheniya",
   "name": "Посох лечения",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 4.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -10461,13 +12072,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "posokh_sily",
   "name": "Посох силы",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 4.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -10485,13 +12099,18 @@
    "dex_cap": null,
    "ac_bonus": 2,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "posokh_udarov",
   "name": "Посох ударов",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 4.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -10509,13 +12128,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "posokh_roya_nasekomykh",
   "name": "Посох роя насекомых",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 4.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -10533,13 +12157,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "posokh_magov",
   "name": "Посох магов",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 4.0,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -10557,13 +12184,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "posokh_pitona",
   "name": "Посох питона",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 4.0,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -10581,13 +12213,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "posokh_lesa",
   "name": "Посох леса",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 4.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -10605,13 +12240,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "posokh_groma_i_molnii",
   "name": "Посох грома и молнии",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 4.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -10629,13 +12269,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "posokh_issusheniya",
   "name": "Посох иссушения",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 4.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -10653,13 +12298,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "kamen_kontrolirovaniya_zemlyanykh_elementaley",
   "name": "Камень контролирования земляных элементалей",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 5.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": false,
@@ -10677,13 +12325,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "kamen_udachi",
   "name": "Камень удачи",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -10701,13 +12352,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "solnechnyy_klinok",
   "name": "Солнечный клинок",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 3.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -10725,13 +12379,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Воинское оружие"
+  ]
  },
  {
   "id": "mech_krazhi_zhizni",
   "name": "Меч кражи жизни",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 3.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -10749,13 +12408,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Воинское оружие"
+  ]
  },
  {
   "id": "mech_ostroty",
   "name": "Меч остроты",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 3.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -10773,13 +12437,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Воинское оружие"
+  ]
  },
  {
   "id": "mech_raneniya",
   "name": "Меч ранения",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 3.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -10797,13 +12466,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Воинское оружие"
+  ]
  },
  {
   "id": "talisman_chistogo_dobra",
   "name": "Талисман чистого добра",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -10821,13 +12495,17 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие"
+  ]
  },
  {
   "id": "talisman_sfery",
   "name": "Талисман сферы",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -10845,13 +12523,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "talisman_absolyutnogo_zla",
   "name": "Талисман абсолютного зла",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.1,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -10869,13 +12550,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Муз. инструменты"
+  ]
  },
  {
   "id": "tom_chistykh_mysley",
   "name": "Том чистых мыслей",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -10893,13 +12579,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "tom_liderstva_i_vliyaniya",
   "name": "Том лидерства и влияния",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -10917,13 +12606,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "tom_ponimaniya",
   "name": "Том понимания",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": false,
@@ -10941,13 +12633,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "trezubets_komandovaniya_rybami",
   "name": "Трезубец командования рыбами",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 4.0,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -10965,13 +12660,19 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Воинское оружие",
+   "Бросаемое"
+  ]
  },
  {
   "id": "universalnyy_rastvoritel",
   "name": "Универсальный растворитель",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": false,
@@ -10989,7 +12690,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "zhestokoe_oruzhie",
@@ -11013,13 +12717,20 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "modifier": {
+   "target": "weapon",
+   "vicious": true
+  },
+  "tags": [
+   "Оружие"
+  ]
  },
  {
   "id": "mech_golovorub",
   "name": "Меч головоруб",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 3.0,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": true,
@@ -11037,13 +12748,18 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Оружие",
+   "Рукопашное оружие",
+   "Воинское оружие"
+  ]
  },
  {
   "id": "volshebnaya_palochka_skovyvaniya",
   "name": "Волшебная палочка сковывания",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -11061,13 +12777,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "volshebnaya_palochka_obnaruzheniya_vragov",
   "name": "Волшебная палочка обнаружения врагов",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -11085,13 +12804,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "volshebnaya_palochka_strakha",
   "name": "Волшебная палочка страха",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -11109,13 +12831,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "volshebnaya_palochka_ognennykh_sharov",
   "name": "Волшебная палочка огненных шаров",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -11133,13 +12858,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "volshebnaya_palochka_molniy",
   "name": "Волшебная палочка молний",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -11157,13 +12885,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "volshebnaya_palochka_obnaruzheniya_magii",
   "name": "Волшебная палочка обнаружения магии",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -11181,13 +12912,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "volshebnaya_palochka_snaryadov",
   "name": "Волшебная палочка снарядов",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.05,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -11205,13 +12939,17 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Магическая фокусировка",
+   "Яды и противоядия"
+  ]
  },
  {
   "id": "volshebnaya_palochka_paralicha",
   "name": "Волшебная палочка паралича",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -11229,13 +12967,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "volshebnaya_palochka_prevrashcheniya",
   "name": "Волшебная палочка превращения",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "очень редкий",
   "attunement": true,
@@ -11253,13 +12994,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "volshebnaya_palochka_sekretov",
   "name": "Волшебная палочка секретов",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -11277,7 +13021,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "volshebnaya_palochka_boevogo_maga_1",
@@ -11290,18 +13037,27 @@
   "consumable": true,
   "charges_max": null,
   "description": "Держа эту палочку в руке, вы получаете бонус +1 к броскам атаки заклинаний. Кроме того, вы игнорируете укрытие на половину, когда совершаете атаки заклинаниями.",
-  "formula": "+1 к атаке и урону",
+  "formula": "+1 к атаке заклинаний",
   "effects": {
    "damage_dice": "",
    "damage_type": "",
    "weapon_stat": "",
-   "attack_bonus": 1,
-   "damage_bonus": 1,
+   "attack_bonus": 0,
+   "damage_bonus": 0,
    "ac_base": null,
    "dex_cap": null,
    "ac_bonus": 0,
-   "dc_bonus": 0
-  }
+   "dc_bonus": 0,
+   "spell_attack_bonus": 1
+  },
+  "modifier": {
+   "target": "focus",
+   "bonus": 1,
+   "suffix": "боевого мага"
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "volshebnaya_palochka_boevogo_maga_2",
@@ -11314,18 +13070,27 @@
   "consumable": true,
   "charges_max": null,
   "description": "Держа эту палочку в руке, вы получаете бонус +2 к броскам атаки заклинаний. Кроме того, вы игнорируете укрытие на половину, когда совершаете атаки заклинаниями.",
-  "formula": "+2 к атаке и урону",
+  "formula": "+2 к атаке заклинаний",
   "effects": {
    "damage_dice": "",
    "damage_type": "",
    "weapon_stat": "",
-   "attack_bonus": 2,
-   "damage_bonus": 2,
+   "attack_bonus": 0,
+   "damage_bonus": 0,
    "ac_base": null,
    "dex_cap": null,
    "ac_bonus": 0,
-   "dc_bonus": 0
-  }
+   "dc_bonus": 0,
+   "spell_attack_bonus": 2
+  },
+  "modifier": {
+   "target": "focus",
+   "bonus": 2,
+   "suffix": "боевого мага"
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "volshebnaya_palochka_boevogo_maga_3",
@@ -11338,24 +13103,33 @@
   "consumable": true,
   "charges_max": null,
   "description": "Держа эту палочку в руке, вы получаете бонус +3 к броскам атаки заклинаний. Кроме того, вы игнорируете укрытие на половину, когда совершаете атаки заклинаниями.",
-  "formula": "+3 к атаке и урону",
+  "formula": "+3 к атаке заклинаний",
   "effects": {
    "damage_dice": "",
    "damage_type": "",
    "weapon_stat": "",
-   "attack_bonus": 3,
-   "damage_bonus": 3,
+   "attack_bonus": 0,
+   "damage_bonus": 0,
    "ac_base": null,
    "dex_cap": null,
    "ac_bonus": 0,
-   "dc_bonus": 0
-  }
+   "dc_bonus": 0,
+   "spell_attack_bonus": 3
+  },
+  "modifier": {
+   "target": "focus",
+   "bonus": 3,
+   "suffix": "боевого мага"
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "volshebnaya_palochka_pautiny",
   "name": "Волшебная палочка паутины",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": true,
@@ -11373,13 +13147,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "volshebnaya_palochka_chudes",
   "name": "Волшебная палочка чудес",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 1.0,
   "price_cp": null,
   "rarity": "редкий",
   "attunement": true,
@@ -11397,7 +13174,10 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Магическая фокусировка"
+  ]
  },
  {
   "id": "oruzhie_1",
@@ -11421,7 +13201,14 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "modifier": {
+   "target": "weapon",
+   "bonus": 1
+  },
+  "tags": [
+   "Оружие"
+  ]
  },
  {
   "id": "oruzhie_2",
@@ -11445,7 +13232,14 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "modifier": {
+   "target": "weapon",
+   "bonus": 2
+  },
+  "tags": [
+   "Оружие"
+  ]
  },
  {
   "id": "oruzhie_3",
@@ -11469,13 +13263,20 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "modifier": {
+   "target": "weapon",
+   "bonus": 3
+  },
+  "tags": [
+   "Оружие"
+  ]
  },
  {
   "id": "kolodets_mnogikh_mirov",
   "name": "Колодец многих миров",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.25,
   "price_cp": null,
   "rarity": "легендарный",
   "attunement": false,
@@ -11493,13 +13294,16 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  },
  {
   "id": "veer_vetra",
   "name": "Веер ветра",
   "category": "magic",
-  "weight_lb": null,
+  "weight_lb": 0.5,
   "price_cp": null,
   "rarity": "необычный",
   "attunement": false,
@@ -11517,6 +13321,9 @@
    "dex_cap": null,
    "ac_bonus": 0,
    "dc_bonus": 0
-  }
+  },
+  "tags": [
+   "Снаряжение"
+  ]
  }
 ]

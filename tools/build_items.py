@@ -297,6 +297,61 @@ def parse_charges(text):
 CONSUMABLE_WORDS = ("зелье", "кислота", "алхимический огонь", "противоядие", "яд",
                     "святая вода", "масло (колба)", "рационы")
 
+# Модификаторы «+N» и «жестокое оружие» не добавляются отдельными предметами:
+# при выборе игрок указывает базовый предмет, а бонус сливается с ним.
+MODIFIER_TRAITS = {
+    "oruzhie_1": {"target": "weapon", "bonus": 1},
+    "oruzhie_2": {"target": "weapon", "bonus": 2},
+    "oruzhie_3": {"target": "weapon", "bonus": 3},
+    "boepripasy_1": {"target": "ammo", "bonus": 1},
+    "boepripasy_2": {"target": "ammo", "bonus": 2},
+    "boepripasy_3": {"target": "ammo", "bonus": 3},
+    "dospekh_1": {"target": "armor", "bonus": 1},
+    "dospekh_2": {"target": "armor", "bonus": 2},
+    "dospekh_3": {"target": "armor", "bonus": 3},
+    "adamantinovyy_dospekh": {"target": "armor", "prefix_forms": {
+        "m": "Адамантиновый", "f": "Адамантиновая",
+        "n": "Адамантиновое", "pl": "Адамантиновые"}},
+    "mifrilnyy_dospekh": {"target": "armor", "prefix_forms": {
+        "m": "Мифрильный", "f": "Мифрильная",
+        "n": "Мифрильное", "pl": "Мифрильные"}},
+    "dospekh_soprotivleniya": {"target": "armor", "suffix": "сопротивления"},
+    "dospekh_uyazvimosti": {"target": "armor", "suffix": "уязвимости"},
+    "zhestokoe_oruzhie": {"target": "weapon", "vicious": True},
+    "volshebnaya_palochka_boevogo_maga_1": {"target": "focus", "bonus": 1,
+                                            "suffix": "боевого мага"},
+    "volshebnaya_palochka_boevogo_maga_2": {"target": "focus", "bonus": 2,
+                                            "suffix": "боевого мага"},
+    "volshebnaya_palochka_boevogo_maga_3": {"target": "focus", "bonus": 3,
+                                            "suffix": "боевого мага"},
+}
+FOCUS_IDS = ("kristall", "shar", "zhezl", "posokh", "palochka", "vetochka_omely",
+             "totem", "derevyannyy_posokh", "tisovaya_palochka", "amulet",
+             "relikvariy")
+SPELL_ATTACK_BONUS = {
+    "volshebnaya_palochka_boevogo_maga_1": 1,
+    "volshebnaya_palochka_boevogo_maga_2": 2,
+    "volshebnaya_palochka_boevogo_maga_3": 3,
+}
+
+
+def apply_item_traits(items):
+    by_id = {item["id"]: item for item in items}
+    for item_id, modifier in MODIFIER_TRAITS.items():
+        if item_id in by_id:
+            by_id[item_id]["modifier"] = dict(modifier)
+    for item_id in FOCUS_IDS:
+        if item_id in by_id:
+            by_id[item_id]["focus"] = True
+    for item_id, bonus in SPELL_ATTACK_BONUS.items():
+        if item_id in by_id:
+            item = by_id[item_id]
+            item["effects"]["attack_bonus"] = 0
+            item["effects"]["damage_bonus"] = 0
+            item["effects"]["spell_attack_bonus"] = bonus
+            item["formula"] = "+%d к атаке заклинаний" % bonus
+
+
 
 def build_normal(srd_dir):
     files = [
@@ -533,6 +588,38 @@ def dedupe(items):
     return result
 
 
+def preserve_existing_weights(items, out_path):
+    """Массы магических предметов проставлены вручную; не терять их при пересборке."""
+    if not os.path.exists(out_path):
+        return
+    try:
+        with open(out_path, encoding="utf-8") as handle:
+            old_items = json.load(handle)
+    except (OSError, ValueError):
+        return
+    known = {item.get("id"): item.get("weight_lb")
+             for item in old_items if item.get("weight_lb") is not None}
+    for item in items:
+        if item.get("weight_lb") is None and item.get("id") in known:
+            item["weight_lb"] = known[item["id"]]
+
+
+def preserve_existing_tags(items, out_path):
+    """Теги проставлены в словаре; сохранять их при пересборке."""
+    if not os.path.exists(out_path):
+        return
+    try:
+        with open(out_path, encoding="utf-8") as handle:
+            old_items = json.load(handle)
+    except (OSError, ValueError):
+        return
+    known = {item.get("id"): item.get("tags") for item in old_items
+             if item.get("tags")}
+    for item in items:
+        if not item.get("tags") and item.get("id") in known:
+            item["tags"] = list(known[item["id"]])
+
+
 def main(argv):
     srd = DEFAULT_SRD
     ru = DEFAULT_RU
@@ -560,6 +647,9 @@ def main(argv):
     for item in normal + magic:
         item.pop("kind", None)
     items = dedupe(normal + magic)
+    apply_item_traits(items)
+    preserve_existing_weights(items, out)
+    preserve_existing_tags(items, out)
 
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="\n") as handle:

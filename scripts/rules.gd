@@ -223,6 +223,19 @@ static func spell_dc(character: CharacterState, items: Array) -> int:
 	return total
 
 
+## Атака заклинанием: мастерство + характеристика + бонусы фокусов (+1/+2).
+static func spell_attack(character: CharacterState, items: Array) -> int:
+	var stat := magic_stat(character)
+	if stat.is_empty():
+		return 0
+	var total := proficiency(total_level(character.classes))
+	total += modifier(character.stat(stat))
+	for item in items:
+		if item is ItemInstance and item.equipped:
+			total += int(item.effects.get("spell_attack_bonus", 0))
+	return total
+
+
 static func weapon_stat_modifier(item: ItemInstance, character: CharacterState) -> int:
 	var stat_key := str(item.effects.get("weapon_stat", "str"))
 	var strength := modifier(character.stat("str"))
@@ -280,9 +293,10 @@ static func normalize_count(text: String, lo: int, hi: int) -> int:
 	return clampi(value, low, high)
 
 
-## Длительность вибрации на смену лунки: сила × 10 мс (0 — выключено).
+## Длительность вибрации на смену лунки: сила × 40 мс (0 — выключено).
+## На Android разрешение VIBRATE добавлено в экспортный пресет.
 static func vibration_ms(strength: int) -> int:
-	return maxi(0, strength) * 10
+	return maxi(0, strength) * 40
 
 
 # --- Вес и настройки --------------------------------------------------------

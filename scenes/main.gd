@@ -132,7 +132,7 @@ func _on_line_edit_focused(field: LineEdit) -> void:
 		KeyboardRiser.reveal(scroll, field, keyboard)
 	var popup := _find_popup_ancestor(field)
 	if popup != null:
-		popup.lift_for_keyboard(keyboard)
+		popup.call("lift_for_keyboard", keyboard)
 
 
 func _find_scroll_ancestor(node: Node) -> ScrollContainer:
@@ -144,11 +144,12 @@ func _find_scroll_ancestor(node: Node) -> ScrollContainer:
 	return null
 
 
-func _find_popup_ancestor(node: Node) -> NumberEntryPopup:
+func _find_popup_ancestor(node: Node) -> Control:
 	var current := node.get_parent()
 	while current != null:
-		if current is NumberEntryPopup:
-			return current as NumberEntryPopup
+		## Любой попап с lift_for_keyboard (NumberEntryPopup, ItemBrowserPopup).
+		if current is Control and current.has_method("lift_for_keyboard"):
+			return current as Control
 		current = current.get_parent()
 	return null
 

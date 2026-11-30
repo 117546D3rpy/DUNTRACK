@@ -66,8 +66,8 @@ func test_normalize_count() -> bool:
 
 func test_vibration_mapping() -> bool:
 	assert_eq(Rules.vibration_ms(0), 0, "0 — вибрация выключена")
-	assert_eq(Rules.vibration_ms(2), 20, "сила 2 — 20 мс")
-	assert_eq(Rules.vibration_ms(5), 50, "сила 5 — 50 мс")
+	assert_eq(Rules.vibration_ms(2), 80, "сила 2 — 80 мс")
+	assert_eq(Rules.vibration_ms(5), 200, "сила 5 — 200 мс")
 	assert_eq(Rules.vibration_ms(-3), 0, "отрицательная сила — 0")
 	return true
 
@@ -149,42 +149,32 @@ func test_settings_defaults_and_save() -> bool:
 	return true
 
 
-func test_edge_scroll_only_by_edge() -> bool:
+func test_auto_scroll_native_and_indicator() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
 	var host := Control.new()
 	tree.root.add_child(host)
 	host.size = Vector2(300, 200)
 
-	var scroll := EdgeScrollContainer.new()
+	var scroll := AutoScrollContainer.new()
 	host.add_child(scroll)
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var content := Control.new()
 	content.custom_minimum_size = Vector2(300, 800)
 	scroll.add_child(content)
+
+	assert_eq(scroll.horizontal_scroll_mode, ScrollContainer.SCROLL_MODE_DISABLED,
+			"горизонтальная прокрутка выключена")
+	assert_eq(scroll.vertical_scroll_mode, ScrollContainer.SCROLL_MODE_SHOW_NEVER,
+			"постоянная полоса не занимает место")
+	assert_eq(scroll.scroll_deadzone, 0, "нативный свайп включён (нет большого deadzone)")
+	assert_false(scroll.get_v_scroll_bar().visible, "полоса скрыта")
+
 	var bar := scroll.get_v_scroll_bar()
 	bar.max_value = 800
 	bar.page = 200
-	assert_eq(scroll.scroll_vertical, 0, "старт сверху")
-
-	## Обычный драг по центру страницы — прокрутки нет.
-	var before := scroll.scroll_vertical
-	var center_drag := InputEventScreenDrag.new()
-	center_drag.position = Vector2(40, 100)
-	center_drag.relative = Vector2(0, -120)
-	scroll.call("_gui_input", center_drag)
-	assert_eq(scroll.scroll_vertical, before, "драг по центру не прокручивает")
-
-	## Драг у правой кромки — прокручивает программно.
-	var edge_drag := InputEventScreenDrag.new()
-	edge_drag.position = Vector2(scroll.size.x - 10.0, 100)
-	edge_drag.relative = Vector2(0, -120)
-	scroll.call("_gui_input", edge_drag)
-	assert_true(scroll.scroll_vertical > before, "драг у кромки прокручивает")
-
-	## Программный скролл от краевой зоны тоже работает.
-	var mid := scroll.scroll_vertical
-	scroll.edge_scroll_by(80)
-	assert_true(scroll.scroll_vertical > mid, "edge_scroll_by прокручивает")
+	assert_true(scroll.has_scroll_range(), "есть что прокручивать")
+	scroll.scroll_vertical = 300
+	assert_true(absf(scroll.scroll_ratio() - 0.5) < 0.06, "индикатор считает позицию")
 
 	host.remove_child(scroll)
 	scroll.free()

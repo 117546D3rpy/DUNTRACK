@@ -19,7 +19,24 @@ var attunement: bool = false
 var consumable: bool = false
 var charges: Variant = null
 var equipped: bool = false
+## Базовый заклинательный фокус (кристалл, посох, палочка…) — цель для «фокуса +N».
+var focus: bool = false
+## Теги предмета (оружие, доспех, контейнеры…): карточка и фильтры словаря.
+var tags: Array = []
 var effects: Dictionary = {}
+
+
+## Словарь тегов (порядок чипов в фильтрах словаря).
+const TAG_VOCABULARY := ["Боеприпасы", "Бросаемое", "Воинское оружие",
+		"Дальнобойное оружие", "Доспех", "Еда и напитки", "Ездовое животное",
+		"Игровой набор", "Инструменты", "Инструменты ремесленников", "Контейнеры",
+		"Лёгкий доспех", "Магическая фокусировка", "Муз. инструменты", "Наборы",
+		"Огнестрельное оружие", "Одежда", "Оружие", "Осадное снаряжение",
+		"Освещение", "Простое оружие", "Рукопашное оружие", "Священный символ",
+		"Снаряжение", "Средний доспех", "Товары", "Транспорт (водный)",
+		"Транспорт (воздушный)", "Транспорт (космический)", "Транспорт (наземный)",
+		"Тяжёлый доспех", "Фокусировка друидов", "Щит", "Экзотическое оружие",
+		"Яды и противоядия"]
 
 
 static func new_id() -> String:
@@ -38,6 +55,7 @@ static func default_effects() -> Dictionary:
 		"dex_cap": null,
 		"ac_bonus": 0,
 		"dc_bonus": 0,
+		"spell_attack_bonus": 0,
 	}
 
 
@@ -81,6 +99,8 @@ static func from_db(db_item: Dictionary) -> ItemInstance:
 	item.formula = str(db_item.get("formula", ""))
 	item.attunement = bool(db_item.get("attunement", false))
 	item.consumable = bool(db_item.get("consumable", false))
+	item.focus = bool(db_item.get("focus", false))
+	item.tags = _string_list(db_item.get("tags"))
 	item.effects = _merged_effects(db_item.get("effects", {}))
 	## Заряды — только если словарь явно задаёт их максимум (жезлы, палочки).
 	var charges_max: Variant = db_item.get("charges_max")
@@ -106,6 +126,10 @@ static func from_dict(data: Dictionary) -> ItemInstance:
 	item.formula = str(data.get("formula", ""))
 	item.attunement = bool(data.get("attunement", false))
 	item.consumable = bool(data.get("consumable", false))
+	item.focus = bool(data.get("focus", false))
+	item.tags = _string_list(data.get("tags"))
+	if not item.focus and not item.db_id.is_empty():
+		item.focus = item.db_id in FOCUS_BASE_IDS
 	var raw_charges: Variant = data.get("charges")
 	if raw_charges is Dictionary:
 		var max_charges := maxi(0, int(raw_charges.get("max", 0)))
@@ -140,6 +164,16 @@ static func _merged_effects(raw: Variant) -> Dictionary:
 	return result
 
 
+static func _string_list(raw: Variant) -> Array:
+	var result: Array = []
+	if raw is Array:
+		for value in raw:
+			var text := str(value).strip_edges()
+			if not text.is_empty() and not result.has(text):
+				result.append(text)
+	return result
+
+
 func to_dict() -> Dictionary:
 	return {
 		"id": id,
@@ -156,6 +190,8 @@ func to_dict() -> Dictionary:
 		"consumable": consumable,
 		"charges": charges,
 		"equipped": equipped,
+		"focus": focus,
+		"tags": tags.duplicate(),
 		"effects": effects.duplicate(true),
 	}
 
@@ -166,6 +202,14 @@ func is_weapon() -> bool:
 	if str(effects.get("damage_dice", "")) != "":
 		return true
 	return int(effects.get("attack_bonus", 0)) != 0
+
+
+func is_focus() -> bool:
+	return focus
+
+
+func has_tag(tag: String) -> bool:
+	return tags.has(tag)
 
 
 func total_weight() -> float:
@@ -212,4 +256,210 @@ func copy_params_from(db_item: Dictionary) -> void:
 	weight_lb = db_item.get("weight_lb")
 	price_cp = db_item.get("price_cp")
 	category = str(db_item.get("category", category))
+	focus = bool(db_item.get("focus", false))
+	tags = _string_list(db_item.get("tags"))
 	effects = _merged_effects(db_item.get("effects", {}))
+
+
+# --- Модификаторы «+N» и «жестокое оружие» (v1.5) ---------------------------
+
+const WEAPON_WORDS := ["меч", "рапир", "сабл", "топор", "молот", "булав", "копь",
+		"копьё", "лук", "арбалет", "кинжал", "палиц", "клинок", "алебард",
+		"секир", "гарпун", "пращ", "дубин", "шпаг", "тесак", "дротик", "цест"]
+const ARMOR_WORDS := ["доспех", "кольчуг", "латы", "нагрудник", "кирас", "полулат",
+		"кожаный", "чешуйчат", "панцир", "бригантин", "рубаха"]
+## Названия доспехов-прилагательных: при слиянии добавляем слово «доспех».
+const ARMOR_ADJECTIVES := ["чешуйчатый", "колечный"]
+## Базовые фокусы словаря — для миграции старых сейвов без поля focus.
+const FOCUS_BASE_IDS := ["kristall", "shar", "zhezl", "posokh", "palochka",
+		"vetochka_omely", "totem", "derevyannyy_posokh", "tisovaya_palochka",
+		"amulet", "relikvariy"]
+
+
+## Метаданные модификатора из словаря (§5): цель, бонус, «жестокость».
+static func modifier_of(db_item: Dictionary) -> Dictionary:
+	var raw: Variant = db_item.get("modifier")
+	return raw if raw is Dictionary else {}
+
+
+static func _name_has_any(value: String, words: Array) -> bool:
+	var lower := value.to_lower()
+	for word in words:
+		if lower.contains(str(word)):
+			return true
+	return false
+
+
+## Подходит ли базовый предмет под модификатор (оружие/доспех/фокус/боеприпасы).
+static func modifier_accepts(modifier: Dictionary, base: ItemInstance) -> bool:
+	match str(modifier.get("target", "")):
+		"weapon":
+			return base.category == "weapon" or base.is_weapon() \
+					or _name_has_any(base.name, WEAPON_WORDS)
+		"armor":
+			return base.category == "armor" \
+					or int(base.effects.get("ac_bonus", 0)) != 0 \
+					or base.effects.get("ac_base") != null \
+					or _name_has_any(base.name, ARMOR_WORDS)
+		"ammo":
+			return base.category == "ammo"
+		"focus":
+			return base.focus
+	return false
+
+
+## То же для записи словаря — без создания экземпляра предмета.
+static func modifier_accepts_db(modifier: Dictionary, entry: Dictionary) -> bool:
+	var category := str(entry.get("category", ""))
+	match str(modifier.get("target", "")):
+		"weapon":
+			return category == "weapon"
+		"armor":
+			return category == "armor"
+		"ammo":
+			return category == "ammo"
+		"focus":
+			return bool(entry.get("focus", false))
+	return false
+
+
+## Значение бонуса, уже записанное в предмете для этой цели.
+static func _effect_bonus(item: ItemInstance, target: String) -> int:
+	match target:
+		"weapon", "ammo":
+			return maxi(int(item.effects.get("attack_bonus", 0)),
+					int(item.effects.get("damage_bonus", 0)))
+		"armor":
+			return int(item.effects.get("ac_bonus", 0))
+		"focus":
+			return int(item.effects.get("spell_attack_bonus", 0))
+	return 0
+
+
+static func _strip_bonus_suffix(value: String) -> String:
+	var trimmed := value.strip_edges()
+	var plus := trimmed.rfind(" +")
+	if plus < 0:
+		return trimmed
+	var tail := trimmed.substr(plus + 2).strip_edges()
+	if not tail.is_valid_int():
+		return trimmed
+	return trimmed.substr(0, plus).strip_edges()
+
+
+static func _lower_first(value: String) -> String:
+	if value.is_empty():
+		return value
+	return value.substr(0, 1).to_lower() + value.substr(1)
+
+
+## Форма прилагательного по роду последнего слова основы.
+static func _last_word(core: String) -> String:
+	var parts := core.strip_edges().split(" ", false)
+	if parts.is_empty():
+		return ""
+	return str(parts[parts.size() - 1]).to_lower()
+
+
+static func _prefix_form(core: String, forms: Dictionary) -> String:
+	var last := _last_word(core)
+	if last.ends_with("ы") or last.ends_with("и"):
+		return str(forms.get("pl", forms.get("m", "")))
+	if last.ends_with("а") or last.ends_with("я"):
+		return str(forms.get("f", forms.get("m", "")))
+	if last.ends_with("о") or last.ends_with("е") or last.ends_with("ё"):
+		return str(forms.get("n", forms.get("m", "")))
+	return str(forms.get("m", ""))
+
+
+static func _vicious_prefix(base_name: String) -> String:
+	var core := _strip_bonus_suffix(base_name)
+	var last := _last_word(core)
+	if last.ends_with("а") or last.ends_with("я"):
+		return "Жестокая"
+	if last.ends_with("о") or last.ends_with("е") or last.ends_with("ё"):
+		return "Жестокое"
+	return "Жестокий"
+
+
+## Наложить модификатор на предмет: имя, эффекты, описание, формула.
+func apply_modifier(modifier: Dictionary, source: Dictionary = {}) -> void:
+	if not modifier_accepts(modifier, self):
+		return
+	if not source.is_empty() and bool(source.get("attunement", false)):
+		attunement = true
+	if bool(modifier.get("vicious", false)):
+		_apply_vicious(source)
+		return
+	var target := str(modifier.get("target", ""))
+	var bonus := int(modifier.get("bonus", 0))
+	if bonus <= 0 and not (modifier.get("prefix_forms") is Dictionary) \
+			and str(modifier.get("suffix", "")).strip_edges().is_empty():
+		return
+	var core := _strip_bonus_suffix(name)
+	if target == "armor" and core.to_lower() in ARMOR_ADJECTIVES:
+		core += " доспех"
+	var bonus_suffix := name.substr(_strip_bonus_suffix(name).length())
+	var extra := str(modifier.get("suffix", "")).strip_edges()
+	var suffix_text := ""
+	if not extra.is_empty() and not core.to_lower().ends_with(extra.to_lower()):
+		suffix_text = " " + extra
+	var bonus_text := ""
+	if bonus > 0:
+		var effective := maxi(bonus, _effect_bonus(self, target))
+		match target:
+			"weapon", "ammo":
+				effects["attack_bonus"] = effective
+				effects["damage_bonus"] = effective
+			"armor":
+				effects["ac_bonus"] = effective
+			"focus":
+				effects["spell_attack_bonus"] = effective
+		bonus_text = " +%d" % effective
+		## Новый бонус заменяет старый, а не добавляется к нему.
+		bonus_suffix = ""
+	var forms: Variant = modifier.get("prefix_forms")
+	if forms is Dictionary:
+		var form := _prefix_form(core, forms)
+		if not core.to_lower().begins_with(form.to_lower()):
+			name = form + " " + _lower_first(core) + suffix_text + bonus_text + bonus_suffix
+		elif not suffix_text.is_empty() or not bonus_text.is_empty():
+			name = core + suffix_text + bonus_text + bonus_suffix
+	else:
+		name = core + suffix_text + bonus_text + bonus_suffix
+	if rarity == null:
+		rarity = source.get("rarity")
+	_append_description(str(source.get("description", "")))
+	_append_formula(str(source.get("formula", "")))
+
+
+func _apply_vicious(source: Dictionary) -> void:
+	var core := _strip_bonus_suffix(name)
+	if not core.to_lower().begins_with("жесток"):
+		var suffix := name.substr(core.length())
+		var lower := core.substr(0, 1).to_lower() + core.substr(1)
+		name = _vicious_prefix(core) + " " + lower + suffix
+	if rarity == null:
+		rarity = source.get("rarity")
+	_append_description(str(source.get("description", "")))
+	_append_formula(str(source.get("formula", "")))
+
+
+func _append_description(text: String) -> void:
+	var clean := text.strip_edges()
+	if clean.is_empty() or description.contains(clean):
+		return
+	if description.strip_edges().is_empty():
+		description = clean
+	else:
+		description = description.strip_edges() + "\n" + clean
+
+
+func _append_formula(text: String) -> void:
+	var clean := text.strip_edges()
+	if clean.is_empty() or formula.contains(clean):
+		return
+	if formula.strip_edges().is_empty():
+		formula = clean
+	else:
+		formula = formula.strip_edges() + ", " + clean

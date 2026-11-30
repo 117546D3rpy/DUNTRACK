@@ -140,8 +140,25 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	character = CharacterState.from_dict(raw_character)
 	inventory = InventoryState.from_dict(raw_inventory)
 	_apply_settings(parsed.get("settings"))
+	_migrate_item_weights()
 	Rules.sync_character(character)
 	return true
+
+
+## v1.5: старые сейвы не знали масс и тегов магических предметов — берём из словаря.
+func _migrate_item_weights() -> void:
+	if item_db == null or inventory == null:
+		return
+	for item in inventory.items:
+		if not (item is ItemInstance) or item.db_id.is_empty():
+			continue
+		var entry := item_db.get_by_id(item.db_id)
+		if entry.is_empty():
+			continue
+		if item.weight_lb == null and entry.get("weight_lb") != null:
+			item.weight_lb = entry.get("weight_lb")
+		if item.tags.is_empty():
+			item.tags = ItemInstance._string_list(entry.get("tags"))
 
 
 ## §7: ключ «settings» опционален; без него — дефолты §6. Версия сейва не меняется.

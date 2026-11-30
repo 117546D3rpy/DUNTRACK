@@ -64,10 +64,9 @@ func _ready() -> void:
 	column.add_theme_constant_override("separation", 8)
 	margin.add_child(column)
 
-	_scroll = ScrollContainer.new()
+	_scroll = AutoScrollContainer.new()
 	_scroll.custom_minimum_size = Vector2(0, 400)
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	column.add_child(_scroll)
 
 	_body = VBoxContainer.new()
@@ -130,6 +129,38 @@ func _card_style() -> StyleBoxFlat:
 	return AppTheme.parchment_style(10)
 
 
+## Теги-чипы в карточке предмета.
+func _tags_row(tags: Array) -> HFlowContainer:
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 4)
+	row.add_theme_constant_override("v_separation", 4)
+	for tag in tags:
+		row.add_child(_tag_chip(str(tag)))
+	return row
+
+
+func _tag_chip(text: String) -> Control:
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.541, 0.427, 0.231, 0.16)
+	style.border_color = Color(0.541, 0.427, 0.231, 0.55)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(10)
+	style.content_margin_left = 8.0
+	style.content_margin_right = 8.0
+	style.content_margin_top = 3.0
+	style.content_margin_bottom = 3.0
+	panel.add_theme_stylebox_override("panel", style)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", 14)
+	label.add_theme_color_override("font_color", AppTheme.INK)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(label)
+	return panel
+
+
 # --- Просмотр ---------------------------------------------------------------
 
 func _build_view() -> void:
@@ -139,6 +170,8 @@ func _build_view() -> void:
 	if _item.rarity != null and not str(_item.rarity).is_empty():
 		meta += " · " + str(_item.rarity)
 	_body.add_child(_text_label(meta, 18, AppTheme.INK_SOFT))
+	if not _item.tags.is_empty():
+		_body.add_child(_tags_row(_item.tags))
 
 	var description := _item.description.strip_edges()
 	if description.is_empty():
@@ -363,7 +396,9 @@ func _update_copy_results(text: String) -> void:
 	var query := text.strip_edges()
 	if query.is_empty():
 		return
-	for entry in App.item_db.search(query, 5):
+	for entry in App.item_db.search(query, 8):
+		if not ItemInstance.modifier_of(entry).is_empty():
+			continue
 		var button := Button.new()
 		button.text = str(entry.get("name", ""))
 		button.custom_minimum_size = Vector2(0, 88)

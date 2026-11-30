@@ -1,6 +1,6 @@
 extends Control
-## Вкладка «Трекер» v1.3: крупные рельсы с единым шагом (§4), тугой драг
-## с вибрацией, прокрутка только за правой кромкой (EdgeScrollContainer).
+## Вкладка «Трекер» v1.5: крупные рельсы с единым шагом (§4), тугой драг
+## с вибрацией, обычная прокрутка свайпом и тонкий индикатор.
 ## Здоровье (разряды, временные хиты, кости хитов, кнопки отдыха),
 ## ячейки заклинаний с цифрой уровня слева, статус и ресурсы классов.
 
@@ -53,7 +53,7 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	var scroll := EdgeScrollContainer.new()
+	var scroll := AutoScrollContainer.new()
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(scroll)
 
@@ -61,9 +61,6 @@ func _build() -> void:
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for side in ["left", "top", "right", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 6)
-	# Правая кромка занята краевой прокруткой (§4) — контент не должен уходить под неё.
-	margin.add_theme_constant_override("margin_right",
-			6 + int(EdgeScrollContainer.EDGE_WIDTH))
 	scroll.add_child(margin)
 
 	var column := VBoxContainer.new()

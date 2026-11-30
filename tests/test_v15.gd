@@ -1,0 +1,317 @@
+extends "res://tests/test_case.gd"
+## v1.5: модификаторы «+N», «жестокое оружие», шаблоны доспехов и фокусов
+## сливаются с выбранным базовым предметом одним экземпляром; у всех
+## самостоятельных предметов есть масса.
+
+const WEIGHT_SAVE := "user://test_v15_weights.json"
+
+
+func _db() -> ItemDB:
+	var db := ItemDB.new()
+	db.load_file()
+	return db
+
+
+func _base(db: ItemDB, name: String) -> ItemInstance:
+	return ItemInstance.from_db(db.find_exact(name))
+
+
+func _modifier(db: ItemDB, name: String) -> Dictionary:
+	return db.find_exact(name)
+
+
+func test_modifier_entries_are_marked() -> bool:
+	var db := _db()
+	for name in ["Оружие +1", "Оружие +2", "Оружие +3", "Доспех +1", "Доспех +2",
+			"Доспех +3", "Боеприпасы +1", "Жестокое оружие",
+			"Волшебная палочка боевого мага +1", "Адамантиновый доспех",
+			"Мифрильный доспех", "Доспех сопротивления", "Доспех уязвимости"]:
+		var entry := db.find_exact(name)
+		assert_false(entry.is_empty(), "в словаре есть «%s»" % name)
+		assert_false(ItemInstance.modifier_of(entry).is_empty(),
+				"«%s» помечен модификатором" % name)
+	return true
+
+
+func test_weapon_plus_applies_attack_and_damage() -> bool:
+	var db := _db()
+	var item := _base(db, "Рапира")
+	var source := _modifier(db, "Оружие +2")
+	item.apply_modifier(ItemInstance.modifier_of(source), source)
+
+	assert_eq(item.name, "Рапира +2", "бонус вошёл в название")
+	assert_eq(int(item.effects.get("attack_bonus", 0)), 2, "бонус к атаке")
+	assert_eq(int(item.effects.get("damage_bonus", 0)), 2, "бонус к урону")
+	assert_eq(str(item.effects.get("damage_dice", "")), "1к8", "кость базового оружия сохранена")
+	assert_eq(str(item.effects.get("weapon_stat", "")), "finesse", "характеристика сохранена")
+
+	var hero := CharacterState.new()
+	hero.stats["dex"] = 16
+	assert_eq(int(Rules.weapon_attack(item, hero)),
+			Rules.proficiency(0) + 3 + 2, "атака: мастерство + Лов + бонус")
+	assert_eq(Rules.weapon_damage_text(item, hero), "1к8+5", "урон: кость + Лов + бонус")
+	return true
+
+
+func test_higher_bonus_does_not_stack() -> bool:
+	var db := _db()
+	var item := _base(db, "Рапира")
+	var plus1 := _modifier(db, "Оружие +1")
+	item.apply_modifier(ItemInstance.modifier_of(plus1), plus1)
+	var plus2 := _modifier(db, "Оружие +2")
+	item.apply_modifier(ItemInstance.modifier_of(plus2), plus2)
+	assert_eq(item.name, "Рапира +2", "новый бонус заменяет, а не суммируется")
+	assert_eq(int(item.effects.get("damage_bonus", 0)), 2, "урон +2")
+
+	var plus1_again := _modifier(db, "Оружие +1")
+	item.apply_modifier(ItemInstance.modifier_of(plus1_again), plus1_again)
+	assert_eq(item.name, "Рапира +2", "меньший бонус не понижает")
+	return true
+
+
+func test_vicious_prefix_and_stacking() -> bool:
+	var db := _db()
+	var vicious := _modifier(db, "Жестокое оружие")
+
+	var rapier := _base(db, "Рапира")
+	var plus2 := _modifier(db, "Оружие +2")
+	rapier.apply_modifier(ItemInstance.modifier_of(plus2), plus2)
+	rapier.apply_modifier(ItemInstance.modifier_of(vicious), vicious)
+	assert_eq(rapier.name, "Жестокая рапира +2", "пример из задачи")
+
+	var sword := _base(db, "Длинный меч")
+	sword.apply_modifier(ItemInstance.modifier_of(vicious), vicious)
+	assert_eq(sword.name, "Жестокий длинный меч", "согласование мужского рода")
+
+	sword.apply_modifier(ItemInstance.modifier_of(vicious), vicious)
+	assert_eq(sword.name, "Жестокий длинный меч", "повтор не дублирует приставку")
+	return true
+
+
+func test_armor_bonus_and_templates() -> bool:
+	var db := _db()
+	var armor := _base(db, "Кольчуга")
+	var plus3 := _modifier(db, "Доспех +3")
+	armor.apply_modifier(ItemInstance.modifier_of(plus3), plus3)
+	assert_eq(armor.name, "Кольчуга +3", "доспех +3")
+	assert_eq(int(armor.effects.get("ac_bonus", 0)), 3, "бонус к КД")
+	assert_true(armor.effects.get("ac_base") != null, "база КД сохранена")
+
+	var adamantine := _modifier(db, "Адамантиновый доспех")
+	armor.apply_modifier(ItemInstance.modifier_of(adamantine), adamantine)
+	assert_eq(armor.name, "Адамантиновая кольчуга +3", "женский род прилагательного")
+
+	var plate := _base(db, "Латный доспех")
+	plate.apply_modifier(ItemInstance.modifier_of(adamantine), adamantine)
+	assert_eq(plate.name, "Адамантиновый латный доспех", "мужской род")
+
+	var legs := _base(db, "Полулаты")
+	legs.apply_modifier(ItemInstance.modifier_of(adamantine), adamantine)
+	assert_eq(legs.name, "Адамантиновые полулаты", "множественное число")
+
+	var resistance := _modifier(db, "Доспех сопротивления")
+	var chain := _base(db, "Кольчуга")
+	chain.apply_modifier(ItemInstance.modifier_of(resistance), resistance)
+	assert_eq(chain.name, "Кольчуга сопротивления", "суффикс после основы")
+	assert_true(chain.attunement, "доспех сопротивления требует настройки")
+
+	var scale := _base(db, "Чешуйчатый")
+	scale.apply_modifier(ItemInstance.modifier_of(plus3), plus3)
+	assert_eq(scale.name, "Чешуйчатый доспех +3", "пример из задачи: чешуйчатый доспех +3")
+	return true
+
+
+func test_focus_bonus_goes_to_spell_attack() -> bool:
+	var db := _db()
+	var staff := _base(db, "Посох")
+	assert_true(staff.is_focus(), "посох — базовый фокус")
+	var source := _modifier(db, "Волшебная палочка боевого мага +2")
+	staff.apply_modifier(ItemInstance.modifier_of(source), source)
+
+	assert_eq(staff.name, "Посох боевого мага +2", "название фокуса")
+	assert_eq(int(staff.effects.get("spell_attack_bonus", 0)), 2, "бонус к атаке заклинанием")
+	assert_eq(int(staff.effects.get("attack_bonus", 0)), 0, "оружие не затронуто")
+	assert_eq(int(staff.effects.get("damage_bonus", 0)), 0, "урон оружия не затронут")
+
+	var hero := CharacterState.new()
+	hero.cast_stat = "int"
+	hero.stats["int"] = 17
+	var focus_item := staff
+	focus_item.equipped = true
+	assert_eq(Rules.spell_attack(hero, [focus_item]),
+			Rules.proficiency(0) + 3 + 2, "атака заклинанием с фокусом")
+	return true
+
+
+func test_modifier_rejects_wrong_base() -> bool:
+	var db := _db()
+	var rapier := _base(db, "Рапира")
+	var armor_modifier := _modifier(db, "Доспех +1")
+	rapier.apply_modifier(ItemInstance.modifier_of(armor_modifier), armor_modifier)
+	assert_eq(rapier.name, "Рапира", "доспех не применяется к оружию")
+
+	var staff := _base(db, "Посох")
+	var weapon_modifier := _modifier(db, "Оружие +1")
+	staff.apply_modifier(ItemInstance.modifier_of(weapon_modifier), weapon_modifier)
+	assert_eq(staff.name, "Посох", "оружие не применяется к фокусу")
+	return true
+
+
+func test_old_save_focus_is_restored() -> bool:
+	var restored := ItemInstance.from_dict({
+		"name": "Посох",
+		"db_id": "posokh",
+		"category": "gear",
+	})
+	assert_true(restored.is_focus(), "старый сейв без поля focus получает его по db_id")
+	return true
+
+
+func test_all_standalone_items_have_weight() -> bool:
+	var db := _db()
+	var missing: Array = []
+	for entry in db.items:
+		if not (entry is Dictionary):
+			continue
+		if not ItemInstance.modifier_of(entry).is_empty():
+			continue
+		if entry.get("weight_lb") == null:
+			missing.append(str(entry.get("name", "")))
+	assert_eq(missing.size(), 0, "без массы остались: " + ", ".join(missing))
+
+	var potion := db.find_exact("Зелье полёта")
+	assert_true(is_equal_approx(float(potion.get("weight_lb", -1)), 0.25),
+			"зелья — карманное барахло, 0.25 фунта")
+	var scroll := db.find_exact("Свиток заклинания 1 уровня")
+	assert_true(is_equal_approx(float(scroll.get("weight_lb", -1)), 0.25),
+			"свиток весит столько же, 0.25 фунта")
+	var armor := db.find_exact("Доспех неуязвимости")
+	assert_true(is_equal_approx(float(armor.get("weight_lb", -1)), 65.0),
+			"латному доспеху — масса лат")
+	return true
+
+
+func test_all_items_have_vocabulary_tags() -> bool:
+	var db := _db()
+	var missing: Array = []
+	var unknown: Array = []
+	for entry in db.items:
+		if not (entry is Dictionary):
+			continue
+		var tags: Variant = entry.get("tags")
+		var item_name := str(entry.get("name", ""))
+		if not (tags is Array) or tags.is_empty():
+			missing.append(item_name)
+			continue
+		for tag in tags:
+			if not ItemInstance.TAG_VOCABULARY.has(str(tag)):
+				unknown.append(item_name + ": " + str(tag))
+	assert_eq(missing.size(), 0, "без тегов: " + ", ".join(missing))
+	assert_eq(unknown.size(), 0, "неизвестные теги: " + ", ".join(unknown))
+	return true
+
+
+func test_tags_match_item_types() -> bool:
+	var db := _db()
+	assert_true(_has_tag(db, "Рапира", "Оружие"), "рапира — оружие")
+	assert_true(_has_tag(db, "Рапира", "Воинское оружие"), "рапира — воинское")
+	assert_true(_has_tag(db, "Рапира", "Рукопашное оружие"), "рапира — рукопашное")
+	assert_true(_has_tag(db, "Кольчуга", "Доспех"), "кольчуга — доспех")
+	assert_true(_has_tag(db, "Кольчуга", "Тяжёлый доспех"), "кольчуга — тяжёлая")
+	assert_true(_has_tag(db, "Стрелы (20)", "Боеприпасы"), "стрелы — боеприпасы")
+	assert_true(_has_tag(db, "Рюкзак", "Контейнеры"), "рюкзак — контейнер")
+	assert_true(_has_tag(db, "Инструменты кузнеца", "Инструменты ремесленников"),
+			"кузнечные инструменты — ремесленные")
+	assert_true(_has_tag(db, "Кристалл", "Магическая фокусировка"), "кристалл — фокус")
+	assert_true(_has_tag(db, "Зелье полёта", "Еда и напитки"), "зелье — еда и напитки")
+	assert_true(_has_tag(db, "Яд, базовый (флакон)", "Яды и противоядия"),
+			"яд — яды и противоядия")
+
+	var rapier := ItemInstance.from_db(db.find_exact("Рапира"))
+	assert_true(rapier.has_tag("Оружие"), "экземпляр получает теги словаря")
+	var restored := ItemInstance.from_dict(rapier.to_dict())
+	assert_true(restored.has_tag("Оружие"), "теги сохраняются в сейве")
+	return true
+
+
+func _has_tag(db: ItemDB, item_name: String, tag: String) -> bool:
+	var entry := db.find_exact(item_name)
+	var tags: Variant = entry.get("tags", [])
+	return tags is Array and tags.has(tag)
+
+
+func test_old_items_get_weight_on_load() -> bool:
+	var app: Node = load("res://scripts/autoload/app.gd").new()
+	app.character = CharacterState.new()
+	app.inventory = InventoryState.new()
+	app.item_db = ItemDB.new()
+	app.item_db.load_file()
+	var item := ItemInstance.from_dict({
+		"id": "old_item",
+		"db_id": "rapira",
+		"name": "Рапира",
+		"category": "weapon",
+		"weight_lb": null,
+		"count": 1,
+	})
+	app.inventory.add_item(item)
+	_remove(WEIGHT_SAVE)
+	assert_true(app.save_to(WEIGHT_SAVE), "сейв со старым предметом записан")
+
+	var loaded: Node = load("res://scripts/autoload/app.gd").new()
+	loaded.character = CharacterState.new()
+	loaded.inventory = InventoryState.new()
+	loaded.item_db = ItemDB.new()
+	loaded.item_db.load_file()
+	assert_true(loaded.load_game(WEIGHT_SAVE), "сейв прочитан")
+	assert_true(is_equal_approx(float(loaded.inventory.items[0].weight_lb), 2.0),
+			"масса подтянута из словаря при загрузке")
+	assert_true(loaded.inventory.items[0].has_tag("Оружие"),
+			"теги подтянуты из словаря при загрузке")
+
+	_remove(WEIGHT_SAVE)
+	app.free()
+	loaded.free()
+	return true
+
+
+func test_item_browser_filters_and_chooses() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var popup := ItemBrowserPopup.new()
+	tree.root.add_child(popup)
+	popup.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var received: Array = []
+	popup.chosen.connect(func(entry: Dictionary) -> void: received.append(entry))
+	popup.open("Словарь", [
+		{"name": "Рапира", "category": "weapon", "tags": ["Оружие", "Воинское оружие"]},
+		{"name": "Кинжал", "category": "weapon", "tags": ["Оружие", "Простое оружие"]},
+		{"name": "Зелье лечения", "category": "gear", "tags": ["Еда и напитки"]},
+	])
+	var list: ItemList = popup.get("_list")
+	var search: LineEdit = popup.get("_search")
+	assert_eq(list.item_count, 3, "весь словарь показан")
+	popup.call("_on_tag_toggled", true, "Оружие")
+	assert_eq(list.item_count, 2, "фильтр по тегу «Оружие»")
+	popup.call("_on_tag_toggled", true, "Еда и напитки")
+	assert_eq(list.item_count, 3, "несколько тегов складываются по ИЛИ")
+	popup.call("_on_tag_toggled", false, "Оружие")
+	assert_eq(list.item_count, 1, "снятие тега сужает фильтр")
+	popup.call("_clear_tags")
+	assert_eq(list.item_count, 3, "сброс фильтров")
+	search.text = "кин"
+	popup.call("_refresh", "кин")
+	assert_eq(list.item_count, 1, "поиск фильтрует словарь")
+	list.select(0)
+	popup.call("_choose_selected")
+	assert_eq(received.size(), 1, "выбор передан наружу")
+	if received.size() == 1:
+		assert_eq(str(received[0].get("name", "")), "Кинжал", "выбрана нужная запись")
+	tree.root.remove_child(popup)
+	popup.free()
+	return true
+
+
+func _remove(path: String) -> void:
+	var directory := DirAccess.open("user://")
+	if directory != null and directory.file_exists(path.get_file()):
+		directory.remove(path.get_file())

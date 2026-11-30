@@ -44,7 +44,7 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	var scroll := EdgeScrollContainer.new()
+	var scroll := AutoScrollContainer.new()
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(scroll)
 
@@ -52,9 +52,6 @@ func _build() -> void:
 	outer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for side in ["left", "top", "right", "bottom"]:
 		outer.add_theme_constant_override("margin_" + side, 4)
-	# Правая кромка занята краевой прокруткой (§4) — контент не должен уходить под неё.
-	outer.add_theme_constant_override("margin_right",
-			4 + int(EdgeScrollContainer.EDGE_WIDTH))
 	scroll.add_child(outer)
 
 	var column := VBoxContainer.new()

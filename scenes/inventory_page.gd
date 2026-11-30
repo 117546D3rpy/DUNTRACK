@@ -20,6 +20,11 @@ var _money_overlay: Control
 var _money_values: Dictionary = {}
 var _search_edit: LineEdit
 var _suggest_grid: GridContainer
+var _pending_box: HBoxContainer
+var _pending_label: Label
+## Выбран модификатор («Оружие +2» и т.п.) — ждём выбора базового предмета.
+var _pending_modifier: Dictionary = {}
+var _pending_source: Dictionary = {}
 var _list_box: VBoxContainer
 var _scroll: ScrollContainer
 var _ghost: PanelContainer
@@ -81,13 +86,42 @@ func _build() -> void:
 	add_title.theme_type_variation = "HeaderLabel"
 	add_title.add_theme_font_size_override("font_size", 20)
 	add_column.add_child(add_title)
+	var search_row := HBoxContainer.new()
+	search_row.add_theme_constant_override("separation", 4)
+	add_column.add_child(search_row)
 	_search_edit = LineEdit.new()
 	_search_edit.placeholder_text = "Название предмета"
 	_search_edit.custom_minimum_size = Vector2(0, 88)
+	_search_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_search_edit.add_theme_font_size_override("font_size", 20)
 	_search_edit.text_changed.connect(_update_suggestions)
 	_search_edit.text_submitted.connect(func(_text: String) -> void: _on_add_pressed())
-	add_column.add_child(_search_edit)
+	search_row.add_child(_search_edit)
+	## Маленькая кнопка справа: открыть весь словарь предметов.
+	var browse_button := Button.new()
+	browse_button.text = "Все"
+	browse_button.tooltip_text = "Открыть весь словарь"
+	browse_button.custom_minimum_size = Vector2(72, 88)
+	browse_button.add_theme_font_size_override("font_size", 16)
+	browse_button.pressed.connect(_open_dictionary)
+	search_row.add_child(browse_button)
+	## Подсказка при выборе модификатора: какую основу выбрать (§5).
+	_pending_box = HBoxContainer.new()
+	_pending_box.add_theme_constant_override("separation", 6)
+	_pending_box.visible = false
+	_pending_label = Label.new()
+	_pending_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_pending_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_pending_label.add_theme_font_size_override("font_size", 16)
+	_pending_label.add_theme_color_override("font_color", AppTheme.INK_SOFT)
+	_pending_box.add_child(_pending_label)
+	var pending_cancel := Button.new()
+	pending_cancel.text = "Отмена"
+	pending_cancel.custom_minimum_size = Vector2(0, 64)
+	pending_cancel.add_theme_font_size_override("font_size", 16)
+	pending_cancel.pressed.connect(_cancel_modifier)
+	_pending_box.add_child(pending_cancel)
+	add_column.add_child(_pending_box)
 	_suggest_grid = GridContainer.new()
 	_suggest_grid.columns = 2
 	_suggest_grid.add_theme_constant_override("h_separation", 4)
@@ -102,20 +136,14 @@ func _build() -> void:
 	add_column.add_child(add_button)
 
 	# 4. Список
-	_scroll = EdgeScrollContainer.new()
+	_scroll = AutoScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.custom_minimum_size = Vector2(0, 160)
 	column.add_child(_scroll)
-	## Правая кромка занята краевой прокруткой (§4) — строки не уходят под неё.
-	var list_margin := MarginContainer.new()
-	list_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list_margin.add_theme_constant_override("margin_right",
-			int(EdgeScrollContainer.EDGE_WIDTH))
-	_scroll.add_child(list_margin)
 	_list_box = VBoxContainer.new()
 	_list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list_box.add_theme_constant_override("separation", 2)
-	list_margin.add_child(_list_box)
+	_scroll.add_child(_list_box)
 
 	# Призрак строки при перетаскивании
 	_ghost = PanelContainer.new()
@@ -218,6 +246,8 @@ func _refresh_summary() -> void:
 	var stat := Rules.magic_stat(character)
 	if not stat.is_empty():
 		_summary_box.add_child(_label("Сл заклинаний: %d" % Rules.spell_dc(character, items), 20))
+		_summary_box.add_child(_label("Атака заклинанием: %s" % Rules.signed_number(
+				Rules.spell_attack(character, items)), 20))
 
 	for item in items:
 		if not (item is ItemInstance) or not item.equipped:
@@ -338,6 +368,10 @@ func _begin_press(item_id: String, global_position: Vector2) -> void:
 func _start_drag() -> void:
 	if _pressed_id.is_empty():
 		return
+	## Свайп для прокрутки не должен превращаться в перетаскивание строки.
+	if _drag_delta.length() > 12.0:
+		_reset_press()
+		return
 	var item: ItemInstance = App.inventory.find_item(_pressed_id)
 	if item == null:
 		return
@@ -431,6 +465,9 @@ func _update_ghost_position() -> void:
 
 func _update_suggestions(text: String) -> void:
 	_clear(_suggest_grid)
+	if not _pending_modifier.is_empty():
+		_show_modifier_bases(text)
+		return
 	var query := text.strip_edges()
 	if query.is_empty():
 		_suggest_grid.visible = false
@@ -457,12 +494,172 @@ func _on_add_pressed() -> void:
 	var query := _search_edit.text.strip_edges()
 	if query.is_empty():
 		return
+	if not _pending_modifier.is_empty():
+		_apply_modifier_from_query(query)
+		return
 	var db_item: Dictionary = App.item_db.find_exact(query)
 	if not db_item.is_empty():
+		var modifier := ItemInstance.modifier_of(db_item)
+		if not modifier.is_empty():
+			_start_modifier(db_item)
+			return
 		App.add_item_from_db(db_item)
 		_search_edit.text = ""
 		return
 	_open_card_new(query)
+
+
+# --- Модификаторы «+N» / «жестокое оружие» ----------------------------------
+
+## Кнопка «Все»: полноэкранный словарь. В режиме модификатора показывает
+## только подходящие основы (§5).
+func _open_dictionary() -> void:
+	var entries: Array = []
+	var title := "Словарь предметов"
+	if _pending_modifier.is_empty():
+		entries = App.item_db.items
+	else:
+		title = "Выберите основу для «%s»" % str(_pending_source.get("name", ""))
+		for entry in App.item_db.items:
+			if not (entry is Dictionary):
+				continue
+			if not ItemInstance.modifier_of(entry).is_empty():
+				continue
+			if ItemInstance.modifier_accepts_db(_pending_modifier, entry):
+				entries.append(entry)
+	var popup := ItemBrowserPopup.new()
+	popup.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(popup)
+	popup.chosen.connect(func(entry: Dictionary) -> void:
+		_on_dictionary_chosen(entry)
+		popup.queue_free())
+	popup.cancelled.connect(func() -> void: popup.queue_free())
+	popup.open(title, entries)
+	move_child(popup, get_child_count() - 1)
+
+
+func _on_dictionary_chosen(entry: Dictionary) -> void:
+	if not _pending_modifier.is_empty():
+		_apply_modifier_to_db(entry)
+		return
+	if not ItemInstance.modifier_of(entry).is_empty():
+		_start_modifier(entry)
+		return
+	App.add_item_from_db(entry)
+	_search_edit.text = ""
+
+
+## Модификатор не добавляется отдельным предметом: сначала выбираем основу.
+func _start_modifier(entry: Dictionary) -> void:
+	_pending_modifier = ItemInstance.modifier_of(entry).duplicate(true)
+	_pending_source = entry
+	_pending_label.text = "Выберите основу для «%s»:" % str(entry.get("name", ""))
+	_pending_box.visible = true
+	_search_edit.placeholder_text = "Название базового предмета"
+	_search_edit.text = ""
+	_search_edit.grab_focus()
+	_update_suggestions("")
+
+
+func _cancel_modifier() -> void:
+	_pending_modifier.clear()
+	_pending_source.clear()
+	_pending_box.visible = false
+	_search_edit.placeholder_text = "Название предмета"
+	_clear(_suggest_grid)
+	_suggest_grid.visible = false
+
+
+func _finish_modifier(text: String) -> void:
+	_pending_modifier.clear()
+	_pending_source.clear()
+	_pending_box.visible = false
+	_search_edit.placeholder_text = "Название предмета"
+	_search_edit.text = ""
+	_clear(_suggest_grid)
+	_suggest_grid.visible = false
+	if not text.is_empty():
+		App.show_message(text)
+
+
+## Список подходящих основ: сначала предметы в инвентаре, затем словарь.
+func _show_modifier_bases(text: String) -> void:
+	var norm := ItemDB.normalize(text.strip_edges())
+	var buttons := 0
+	for item in App.inventory.items:
+		if buttons >= 8:
+			break
+		if not (item is ItemInstance):
+			continue
+		if not ItemInstance.modifier_accepts(_pending_modifier, item):
+			continue
+		if not norm.is_empty() and not ItemDB.normalize(item.name).contains(norm):
+			continue
+		var button := Button.new()
+		button.text = item.name + " · в инвентаре"
+		button.custom_minimum_size = Vector2(0, 88)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.clip_text = true
+		button.add_theme_font_size_override("font_size", 17)
+		button.pressed.connect(_apply_modifier_to_item.bind(item))
+		_suggest_grid.add_child(button)
+		buttons += 1
+	for entry in App.item_db.items:
+		if buttons >= 8:
+			break
+		if not (entry is Dictionary):
+			continue
+		if not ItemInstance.modifier_of(entry).is_empty():
+			continue
+		if not ItemInstance.modifier_accepts_db(_pending_modifier, entry):
+			continue
+		var entry_name := str(entry.get("name", ""))
+		if not norm.is_empty() and not ItemDB.normalize(entry_name).contains(norm):
+			continue
+		var button := Button.new()
+		button.text = entry_name
+		button.custom_minimum_size = Vector2(0, 88)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.clip_text = true
+		button.add_theme_font_size_override("font_size", 17)
+		button.pressed.connect(_apply_modifier_to_db.bind(entry))
+		_suggest_grid.add_child(button)
+		buttons += 1
+	_suggest_grid.visible = buttons > 0
+
+
+func _apply_modifier_from_query(query: String) -> void:
+	var norm := ItemDB.normalize(query)
+	for item in App.inventory.items:
+		if item is ItemInstance and ItemDB.normalize(item.name) == norm \
+				and ItemInstance.modifier_accepts(_pending_modifier, item):
+			_apply_modifier_to_item(item)
+			return
+	var entry: Dictionary = App.item_db.find_exact(query)
+	if not entry.is_empty():
+		if not ItemInstance.modifier_of(entry).is_empty():
+			App.show_message("Это модификатор, выберите базовый предмет")
+			return
+		var probe := ItemInstance.from_db(entry)
+		if ItemInstance.modifier_accepts(_pending_modifier, probe):
+			_apply_modifier_to_db(entry)
+			return
+	App.show_message("Выберите основу из подсказок")
+
+
+func _apply_modifier_to_item(item: ItemInstance) -> void:
+	if item == null or not is_instance_valid(item):
+		return
+	item.apply_modifier(_pending_modifier, _pending_source)
+	App.notify_changed()
+	_finish_modifier("Применено: %s" % item.name)
+
+
+func _apply_modifier_to_db(entry: Dictionary) -> void:
+	var item := ItemInstance.from_db(entry)
+	item.apply_modifier(_pending_modifier, _pending_source)
+	App.add_item(item)
+	_finish_modifier("Добавлено: %s" % item.name)
 
 
 func _change_charge(item_id: String, delta: int) -> void:
