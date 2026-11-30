@@ -255,6 +255,36 @@ static func signed_number(value: int) -> String:
 	return "%d" % value
 
 
+# --- Точный ввод и вибрация (v1.3, §5/§6) -----------------------------------
+
+## Нормализация точного ввода: оставить только цифры, пусто = 0,
+## результат клампится в [lo, hi]. Чистая функция, тестируется.
+static func normalize_count(text: String, lo: int, hi: int) -> int:
+	var low := mini(lo, hi)
+	var high := maxi(lo, hi)
+	var digits := ""
+	for index in text.length():
+		var code := text.unicode_at(index)
+		if code < 48 or code > 57:
+			continue
+		digits += text[index]
+		if digits.length() >= 9:
+			break
+	if digits.is_empty():
+		return clampi(0, low, high)
+	var value := 0
+	for index in digits.length():
+		value = value * 10 + (digits.unicode_at(index) - 48)
+		if value >= high:
+			return high
+	return clampi(value, low, high)
+
+
+## Длительность вибрации на смену лунки: сила × 10 мс (0 — выключено).
+static func vibration_ms(strength: int) -> int:
+	return maxi(0, strength) * 10
+
+
 # --- Вес и настройки --------------------------------------------------------
 
 static func carry_capacity(character: CharacterState) -> float:

@@ -102,7 +102,7 @@ func test_rail_pocket_labels_with_step() -> bool:
 	assert_eq(TrackerRail.pocket_label(1, 100), "100", "сотни: 100")
 	assert_eq(TrackerRail.pocket_label(9, 100), "900", "сотни: 900")
 	var rail: TrackerRail = load("res://scenes/tracker_rail.tscn").instantiate()
-	rail.setup(9, 0, 180.0, 10)
+	rail.setup(9, 0, 10)
 	assert_eq(rail.step, 10, "шаг подписи сохраняется в рельсе")
 	assert_eq(rail.max_value, 9, "значение рельсы — индекс лунки, не подпись")
 	rail.free()

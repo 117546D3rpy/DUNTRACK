@@ -6,8 +6,18 @@ const SAVE_PATH := "user://save.json"
 const SAVE_VERSION := 3
 const SAVE_DELAY := 0.5
 
+## Настройки приложения (v1.3, §6/§7): хранятся в том же файле, ключ «settings».
+const RAIL_THICKNESS_MIN := 12
+const RAIL_THICKNESS_MAX := 48
+const DEFAULT_RAIL_THICKNESS := 28
+const VIBRATION_MIN := 0
+const VIBRATION_MAX := 5
+const DEFAULT_VIBRATION := 2
+
 signal changed
 signal message(text: String)
+## Рельсы перестраиваются на лету при смене толщины/вибрации (§6).
+signal settings_changed
 
 var character: CharacterState
 var inventory: InventoryState
@@ -15,6 +25,9 @@ var item_db: ItemDB
 ## Куда писать сейв. По умолчанию user://save.json; тестовый каркас
 ## перенаправляет путь, чтобы не затронуть сейв пользователя.
 var save_path: String = SAVE_PATH
+
+var rail_thickness: int = DEFAULT_RAIL_THICKNESS
+var vibration: int = DEFAULT_VIBRATION
 
 var _save_timer: Timer = null
 
@@ -76,6 +89,10 @@ func save_to(path: String) -> bool:
 		return false
 	var payload := {
 		"version": SAVE_VERSION,
+		"settings": {
+			"rail_thickness": rail_thickness,
+			"vibration": vibration,
+		},
 		"character": character.to_dict(),
 		"inventory": inventory.to_dict(),
 	}
@@ -122,8 +139,39 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		return false
 	character = CharacterState.from_dict(raw_character)
 	inventory = InventoryState.from_dict(raw_inventory)
+	_apply_settings(parsed.get("settings"))
 	Rules.sync_character(character)
 	return true
+
+
+## §7: ключ «settings» опционален; без него — дефолты §6. Версия сейва не меняется.
+func _apply_settings(raw: Variant) -> void:
+	rail_thickness = DEFAULT_RAIL_THICKNESS
+	vibration = DEFAULT_VIBRATION
+	if not (raw is Dictionary):
+		return
+	rail_thickness = clampi(int(raw.get("rail_thickness", DEFAULT_RAIL_THICKNESS)),
+			RAIL_THICKNESS_MIN, RAIL_THICKNESS_MAX)
+	vibration = clampi(int(raw.get("vibration", DEFAULT_VIBRATION)),
+			VIBRATION_MIN, VIBRATION_MAX)
+
+
+func set_rail_thickness(value: int) -> void:
+	var clamped := clampi(value, RAIL_THICKNESS_MIN, RAIL_THICKNESS_MAX)
+	if clamped == rail_thickness:
+		return
+	rail_thickness = clamped
+	settings_changed.emit()
+	notify_changed()
+
+
+func set_vibration(value: int) -> void:
+	var clamped := clampi(value, VIBRATION_MIN, VIBRATION_MAX)
+	if clamped == vibration:
+		return
+	vibration = clamped
+	settings_changed.emit()
+	notify_changed()
 
 
 # --- Действия UI ------------------------------------------------------------
@@ -283,4 +331,4 @@ func reset_all() -> void:
 	inventory = InventoryState.new()
 	Rules.sync_character(character)
 	notify_changed()
-	save_to(SAVE_PATH)
+	save_to(save_path)

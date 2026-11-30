@@ -27,6 +27,8 @@ var _resource_name_edits: Dictionary = {}
 var _resource_max_labels: Dictionary = {}
 var _resource_recharge_buttons: Dictionary = {}
 var _reset_dialog: ConfirmationDialog
+var _rail_thickness_label: Label
+var _vibration_label: Label
 var _updating := false
 
 const THIRD_CASTER_ROWS := [
@@ -42,15 +44,17 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	var scroll := ScrollContainer.new()
+	var scroll := EdgeScrollContainer.new()
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
 
 	var outer := MarginContainer.new()
 	outer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for side in ["left", "top", "right", "bottom"]:
 		outer.add_theme_constant_override("margin_" + side, 4)
+	# Правая кромка занята краевой прокруткой (§4) — контент не должен уходить под неё.
+	outer.add_theme_constant_override("margin_right",
+			4 + int(EdgeScrollContainer.EDGE_WIDTH))
 	scroll.add_child(outer)
 
 	var column := VBoxContainer.new()
@@ -187,6 +191,19 @@ func _build() -> void:
 	reset.pressed.connect(_confirm_reset)
 	column.add_child(reset)
 
+	# Настройки приложения (v1.3, §6) — в самом низу вкладки.
+	var app_panel := _make_panel()
+	column.add_child(app_panel)
+	var app_column := _panel_column(app_panel)
+	app_column.add_child(_title("Настройки приложения"))
+	app_column.add_child(_hint("Толщина рельс 12–48 px; сила вибрации 0 — выключена."))
+	var thickness_row := _stepper_row("Толщина рельс", _bump_rail_thickness)
+	_rail_thickness_label = thickness_row["value"]
+	app_column.add_child(thickness_row["row"])
+	var vibration_row := _stepper_row("Сила вибрации", _bump_vibration)
+	_vibration_label = vibration_row["value"]
+	app_column.add_child(vibration_row["row"])
+
 	_reset_dialog = ConfirmationDialog.new()
 	_reset_dialog.title = "Сбросить всё"
 	_reset_dialog.dialog_text = "Удалить персонажа, инвентарь и деньги? Действие нельзя отменить."
@@ -231,6 +248,10 @@ func _refresh() -> void:
 			_carry_edit.text = number_text(float(character.carry_override))
 	_hp_label.text = str(character.hp_max)
 	_attune_label.text = str(character.attunement_limit)
+	if _rail_thickness_label != null:
+		_rail_thickness_label.text = str(App.rail_thickness)
+	if _vibration_label != null:
+		_vibration_label.text = str(App.vibration)
 	for key in _cast_buttons.keys():
 		var button: Button = _cast_buttons[key]
 		button.button_pressed = character.cast_stat == key
@@ -406,6 +427,14 @@ func _bump_hp(delta: int) -> void:
 
 func _bump_attunement(delta: int) -> void:
 	App.set_attunement_limit(App.character.attunement_limit + delta)
+
+
+func _bump_rail_thickness(delta: int) -> void:
+	App.set_rail_thickness(App.rail_thickness + delta)
+
+
+func _bump_vibration(delta: int) -> void:
+	App.set_vibration(App.vibration + delta)
 
 
 func _set_cast_stat(stat_key: String) -> void:

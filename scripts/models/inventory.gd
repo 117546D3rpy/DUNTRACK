@@ -110,6 +110,13 @@ func add_money(currency: String, delta: int) -> void:
 	money[currency] = maxi(0, int(money[currency]) + delta)
 
 
+## Точный ввод суммы долгим нажатием (§5): кламп 0..999999.
+func set_money(currency: String, value: int) -> void:
+	if not money.has(currency):
+		return
+	money[currency] = clampi(value, 0, 999999)
+
+
 func total_coins() -> int:
 	var total := 0
 	for key in CURRENCY_KEYS:

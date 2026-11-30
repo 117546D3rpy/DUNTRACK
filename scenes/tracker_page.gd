@@ -1,19 +1,13 @@
 extends Control
-## Вкладка «Трекер» v1.2: компактная доска на одном экране.
+## Вкладка «Трекер» v1.3: крупные рельсы с единым шагом (§4), тугой драг
+## с вибрацией, прокрутка только за правой кромкой (EdgeScrollContainer).
 ## Здоровье (разряды, временные хиты, кости хитов, кнопки отдыха),
 ## ячейки заклинаний с цифрой уровня слева, статус и ресурсы классов.
-## ScrollContainer оставлен страховкой для нестандартно насыщенных персонажей.
 
 const COUNTER_ROW_SCENE := preload("res://scenes/counter_row.tscn")
 const RAIL_SCENE := preload("res://scenes/tracker_rail.tscn")
 
 const HP_STEPS := [100, 10, 1]
-const HP_RAIL_HEIGHT := 180.0
-const TEMP_RAIL_HEIGHT := 180.0
-const SLOT_RAIL_HEIGHT := 112.0
-const STAT_RAIL_HEIGHT := 96.0
-const HD_RAIL_MIN := 88.0
-const HD_RAIL_MAX := 150.0
 const HIT_DIE_ORDER := ["d6", "d8", "d10", "d12"]
 
 var _digit_labels: Array[Label] = []
@@ -32,7 +26,7 @@ var _rest_long: Button
 var _long_rest_dialog: ConfirmationDialog
 
 var _slots_panel: PanelContainer
-var _slots_grid: GridContainer
+var _slots_grid: HFlowContainer
 var _slots_signature: Array = []
 var _slot_rails: Dictionary = {}
 var _pact_rail: TrackerRail = null
@@ -54,19 +48,22 @@ var _resource_rows: Dictionary = {}
 func _ready() -> void:
 	_build()
 	App.changed.connect(_refresh)
+	App.settings_changed.connect(_on_settings_changed)
 	_refresh()
 
 
 func _build() -> void:
-	var scroll := ScrollContainer.new()
+	var scroll := EdgeScrollContainer.new()
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
 
 	var margin := MarginContainer.new()
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for side in ["left", "top", "right", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 6)
+	# Правая кромка занята краевой прокруткой (§4) — контент не должен уходить под неё.
+	margin.add_theme_constant_override("margin_right",
+			6 + int(EdgeScrollContainer.EDGE_WIDTH))
 	scroll.add_child(margin)
 
 	var column := VBoxContainer.new()
@@ -104,13 +101,15 @@ func _build_health(parent: VBoxContainer) -> void:
 	var column := _panel_column(panel, 8, 4)
 	column.add_child(_title("Здоровье", 20))
 
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
+	## Перенос строк: на крупной толщине рельс блоки не помещаются в ширину.
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 10)
+	row.add_theme_constant_override("v_separation", 8)
+	row.alignment = FlowContainer.ALIGNMENT_CENTER
 	column.add_child(row)
 
 	# Текущее HP: крупная цифра и три рельсы-разряда.
 	var current := VBoxContainer.new()
-	current.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	current.add_theme_constant_override("separation", 2)
 	row.add_child(current)
 	var caption := _caption("Текущее", 13)
@@ -142,8 +141,7 @@ func _build_health(parent: VBoxContainer) -> void:
 	rails_row.add_theme_constant_override("separation", 6)
 	current.add_child(rails_row)
 	for index in 3:
-		var rail: TrackerRail = RAIL_SCENE.instantiate()
-		rail.setup(9, 0, HP_RAIL_HEIGHT, HP_STEPS[index])
+		var rail := _make_rail(9, 0, HP_STEPS[index])
 		rail.value_changed.connect(_set_hp_digit.bind(index))
 		rails_row.add_child(rail)
 		_hp_rails.append(rail)
@@ -159,12 +157,10 @@ func _build_health(parent: VBoxContainer) -> void:
 	temp_rails.alignment = BoxContainer.ALIGNMENT_CENTER
 	temp_rails.add_theme_constant_override("separation", 6)
 	temp_block.add_child(temp_rails)
-	_temp_tens_rail = RAIL_SCENE.instantiate()
-	_temp_tens_rail.setup(9, 0, TEMP_RAIL_HEIGHT, 10)
+	_temp_tens_rail = _make_rail(9, 0, 10)
 	_temp_tens_rail.value_changed.connect(_set_temp_digit.bind(true))
 	temp_rails.add_child(_temp_tens_rail)
-	_temp_units_rail = RAIL_SCENE.instantiate()
-	_temp_units_rail.setup(9, 0, TEMP_RAIL_HEIGHT, 1)
+	_temp_units_rail = _make_rail(9, 0, 1)
 	_temp_units_rail.value_changed.connect(_set_temp_digit.bind(false))
 	temp_rails.add_child(_temp_units_rail)
 	_temp_value_label = Label.new()
@@ -242,8 +238,7 @@ func _refresh_hit_dice(character: CharacterState) -> void:
 			die_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			die_label.add_theme_font_size_override("font_size", 18)
 			row.add_child(die_label)
-			var rail: TrackerRail = RAIL_SCENE.instantiate()
-			rail.setup(maximum, character.hit_die_remaining(key), _hd_rail_height(maximum), 1)
+			var rail := _make_rail(maximum, character.hit_die_remaining(key), 1)
 			rail.value_changed.connect(_on_hit_die_changed.bind(key, maximum))
 			row.add_child(rail)
 			_hit_dice_rails[key] = rail
@@ -251,10 +246,6 @@ func _refresh_hit_dice(character: CharacterState) -> void:
 	for key in _hit_dice_rails.keys():
 		var rail: TrackerRail = _hit_dice_rails[key]
 		rail.set_value(character.hit_die_remaining(key))
-
-
-func _hd_rail_height(maximum: int) -> float:
-	return clampf(48.0 + float(maximum) * 10.0, HD_RAIL_MIN, HD_RAIL_MAX)
 
 
 func _set_hp_digit(digit: int, digit_index: int) -> void:
@@ -333,14 +324,13 @@ func _build_slots(parent: VBoxContainer) -> void:
 	_slots_panel = _make_panel()
 	parent.add_child(_slots_panel)
 	var column := _panel_column(_slots_panel, 8, 4)
-	var center := CenterContainer.new()
-	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_child(center)
-	_slots_grid = GridContainer.new()
-	_slots_grid.columns = 5
+	## Перенос строк: при крупных рельсах ячейки не помещаются в один ряд.
+	_slots_grid = HFlowContainer.new()
+	_slots_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_slots_grid.alignment = FlowContainer.ALIGNMENT_CENTER
 	_slots_grid.add_theme_constant_override("h_separation", 10)
 	_slots_grid.add_theme_constant_override("v_separation", 8)
-	center.add_child(_slots_grid)
+	column.add_child(_slots_grid)
 
 
 func _refresh_slots(character: CharacterState) -> void:
@@ -394,8 +384,7 @@ func _rebuild_slots(maximums: Array, pact: Dictionary) -> void:
 		level_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		level_label.add_theme_font_size_override("font_size", 32)
 		cell.add_child(level_label)
-		var rail: TrackerRail = RAIL_SCENE.instantiate()
-		rail.setup(maximum, character.slot_remaining(level, maximum), SLOT_RAIL_HEIGHT)
+		var rail := _make_rail(maximum, character.slot_remaining(level, maximum), 1)
 		rail.value_changed.connect(_on_slot_changed.bind(level, maximum))
 		cell.add_child(rail)
 		_slot_rails[level] = rail
@@ -416,8 +405,7 @@ func _rebuild_slots(maximums: Array, pact: Dictionary) -> void:
 		var pact_column := VBoxContainer.new()
 		pact_column.add_theme_constant_override("separation", 0)
 		pact_cell.add_child(pact_column)
-		var pact_rail: TrackerRail = RAIL_SCENE.instantiate()
-		pact_rail.setup(pact_count, character.pact_remaining(pact_count), SLOT_RAIL_HEIGHT)
+		var pact_rail := _make_rail(pact_count, character.pact_remaining(pact_count), 1)
 		pact_rail.value_changed.connect(_on_pact_changed.bind(pact_count))
 		pact_column.add_child(pact_rail)
 		_pact_rail = pact_rail
@@ -448,27 +436,27 @@ func _build_stats(parent: VBoxContainer) -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(row)
 
-	_concentration_rail = _rail_block(row, "Конц.", 1, 0, STAT_RAIL_HEIGHT)
+	_concentration_rail = _rail_block(row, "Конц.", 1, 0)
 	_concentration_rail.value_changed.connect(App.set_concentration)
-	_exhaustion_rail = _rail_block(row, "Истощ.", 6, 0, STAT_RAIL_HEIGHT)
+	_exhaustion_rail = _rail_block(row, "Истощ.", 6, 0)
 	_exhaustion_rail.value_changed.connect(App.set_exhaustion)
-	_death_success_rail = _rail_block(row, "Спас +", 3, 0, STAT_RAIL_HEIGHT)
+	_death_success_rail = _rail_block(row, "Спас +", 3, 0)
 	_death_success_rail.value_changed.connect(App.set_death_success)
-	_death_fail_rail = _rail_block(row, "Спас −", 3, 0, STAT_RAIL_HEIGHT)
+	_death_fail_rail = _rail_block(row, "Спас −", 3, 0)
 	_death_fail_rail.value_changed.connect(App.set_death_fail)
 
 
 func _rail_block(parent: HBoxContainer, title: String, maximum: int,
-		current: int, height: float) -> TrackerRail:
+		current: int) -> TrackerRail:
 	var block := VBoxContainer.new()
 	block.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	block.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	block.add_theme_constant_override("separation", 2)
 	parent.add_child(block)
 	var caption := _caption(title, 13)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	block.add_child(caption)
-	var rail: TrackerRail = RAIL_SCENE.instantiate()
-	rail.setup(maximum, current, height)
+	var rail := _make_rail(maximum, current, 1)
 	rail.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	block.add_child(rail)
 	return rail
@@ -523,6 +511,7 @@ func _rebuild_resource_rows(resources: Array) -> void:
 		row.setup(resource_id, str(resource.get("name", "")),
 				int(resource.get("cur", 0)), int(resource.get("max", 0)))
 		row.value_changed.connect(_on_resource_changed)
+		row.precise_requested.connect(_on_resource_precise)
 		_resources_box.add_child(row)
 		_resource_rows[resource_id] = row
 
@@ -530,6 +519,67 @@ func _rebuild_resource_rows(resources: Array) -> void:
 func _on_resource_changed(resource_id: String, value: int) -> void:
 	App.character.set_resource_cur(resource_id, value)
 	App.notify_changed()
+
+
+## Долгое нажатие на значение ресурса — точный ввод 0..макс (§5).
+func _on_resource_precise(resource_id: String, current: int, maximum: int) -> void:
+	_open_number_entry("Ресурс: %d из %d" % [current, maximum], current, 0, maximum,
+			func(value: int) -> void:
+				App.character.set_resource_cur(resource_id, value)
+				App.notify_changed())
+
+
+# --- Рельсы и настройки приложения -----------------------------------------
+
+func _make_rail(maximum: int, current: int, label_step: int = 1) -> TrackerRail:
+	var rail: TrackerRail = RAIL_SCENE.instantiate()
+	rail.set_thickness(App.rail_thickness)
+	rail.set_vibration_strength(App.vibration)
+	rail.setup(maximum, current, label_step)
+	rail.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	return rail
+
+
+func _all_rails() -> Array:
+	var rails: Array = []
+	rails.append_array(_hp_rails)
+	if _temp_tens_rail != null:
+		rails.append(_temp_tens_rail)
+	if _temp_units_rail != null:
+		rails.append(_temp_units_rail)
+	rails.append_array(_hit_dice_rails.values())
+	rails.append_array(_slot_rails.values())
+	if _pact_rail != null:
+		rails.append(_pact_rail)
+	if _concentration_rail != null:
+		rails.append(_concentration_rail)
+	if _exhaustion_rail != null:
+		rails.append(_exhaustion_rail)
+	if _death_success_rail != null:
+		rails.append(_death_success_rail)
+	if _death_fail_rail != null:
+		rails.append(_death_fail_rail)
+	return rails
+
+
+## §6: смена толщины/вибрации перестраивает рельсы немедленно.
+func _on_settings_changed() -> void:
+	for rail in _all_rails():
+		if rail is TrackerRail and is_instance_valid(rail):
+			rail.set_thickness(App.rail_thickness)
+			rail.set_vibration_strength(App.vibration)
+
+
+func _open_number_entry(title: String, current: int, lo: int, hi: int,
+		on_submit: Callable) -> void:
+	var popup := NumberEntryPopup.new()
+	popup.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(popup)
+	popup.submitted.connect(func(value: int) -> void:
+		on_submit.call(value)
+		popup.queue_free())
+	popup.cancelled.connect(func() -> void: popup.queue_free())
+	popup.open(title, current, lo, hi)
 
 
 # --- Обновление -------------------------------------------------------------

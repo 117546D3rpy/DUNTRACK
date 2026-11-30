@@ -3,6 +3,8 @@ extends PanelContainer
 ## Удержание шагает по 5.
 
 signal value_changed(resource_id: String, value: int)
+## Долгое нажатие на значение: страница открывает точный ввод (§5).
+signal precise_requested(resource_id: String, current: int, maximum: int)
 
 var resource_id: String = ""
 
@@ -58,6 +60,7 @@ func _build() -> void:
 	_value_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_value_label.add_theme_font_size_override("font_size", 24)
 	row.add_child(_value_label)
+	LongPress.attach_control(_value_label, _request_precise)
 
 	_plus = _make_button("+1")
 	HoldRepeat.attach(_plus, _change.bind(1), _change.bind(5), 0.5, 0.18, 0.06)
@@ -90,3 +93,7 @@ func _change(delta: int) -> void:
 	_cur = next
 	_apply()
 	value_changed.emit(resource_id, _cur)
+
+
+func _request_precise() -> void:
+	precise_requested.emit(resource_id, _cur, _max)

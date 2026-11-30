@@ -168,8 +168,9 @@ func _build_view() -> void:
 	count_value.custom_minimum_size = Vector2(80, 0)
 	count_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	count_value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	count_value.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	count_row.add_child(count_value)
+	## Долгое нажатие — точный ввод количества 0..999 (§5).
+	LongPress.attach_control(count_value, _open_count_entry)
 	var count_plus := _small_button("+")
 	count_plus.pressed.connect(_adjust_count.bind(1))
 	count_row.add_child(count_plus)
@@ -192,8 +193,9 @@ func _build_view() -> void:
 		charge_value.custom_minimum_size = Vector2(80, 0)
 		charge_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		charge_value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		charge_value.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		charge_row.add_child(charge_value)
+		## Долгое нажатие — точный ввод зарядов 0..max (§5).
+		LongPress.attach_control(charge_value, _open_charge_entry)
 		var charge_plus := _small_button("+")
 		charge_plus.pressed.connect(_adjust_charge.bind(1))
 		charge_row.add_child(charge_plus)
@@ -219,7 +221,8 @@ func _toggle_equip() -> void:
 
 
 func _adjust_count(delta: int) -> void:
-	_item.count = maxi(1, _item.count + delta)
+	var minimum := 0 if _item.is_counted() else 1
+	_item.count = maxi(minimum, _item.count + delta)
 	App.notify_changed()
 	_rebuild()
 
@@ -228,6 +231,40 @@ func _adjust_charge(delta: int) -> void:
 	_item.adjust_charge(delta)
 	App.notify_changed()
 	_rebuild()
+
+
+## Долгое нажатие на количество — точный ввод 0..999 (§5).
+func _open_count_entry() -> void:
+	_open_number_entry("Количество", _item.count, 0, 999,
+			func(value: int) -> void:
+				_item.count = value
+				App.notify_changed()
+				_rebuild())
+
+
+## Долгое нажатие на заряды — точный ввод 0..max (§5).
+func _open_charge_entry() -> void:
+	if not _item.has_charges():
+		return
+	var maximum := int(_item.charges.get("max", 0))
+	var current := int(_item.charges.get("cur", 0))
+	_open_number_entry("Заряды: %d из %d" % [current, maximum], current, 0, maximum,
+			func(value: int) -> void:
+				_item.set_charge(value)
+				App.notify_changed()
+				_rebuild())
+
+
+func _open_number_entry(title: String, current: int, lo: int, hi: int,
+		on_submit: Callable) -> void:
+	var popup := NumberEntryPopup.new()
+	popup.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(popup)
+	popup.submitted.connect(func(value: int) -> void:
+		on_submit.call(value)
+		popup.queue_free())
+	popup.cancelled.connect(func() -> void: popup.queue_free())
+	popup.open(title, current, lo, hi)
 
 
 func _start_edit() -> void:

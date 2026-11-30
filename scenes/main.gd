@@ -18,6 +18,7 @@ var _current := -1
 func _ready() -> void:
 	theme = AppTheme.build()
 	_build_background()
+	get_tree().node_added.connect(_on_node_added)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -109,3 +110,55 @@ func _show_toast(text: String) -> void:
 	_toast.text = text
 	_toast.visible = true
 	_toast_timer.start()
+
+
+# --- Подъём поля над клавиатурой (§5, v1.3) ---------------------------------
+
+func _on_node_added(node: Node) -> void:
+	if not (node is LineEdit):
+		return
+	if not is_ancestor_of(node):
+		return
+	var field := node as LineEdit
+	field.focus_entered.connect(_on_line_edit_focused.bind(field))
+
+
+func _on_line_edit_focused(field: LineEdit) -> void:
+	if not is_instance_valid(field) or not field.is_inside_tree():
+		return
+	var keyboard := _keyboard_canvas_height()
+	var scroll := _find_scroll_ancestor(field)
+	if scroll != null:
+		KeyboardRiser.reveal(scroll, field, keyboard)
+	var popup := _find_popup_ancestor(field)
+	if popup != null:
+		popup.lift_for_keyboard(keyboard)
+
+
+func _find_scroll_ancestor(node: Node) -> ScrollContainer:
+	var current := node.get_parent()
+	while current != null:
+		if current is ScrollContainer:
+			return current as ScrollContainer
+		current = current.get_parent()
+	return null
+
+
+func _find_popup_ancestor(node: Node) -> NumberEntryPopup:
+	var current := node.get_parent()
+	while current != null:
+		if current is NumberEntryPopup:
+			return current as NumberEntryPopup
+		current = current.get_parent()
+	return null
+
+
+## Высота клавиатуры в координатах интерфейса (на десктопе 0).
+func _keyboard_canvas_height() -> float:
+	var physical := float(DisplayServer.virtual_keyboard_get_height())
+	if physical <= 0.0:
+		return 0.0
+	var window := get_window()
+	if window == null or window.size.y <= 0:
+		return physical
+	return physical * get_viewport_rect().size.y / float(window.size.y)

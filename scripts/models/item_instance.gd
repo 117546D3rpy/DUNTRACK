@@ -41,26 +41,51 @@ static func default_effects() -> Dictionary:
 	}
 
 
+## Упаковка «(20)» в конце названия: словарная запись означает 20 штук (§5).
+## Разбираются только чистые числа: «Рационы (1 день)» остаётся как есть.
+static func split_pack(raw_name: String) -> Dictionary:
+	var name := raw_name.strip_edges()
+	if not name.ends_with(")"):
+		return {"name": name, "count": 1}
+	var open_index := name.rfind("(")
+	if open_index < 0:
+		return {"name": name, "count": 1}
+	var inner := name.substr(open_index + 1, name.length() - open_index - 2).strip_edges()
+	if not inner.is_valid_int():
+		return {"name": name, "count": 1}
+	var pack := inner.to_int()
+	if pack <= 1:
+		return {"name": name, "count": 1}
+	return {"name": name.substr(0, open_index).strip_edges(), "count": pack}
+
+
+## Цена/вес упаковки пересчитываются на одну штуку, чтобы итог не менялся.
+static func _per_unit(value: Variant, pack: int) -> Variant:
+	if value == null or pack <= 1:
+		return value
+	return float(value) / float(pack)
+
+
 static func from_db(db_item: Dictionary) -> ItemInstance:
 	var item := ItemInstance.new()
 	item.id = new_id()
-	item.name = str(db_item.get("name", ""))
+	var pack := split_pack(str(db_item.get("name", "")))
+	item.name = str(pack["name"])
 	item.db_id = str(db_item.get("id", ""))
 	item.category = str(db_item.get("category", "gear"))
 	item.rarity = db_item.get("rarity")
-	item.weight_lb = db_item.get("weight_lb")
-	item.count = 1
-	item.price_cp = db_item.get("price_cp")
+	item.count = int(pack["count"])
+	item.weight_lb = _per_unit(db_item.get("weight_lb"), item.count)
+	item.price_cp = _per_unit(db_item.get("price_cp"), item.count)
 	item.description = str(db_item.get("description", ""))
 	item.formula = str(db_item.get("formula", ""))
 	item.attunement = bool(db_item.get("attunement", false))
 	item.consumable = bool(db_item.get("consumable", false))
 	item.effects = _merged_effects(db_item.get("effects", {}))
+	## Заряды — только если словарь явно задаёт их максимум (жезлы, палочки).
 	var charges_max: Variant = db_item.get("charges_max")
-	if item.consumable:
-		var maximum := 1
-		if charges_max != null:
-			maximum = maxi(0, int(charges_max))
+	if charges_max != null and int(charges_max) > 0:
+		var maximum := int(charges_max)
 		item.charges = {"cur": maximum, "max": maximum}
 	return item
 
@@ -75,7 +100,7 @@ static func from_dict(data: Dictionary) -> ItemInstance:
 	item.category = str(data.get("category", "gear"))
 	item.rarity = data.get("rarity")
 	item.weight_lb = data.get("weight_lb")
-	item.count = maxi(1, int(data.get("count", 1)))
+	item.count = maxi(0, int(data.get("count", 1)))
 	item.price_cp = data.get("price_cp")
 	item.description = str(data.get("description", ""))
 	item.formula = str(data.get("formula", ""))
@@ -87,8 +112,22 @@ static func from_dict(data: Dictionary) -> ItemInstance:
 		item.charges = {"cur": clampi(int(raw_charges.get("cur", max_charges)), 0, max_charges), "max": max_charges}
 	else:
 		item.charges = null
+	## Миграция: раньше расходники получали искусственные заряды 1/1.
+	## Одноразовый предмет считается количеством, а не зарядом.
+	if item.consumable and item.charges is Dictionary \
+			and int(item.charges.get("max", 0)) <= 1:
+		item.charges = null
 	item.equipped = bool(data.get("equipped", false))
 	item.effects = _merged_effects(data.get("effects", {}))
+	## Миграция: предмет из словаря был добавлен старой версией как одна запись
+	## «Стрелы (20)». Разбираем упаковку так же, как при новом добавлении.
+	if item.count == 1 and not item.db_id.is_empty():
+		var pack := split_pack(item.name)
+		if int(pack["count"]) > 1:
+			item.name = str(pack["name"])
+			item.count = int(pack["count"])
+			item.weight_lb = _per_unit(item.weight_lb, item.count)
+			item.price_cp = _per_unit(item.price_cp, item.count)
 	return item
 
 
@@ -136,7 +175,12 @@ func total_weight() -> float:
 
 
 func has_charges() -> bool:
-	return consumable and charges is Dictionary
+	return charges is Dictionary and int(charges.get("max", 0)) > 0
+
+
+## Расходник со счётчиком количества (§5): боеприпасы и одноразовые предметы.
+func is_counted() -> bool:
+	return category == "ammo" or consumable
 
 
 func charges_text() -> String:
@@ -150,6 +194,14 @@ func adjust_charge(delta: int) -> void:
 		return
 	var max_charges := int(charges.get("max", 0))
 	charges["cur"] = clampi(int(charges.get("cur", 0)) + delta, 0, max_charges)
+
+
+## Точный ввод зарядов долгим нажатием (§5): кламп 0..max.
+func set_charge(value: int) -> void:
+	if not has_charges():
+		return
+	var max_charges := int(charges.get("max", 0))
+	charges["cur"] = clampi(value, 0, max_charges)
 
 
 func copy_params_from(db_item: Dictionary) -> void:

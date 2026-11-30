@@ -3079,7 +3079,7 @@
   "price_cp": 50,
   "rarity": null,
   "attunement": false,
-  "consumable": false,
+  "consumable": true,
   "charges_max": null,
   "description": "",
   "formula": "",

@@ -67,7 +67,8 @@ func _build() -> void:
 		button.custom_minimum_size = Vector2(0, 88)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.add_theme_font_size_override("font_size", 18)
-		button.pressed.connect(_open_money)
+		# Тап — попап ±, долгое нажатие — точный ввод (§5).
+		LongPress.attach(button, _open_money, _open_money_entry.bind(currency))
 		_money_bar.add_child(button)
 		_money_bar_buttons[currency] = button
 
@@ -101,15 +102,20 @@ func _build() -> void:
 	add_column.add_child(add_button)
 
 	# 4. Список
-	_scroll = ScrollContainer.new()
+	_scroll = EdgeScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.custom_minimum_size = Vector2(0, 160)
 	column.add_child(_scroll)
+	## Правая кромка занята краевой прокруткой (§4) — строки не уходят под неё.
+	var list_margin := MarginContainer.new()
+	list_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list_margin.add_theme_constant_override("margin_right",
+			int(EdgeScrollContainer.EDGE_WIDTH))
+	_scroll.add_child(list_margin)
 	_list_box = VBoxContainer.new()
 	_list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list_box.add_theme_constant_override("separation", 2)
-	_scroll.add_child(_list_box)
+	list_margin.add_child(_list_box)
 
 	# Призрак строки при перетаскивании
 	_ghost = PanelContainer.new()
@@ -280,20 +286,17 @@ func _make_row(item: ItemInstance) -> Control:
 	row.add_child(weight)
 
 	if item.has_charges():
-		var minus := _mini_button("−")
-		minus.pressed.connect(_change_charge.bind(item.id, -1))
-		row.add_child(minus)
-		var charges := Label.new()
-		charges.text = item.charges_text()
-		charges.custom_minimum_size = Vector2(64, 0)
-		charges.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		charges.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		charges.add_theme_font_size_override("font_size", 16)
-		charges.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(charges)
-		var plus := _mini_button("+")
-		plus.pressed.connect(_change_charge.bind(item.id, 1))
-		row.add_child(plus)
+		# Заряды: жезлы, палочки, предметы с явным максимумом применений.
+		_add_counter(row, item.charges_text(),
+				_change_charge.bind(item.id, -1),
+				_change_charge.bind(item.id, 1),
+				_open_charge_entry.bind(item.id))
+	elif item.is_counted():
+		# Количество: боеприпасы, зелья, еда, фляги (§5).
+		_add_counter(row, str(item.count),
+				_change_count.bind(item.id, -1),
+				_change_count.bind(item.id, 1),
+				_open_count_entry.bind(item.id))
 
 	if item.equipped:
 		row.add_child(_mark_dot(true))
@@ -467,6 +470,14 @@ func _change_charge(item_id: String, delta: int) -> void:
 	App.notify_changed()
 
 
+func _change_count(item_id: String, delta: int) -> void:
+	var item: ItemInstance = App.inventory.find_item(item_id)
+	if item == null:
+		return
+	item.count = maxi(0, item.count + delta)
+	App.notify_changed()
+
+
 func _change_money(currency: String, delta: int) -> void:
 	App.inventory.add_money(currency, delta)
 	App.notify_changed()
@@ -475,6 +486,70 @@ func _change_money(currency: String, delta: int) -> void:
 func _open_money() -> void:
 	_refresh_money()
 	_money_overlay.visible = true
+	move_child(_money_overlay, get_child_count() - 1)
+
+
+## Долгое нажатие на валюту — точный ввод 0..999999 (§5).
+func _open_money_entry(currency: String) -> void:
+	var current := int(App.inventory.money.get(currency, 0))
+	_open_number_entry(str(CURRENCY_TITLES.get(currency, currency)), current, 0, 999999,
+			func(value: int) -> void:
+				App.inventory.set_money(currency, value)
+				App.notify_changed())
+
+
+func _open_charge_entry(item_id: String) -> void:
+	var item: ItemInstance = App.inventory.find_item(item_id)
+	if item == null or not item.has_charges():
+		return
+	var maximum := int(item.charges.get("max", 0))
+	var current := int(item.charges.get("cur", 0))
+	_open_number_entry("Заряды: " + item.name, current, 0, maximum,
+			func(value: int) -> void:
+				item.set_charge(value)
+				App.notify_changed())
+
+
+## Долгое нажатие на количество — точный ввод 0..999 (§5).
+func _open_count_entry(item_id: String) -> void:
+	var item: ItemInstance = App.inventory.find_item(item_id)
+	if item == null:
+		return
+	_open_number_entry("Количество: " + item.name, item.count, 0, 999,
+			func(value: int) -> void:
+				item.count = value
+				App.notify_changed())
+
+
+## Общий вид счётчика: «− значение +», долгое нажатие — точный ввод.
+func _add_counter(row: HBoxContainer, text: String, on_minus: Callable,
+		on_plus: Callable, on_precise: Callable) -> void:
+	var minus := _mini_button("−")
+	minus.pressed.connect(on_minus)
+	row.add_child(minus)
+	var value := Label.new()
+	value.text = text
+	value.custom_minimum_size = Vector2(64, 0)
+	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	value.add_theme_font_size_override("font_size", 16)
+	row.add_child(value)
+	LongPress.attach_control(value, on_precise)
+	var plus := _mini_button("+")
+	plus.pressed.connect(on_plus)
+	row.add_child(plus)
+
+
+func _open_number_entry(title: String, current: int, lo: int, hi: int,
+		on_submit: Callable) -> void:
+	var popup := NumberEntryPopup.new()
+	popup.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(popup)
+	popup.submitted.connect(func(value: int) -> void:
+		on_submit.call(value)
+		popup.queue_free())
+	popup.cancelled.connect(func() -> void: popup.queue_free())
+	popup.open(title, current, lo, hi)
 
 
 func _open_card(item: ItemInstance) -> void:
