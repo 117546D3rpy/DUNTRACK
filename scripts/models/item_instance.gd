@@ -290,6 +290,15 @@ static func _name_has_any(value: String, words: Array) -> bool:
 	return false
 
 
+## Отдельное слово в названии: «щит» есть, «защиты» — нет.
+static func _name_has_word(value: String, word: String) -> bool:
+	for part in value.to_lower().split(" ", false):
+		var token := part.strip_edges().trim_prefix("(").trim_suffix(")")
+		if token == word:
+			return true
+	return false
+
+
 ## Подходит ли базовый предмет под модификатор (оружие/доспех/фокус/боеприпасы).
 static func modifier_accepts(modifier: Dictionary, base: ItemInstance) -> bool:
 	match str(modifier.get("target", "")):
@@ -305,6 +314,8 @@ static func modifier_accepts(modifier: Dictionary, base: ItemInstance) -> bool:
 			return base.category == "ammo"
 		"focus":
 			return base.focus
+		"shield":
+			return base.category == "shield" or _name_has_word(base.name, "щит")
 	return false
 
 
@@ -320,6 +331,8 @@ static func modifier_accepts_db(modifier: Dictionary, entry: Dictionary) -> bool
 			return category == "ammo"
 		"focus":
 			return bool(entry.get("focus", false))
+		"shield":
+			return category == "shield"
 	return false
 
 
@@ -393,8 +406,10 @@ func apply_modifier(modifier: Dictionary, source: Dictionary = {}) -> void:
 		return
 	var target := str(modifier.get("target", ""))
 	var bonus := int(modifier.get("bonus", 0))
+	var label := str(modifier.get("label", "")).strip_edges()
 	if bonus <= 0 and not (modifier.get("prefix_forms") is Dictionary) \
-			and str(modifier.get("suffix", "")).strip_edges().is_empty():
+			and str(modifier.get("suffix", "")).strip_edges().is_empty() \
+			and label.is_empty():
 		return
 	var core := _strip_bonus_suffix(name)
 	if target == "armor" and core.to_lower() in ARMOR_ADJECTIVES:
@@ -418,8 +433,15 @@ func apply_modifier(modifier: Dictionary, source: Dictionary = {}) -> void:
 		bonus_text = " +%d" % effective
 		## Новый бонус заменяет старый, а не добавляется к нему.
 		bonus_suffix = ""
+	## Заряды улучшения (молот грома и т.п.) переходят к собранному предмету.
+	if charges == null and not source.is_empty():
+		var source_charges: Variant = source.get("charges_max")
+		if source_charges != null and int(source_charges) > 0:
+			charges = {"cur": int(source_charges), "max": int(source_charges)}
 	var forms: Variant = modifier.get("prefix_forms")
-	if forms is Dictionary:
+	if not label.is_empty():
+		name = core + bonus_text + suffix_text + " (" + label + ")" + bonus_suffix
+	elif forms is Dictionary:
 		var form := _prefix_form(core, forms)
 		if not core.to_lower().begins_with(form.to_lower()):
 			name = form + " " + _lower_first(core) + suffix_text + bonus_text + bonus_suffix

@@ -65,10 +65,12 @@ func test_normalize_count() -> bool:
 
 
 func test_vibration_mapping() -> bool:
-	assert_eq(Rules.vibration_ms(0), 0, "0 — вибрация выключена")
-	assert_eq(Rules.vibration_ms(2), 80, "сила 2 — 80 мс")
-	assert_eq(Rules.vibration_ms(5), 200, "сила 5 — 200 мс")
-	assert_eq(Rules.vibration_ms(-3), 0, "отрицательная сила — 0")
+	assert_eq(Rules.vibration_ms(0.0), 0, "0 — вибрация выключена")
+	assert_eq(Rules.vibration_ms(1.5), 60, "сила 1.5 — 60 мс")
+	assert_eq(Rules.vibration_ms(2.0), 80, "сила 2 — 80 мс")
+	assert_eq(Rules.vibration_ms(2.5), 100, "сила 2.5 — 100 мс")
+	assert_eq(Rules.vibration_ms(5.0), 200, "сила 5 — 200 мс")
+	assert_eq(Rules.vibration_ms(-3.0), 0, "отрицательная сила — 0")
 	return true
 
 
@@ -109,6 +111,10 @@ func test_settings_defaults_and_save() -> bool:
 	assert_eq(app.vibration, 0, "вибрация клампится снизу")
 	app.set_vibration(9)
 	assert_eq(app.vibration, 5, "вибрация клампится сверху")
+	app.set_vibration(1.5)
+	assert_true(is_equal_approx(app.vibration, 1.5), "половинный шаг вибрации")
+	app.set_vibration(5)
+	assert_true(is_equal_approx(app.vibration, 5.0), "возврат к целому шагу")
 
 	_remove(SETTINGS_SAVE)
 	assert_true(app.save_to(SETTINGS_SAVE), "сейв с настройками записан")
@@ -225,6 +231,15 @@ func test_scroll_swipe_moves_pages() -> bool:
 	scroll.free()
 	tree.root.remove_child(host)
 	host.free()
+	return true
+
+
+func test_hp_digit_maxes() -> bool:
+	assert_eq(Rules.hp_digit_maxes(7), [0, 0, 7], "одна рельса единиц до 7")
+	assert_eq(Rules.hp_digit_maxes(34), [0, 3, 9], "десятки до 3, единицы до 9")
+	assert_eq(Rules.hp_digit_maxes(100), [1, 9, 9], "сотни до 1")
+	assert_eq(Rules.hp_digit_maxes(120), [1, 9, 9], "сотни до 1, остальное 9")
+	assert_eq(Rules.hp_digit_maxes(999), [9, 9, 9], "полный диапазон")
 	return true
 
 

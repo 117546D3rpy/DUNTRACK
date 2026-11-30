@@ -268,6 +268,27 @@ static func signed_number(value: int) -> String:
 	return "%d" % value
 
 
+# --- Здоровье: разряды рельсы HP ---------------------------------------------
+
+## Максимумы трёх рельс HP (сотни, десятки, единицы) под hp_max.
+## 0 означает, что разряд не нужен и рельса скрывается.
+static func hp_digit_maxes(hp_max: int) -> Array:
+	var maximum := clampi(hp_max, 1, 999)
+	var hundreds := 0
+	var tens := 0
+	var units := 9
+	if maximum >= 100:
+		hundreds = maximum / 100
+		tens = 9
+		units = 9
+	elif maximum >= 10:
+		tens = maximum / 10
+		units = 9
+	else:
+		units = maximum
+	return [hundreds, tens, units]
+
+
 # --- Точный ввод и вибрация (v1.3, §5/§6) -----------------------------------
 
 ## Нормализация точного ввода: оставить только цифры, пусто = 0,
@@ -294,9 +315,9 @@ static func normalize_count(text: String, lo: int, hi: int) -> int:
 
 
 ## Длительность вибрации на смену лунки: сила × 40 мс (0 — выключено).
-## На Android разрешение VIBRATE добавлено в экспортный пресет.
-static func vibration_ms(strength: int) -> int:
-	return maxi(0, strength) * 40
+## Сила дробная (шаг 0.5), поэтому 1.5 → 60 мс, 2.5 → 100 мс.
+static func vibration_ms(strength: float) -> int:
+	return roundi(maxf(0.0, strength) * 40.0)
 
 
 # --- Вес и настройки --------------------------------------------------------

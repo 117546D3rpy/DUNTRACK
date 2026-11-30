@@ -102,6 +102,9 @@ func _select_tab(index: int) -> void:
 	for page_index in _pages.size():
 		_pages[page_index].visible = page_index == index
 		_tab_buttons[page_index].button_pressed = page_index == index
+	## §4: пока открыт трекер, экран не гаснет (Android FLAG_KEEP_SCREEN_ON).
+	if DisplayServer.has_method("screen_set_keep_on"):
+		DisplayServer.screen_set_keep_on(index == 0)
 
 
 func _show_toast(text: String) -> void:
@@ -115,17 +118,28 @@ func _show_toast(text: String) -> void:
 # --- Подъём поля над клавиатурой (§5, v1.3) ---------------------------------
 
 func _on_node_added(node: Node) -> void:
-	if not (node is LineEdit):
+	if not (node is LineEdit or node is TextEdit):
 		return
 	if not is_ancestor_of(node):
 		return
-	var field := node as LineEdit
-	field.focus_entered.connect(_on_line_edit_focused.bind(field))
+	var field := node as Control
+	TouchFocus.attach(field)
+	field.focus_entered.connect(_on_field_focused.bind(field))
 
 
-func _on_line_edit_focused(field: LineEdit) -> void:
+func _on_field_focused(field: Control) -> void:
 	if not is_instance_valid(field) or not field.is_inside_tree():
 		return
+	## Поля с TouchFocus поднимают страницу только после тапа, не при свайпе.
+	if field.has_meta("touch_focus"):
+		if bool(field.get_meta("touch_tapped", false)):
+			field.set_meta("touch_tapped", false)
+		else:
+			return
+	_reveal_field(field)
+
+
+func _reveal_field(field: Control) -> void:
 	var keyboard := _keyboard_canvas_height()
 	var scroll := _find_scroll_ancestor(field)
 	if scroll != null:

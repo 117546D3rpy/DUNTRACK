@@ -10,9 +10,7 @@ const RAIL_SCENE := preload("res://scenes/tracker_rail.tscn")
 const HP_STEPS := [100, 10, 1]
 const HIT_DIE_ORDER := ["d6", "d8", "d10", "d12"]
 
-var _digit_labels: Array[Label] = []
 var _hp_rails: Array[TrackerRail] = []
-var _hp_max_label: Label
 var _temp_tens_rail: TrackerRail
 var _temp_units_rail: TrackerRail
 var _temp_value_label: Label
@@ -106,33 +104,13 @@ func _build_health(parent: VBoxContainer) -> void:
 	row.alignment = FlowContainer.ALIGNMENT_CENTER
 	column.add_child(row)
 
-	# Текущее HP: крупная цифра и три рельсы-разряда.
+	# Текущее HP: только разрядные рельсы (итог и максимум не дублируем).
 	var current := VBoxContainer.new()
 	current.add_theme_constant_override("separation", 2)
 	row.add_child(current)
 	var caption := _caption("Текущее", 13)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	current.add_child(caption)
-
-	var digits_row := HBoxContainer.new()
-	digits_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	digits_row.add_theme_constant_override("separation", 0)
-	current.add_child(digits_row)
-	for index in 3:
-		var label := Label.new()
-		label.text = "0"
-		label.custom_minimum_size = Vector2(30, 0)
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.add_theme_font_size_override("font_size", 46)
-		digits_row.add_child(label)
-		_digit_labels.append(label)
-
-	_hp_max_label = Label.new()
-	_hp_max_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hp_max_label.add_theme_font_size_override("font_size", 14)
-	_hp_max_label.add_theme_color_override("font_color", AppTheme.INK_SOFT)
-	current.add_child(_hp_max_label)
 
 	var rails_row := HBoxContainer.new()
 	rails_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -191,29 +169,34 @@ func _build_health(parent: VBoxContainer) -> void:
 
 
 func _refresh_health(character: CharacterState) -> void:
-	var digits := [
-		character.hp_cur / 100,
-		(character.hp_cur / 10) % 10,
-		character.hp_cur % 10,
-	]
-	var leading := true
-	for index in 3:
-		var digit := int(digits[index])
-		var label := _digit_labels[index]
-		label.text = str(digit)
-		var dim := leading and digit == 0 and index < 2
-		label.add_theme_color_override("font_color", AppTheme.INK_DIM if dim else AppTheme.INK)
-		if digit != 0:
-			leading = false
-	for index in 3:
-		_hp_rails[index].set_value(int(digits[index]))
-	_hp_max_label.text = "макс %d" % character.hp_max
+	_configure_hp_rails(character)
 	_temp_tens_rail.set_value(character.temp_hp / 10)
 	_temp_units_rail.set_value(character.temp_hp % 10)
 	_temp_value_label.text = str(character.temp_hp)
 	_rest_short.disabled = character.classes.is_empty()
 	_rest_long.disabled = character.classes.is_empty()
 	_refresh_hit_dice(character)
+
+
+## Рельсы HP: скрываем лишние разряды и ограничиваем их максимумом из настроек.
+func _configure_hp_rails(character: CharacterState) -> void:
+	var maxima := Rules.hp_digit_maxes(character.hp_max)
+	var digits := [
+		character.hp_cur / 100,
+		(character.hp_cur / 10) % 10,
+		character.hp_cur % 10,
+	]
+	for index in 3:
+		var rail := _hp_rails[index]
+		var maximum := int(maxima[index])
+		rail.visible = maximum > 0
+		if maximum <= 0:
+			continue
+		var current := mini(int(digits[index]), maximum)
+		if rail.max_value != maximum:
+			rail.setup(maximum, current, HP_STEPS[index])
+		else:
+			rail.set_value(current)
 
 
 func _refresh_hit_dice(character: CharacterState) -> void:
@@ -256,7 +239,7 @@ func _set_hp_digit(digit: int, digit_index: int) -> void:
 	var total := 0
 	for index in 3:
 		total += int(digits[index]) * int(HP_STEPS[index])
-	App.set_hp_cur(total)
+	App.set_hp_cur(mini(total, App.character.hp_max))
 
 
 func _set_temp_digit(digit: int, tens: bool) -> void:

@@ -31,8 +31,8 @@ var show_numbers := true
 var step: int = 1
 ## Толщина канавки/шарика из настроек приложения (§6).
 var rail_thickness: int = DEFAULT_THICKNESS
-## Сила вибрации 0–5; 0 — выключено, на десктопе вызов и так no-op.
-var vibration_strength: int = 2
+## Сила вибрации 0–5 с шагом 0.5; 0 — выключено, на десктопе вызов и так no-op.
+var vibration_strength: float = 2.0
 
 var _dragging := false
 
@@ -61,8 +61,8 @@ func set_thickness(thickness: int) -> void:
 	queue_redraw()
 
 
-func set_vibration_strength(strength: int) -> void:
-	vibration_strength = clampi(strength, 0, 5)
+func set_vibration_strength(strength: float) -> void:
+	vibration_strength = clampf(strength, 0.0, 5.0)
 
 
 func set_value(new_value: int, notify: bool = false) -> void:

@@ -5731,7 +5731,11 @@
   },
   "tags": [
    "Щит"
-  ]
+  ],
+  "modifier": {
+   "target": "shield",
+   "label": "Живой щит"
+  }
  },
  {
   "id": "apparat_kvalisha",
@@ -5878,7 +5882,11 @@
   },
   "tags": [
    "Доспех"
-  ]
+  ],
+  "modifier": {
+   "target": "armor",
+   "label": "Доспех неуязвимости"
+  }
  },
  {
   "id": "dospekh_soprotivleniya",
@@ -5967,7 +5975,11 @@
   },
   "tags": [
    "Щит"
-  ]
+  ],
+  "modifier": {
+   "target": "shield",
+   "label": "Ловящий стрелы щит"
+  }
  },
  {
   "id": "strela_ubiystva",
@@ -6347,7 +6359,12 @@
    "Оружие",
    "Рукопашное оружие",
    "Воинское оружие"
-  ]
+  ],
+  "modifier": {
+   "target": "weapon",
+   "bonus": 1,
+   "label": "Топор берсерка"
+  }
  },
  {
   "id": "elfiyskie_sapogi",
@@ -7108,7 +7125,16 @@
    "Оружие",
    "Рукопашное оружие",
    "Воинское оружие"
-  ]
+  ],
+  "modifier": {
+   "target": "weapon",
+   "prefix_forms": {
+    "m": "Танцующий",
+    "f": "Танцующая",
+    "n": "Танцующее",
+    "pl": "Танцующие"
+   }
+  }
  },
  {
   "id": "grafin_beskonechnoy_vody",
@@ -7218,7 +7244,12 @@
    "Оружие",
    "Воинское оружие",
    "Рукопашное оружие"
-  ]
+  ],
+  "modifier": {
+   "target": "weapon",
+   "bonus": 3,
+   "label": "Защитник"
+  }
  },
  {
   "id": "demonicheskiy_dospekh",
@@ -7247,7 +7278,17 @@
    "Оружие",
    "Рукопашное оружие",
    "Доспех"
-  ]
+  ],
+  "modifier": {
+   "target": "armor",
+   "bonus": 1,
+   "prefix_forms": {
+    "m": "Демонический",
+    "f": "Демоническая",
+    "n": "Демоническое",
+    "pl": "Демонические"
+   }
+  }
  },
  {
   "id": "okovy_izmereniy",
@@ -7301,7 +7342,12 @@
   },
   "tags": [
    "Доспех"
-  ]
+  ],
+  "modifier": {
+   "target": "armor",
+   "bonus": 1,
+   "label": "Доспех из драконьей чешуи"
+  }
  },
  {
   "id": "ubiytsa_drakonov",
@@ -7330,7 +7376,12 @@
    "Оружие",
    "Воинское оружие",
    "Рукопашное оружие"
-  ]
+  ],
+  "modifier": {
+   "target": "weapon",
+   "bonus": 1,
+   "label": "Убийца драконов"
+  }
  },
  {
   "id": "poroshok_ischeznoveniya",
@@ -7439,7 +7490,12 @@
   "tags": [
    "Доспех",
    "Тяжёлый доспех"
-  ]
+  ],
+  "modifier": {
+   "target": "armor",
+   "bonus": 2,
+   "label": "Латы дварфов"
+  }
  },
  {
   "id": "dvarfskiy_metatel",
@@ -7469,7 +7525,12 @@
    "Воинское оружие",
    "Рукопашное оружие",
    "Бросаемое"
-  ]
+  ],
+  "modifier": {
+   "target": "weapon",
+   "bonus": 3,
+   "label": "Дварфский метатель"
+  }
  },
  {
   "id": "kolchan_elonny",
@@ -7578,7 +7639,12 @@
   "tags": [
    "Доспех",
    "Тяжёлый доспех"
-  ]
+  ],
+  "modifier": {
+   "target": "armor",
+   "bonus": 1,
+   "label": "Эльфийская кольчуга"
+  }
  },
  {
   "id": "vechnodymyashchayasya_butylka",
@@ -7958,7 +8024,11 @@
    "Оружие",
    "Воинское оружие",
    "Рукопашное оружие"
-  ]
+  ],
+  "modifier": {
+   "target": "weapon",
+   "label": "Язык пламени"
+  }
  },
  {
   "id": "skladnaya_lodka",
@@ -8014,7 +8084,16 @@
    "Оружие",
    "Рукопашное оружие",
    "Воинское оружие"
-  ]
+  ],
+  "modifier": {
+   "target": "weapon",
+   "prefix_forms": {
+    "m": "Морозный",
+    "f": "Морозная",
+    "n": "Морозное",
+    "pl": "Морозные"
+   }
+  }
  },
  {
   "id": "rukavitsy_sily_ogra",
@@ -8124,7 +8203,12 @@
    "Оружие",
    "Воинское оружие",
    "Рукопашное оружие"
-  ]
+  ],
+  "modifier": {
+   "target": "weapon",
+   "bonus": 1,
+   "label": "Убийца великанов"
+  }
  },
  {
   "id": "krasivyy_proklepannyy_dospekh",
@@ -8152,7 +8236,12 @@
   "tags": [
    "Доспех",
    "Лёгкий доспех"
-  ]
+  ],
+  "modifier": {
+   "target": "armor",
+   "bonus": 1,
+   "label": "Красивый проклёпанный доспех"
+  }
  },
  {
   "id": "perchatki_lovli_snaryadov",
@@ -8263,7 +8352,12 @@
    "Оружие",
    "Рукопашное оружие",
    "Воинское оружие"
-  ]
+  ],
+  "modifier": {
+   "target": "weapon",
+   "bonus": 1,
+   "label": "Молот грома"
+  }
  },
  {
   "id": "udobnyy_ryukzak_khevarda",
@@ -8481,7 +8575,12 @@
    "Оружие",
    "Воинское оружие",
    "Рукопашное оружие"
-  ]
+  ],
+  "modifier": {
+   "target": "weapon",
+   "bonus": 3,
+   "label": "Святой мститель"
+  }
  },
  {
   "id": "rog_vzryva",
@@ -9105,7 +9204,11 @@
    "Рукопашное оружие",
    "Простое оружие",
    "Бросаемое"
-  ]
+  ],
+  "modifier": {
+   "target": "weapon",
+   "label": "Метательное копьё молнии"
+  }
  },
  {
   "id": "fonar_obnaruzheniya",
@@ -9190,7 +9293,11 @@
    "Оружие",
    "Рукопашное оружие",
    "Простое оружие"
-  ]
+  ],
+  "modifier": {
+   "target": "weapon",
+   "label": "Булава распада"
+  }
  },
  {
   "id": "bulava_kary",
@@ -9219,7 +9326,12 @@
    "Оружие",
    "Рукопашное оружие",
    "Простое оружие"
-  ]
+  ],
+  "modifier": {
+   "target": "weapon",
+   "bonus": 1,
+   "label": "Булава кары"
+  }
  },
  {
   "id": "bulava_uzhasa",
@@ -9936,7 +10048,11 @@
   "tags": [
    "Доспех",
    "Тяжёлый доспех"
-  ]
+  ],
+  "modifier": {
+   "target": "armor",
+   "label": "Латный доспех эфирности"
+  }
  },
  {
   "id": "perenosnaya_dyra",
@@ -11561,7 +11677,12 @@
    "Оружие",
    "Рукопашное оружие",
    "Воинское оружие"
-  ]
+  ],
+  "modifier": {
+   "target": "weapon",
+   "bonus": 2,
+   "label": "Скимитар скорости"
+  }
  },
  {
   "id": "shchit_prityagivaniya_snaryadov",
@@ -11940,7 +12061,11 @@
   },
   "tags": [
    "Щит"
-  ]
+  ],
+  "modifier": {
+   "target": "shield",
+   "label": "Щит от заклинаний"
+  }
  },
  {
   "id": "sfera_annigilyatsii",
@@ -12216,7 +12341,11 @@
   },
   "tags": [
    "Магическая фокусировка"
-  ]
+  ],
+  "modifier": {
+   "target": "weapon",
+   "label": "Посох питона"
+  }
  },
  {
   "id": "posokh_lesa",
@@ -12274,7 +12403,12 @@
    "Оружие",
    "Рукопашное оружие",
    "Магическая фокусировка"
-  ]
+  ],
+  "modifier": {
+   "target": "weapon",
+   "bonus": 2,
+   "label": "Посох грома и молнии"
+  }
  },
  {
   "id": "posokh_issusheniya",
@@ -12384,7 +12518,17 @@
    "Оружие",
    "Рукопашное оружие",
    "Воинское оружие"
-  ]
+  ],
+  "modifier": {
+   "target": "weapon",
+   "bonus": 2,
+   "prefix_forms": {
+    "m": "Солнечный",
+    "f": "Солнечная",
+    "n": "Солнечное",
+    "pl": "Солнечные"
+   }
+  }
  },
  {
   "id": "mech_krazhi_zhizni",
@@ -12413,7 +12557,11 @@
    "Оружие",
    "Рукопашное оружие",
    "Воинское оружие"
-  ]
+  ],
+  "modifier": {
+   "target": "weapon",
+   "label": "Меч кражи жизни"
+  }
  },
  {
   "id": "mech_ostroty",
@@ -12442,7 +12590,11 @@
    "Оружие",
    "Рукопашное оружие",
    "Воинское оружие"
-  ]
+  ],
+  "modifier": {
+   "target": "weapon",
+   "label": "Меч остроты"
+  }
  },
  {
   "id": "mech_raneniya",
@@ -12471,7 +12623,11 @@
    "Оружие",
    "Рукопашное оружие",
    "Воинское оружие"
-  ]
+  ],
+  "modifier": {
+   "target": "weapon",
+   "label": "Меч ранения"
+  }
  },
  {
   "id": "talisman_chistogo_dobra",
@@ -12753,7 +12909,12 @@
    "Оружие",
    "Рукопашное оружие",
    "Воинское оружие"
-  ]
+  ],
+  "modifier": {
+   "target": "weapon",
+   "bonus": 3,
+   "label": "Меч головоруб"
+  }
  },
  {
   "id": "volshebnaya_palochka_skovyvaniya",

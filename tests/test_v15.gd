@@ -311,6 +311,90 @@ func test_item_browser_filters_and_chooses() -> bool:
 	return true
 
 
+func test_named_enhancements_are_modifiers() -> bool:
+	var db := _db()
+	for name in ["Демонический доспех", "Танцующий меч", "Защитник",
+			"Дварфский метатель", "Язык пламени", "Морозный клинок",
+			"Молот грома", "Убийца великанов", "Святой мститель",
+			"Живой щит", "Доспех неуязвимости"]:
+		var entry := db.find_exact(name)
+		assert_false(entry.is_empty(), "в словаре есть «%s»" % name)
+		assert_false(ItemInstance.modifier_of(entry).is_empty(),
+				"«%s» — улучшение, а не отдельный предмет" % name)
+	return true
+
+
+func test_named_enhancements_merge_with_base() -> bool:
+	var db := _db()
+
+	var rapier := _base(db, "Рапира")
+	var dancing := _modifier(db, "Танцующий меч")
+	rapier.apply_modifier(ItemInstance.modifier_of(dancing), dancing)
+	assert_eq(rapier.name, "Танцующая рапира", "прилагательное согласовано")
+	assert_eq(str(rapier.effects.get("damage_dice", "")), "1к8", "кость базового оружия")
+
+	var defender := _modifier(db, "Защитник")
+	var defender_rapier := _base(db, "Рапира")
+	defender_rapier.apply_modifier(ItemInstance.modifier_of(defender), defender)
+	assert_eq(defender_rapier.name, "Рапира +3 (Защитник)", "название улучшения в скобках")
+	assert_eq(int(defender_rapier.effects.get("attack_bonus", 0)), 3, "атака +3")
+	assert_eq(int(defender_rapier.effects.get("damage_bonus", 0)), 3, "урон +3")
+
+	var mail := _base(db, "Кольчуга")
+	var demon := _modifier(db, "Демонический доспех")
+	mail.apply_modifier(ItemInstance.modifier_of(demon), demon)
+	assert_eq(mail.name, "Демоническая кольчуга +1", "демонический доспех")
+	assert_eq(int(mail.effects.get("ac_bonus", 0)), 1, "КД +1")
+	assert_true(mail.effects.get("ac_base") != null, "база КД доспеха сохранена")
+
+	var shield := _base(db, "Щит")
+	var living := _modifier(db, "Живой щит")
+	shield.apply_modifier(ItemInstance.modifier_of(living), living)
+	assert_eq(shield.name, "Щит (Живой щит)", "улучшение щита")
+	assert_true(shield.attunement, "настройка щита сохранена")
+
+	var flame := _modifier(db, "Язык пламени")
+	var sword := _base(db, "Рапира")
+	sword.apply_modifier(ItemInstance.modifier_of(flame), flame)
+	assert_eq(sword.name, "Рапира (Язык пламени)", "именованное улучшение")
+
+	var hammer := _modifier(db, "Молот грома")
+	var charged := _base(db, "Рапира")
+	charged.apply_modifier(ItemInstance.modifier_of(hammer), hammer)
+	assert_eq(charged.name, "Рапира +1 (Молот грома)", "бонус и название")
+	assert_eq(int(charged.charges.get("max", 0)), 5, "заряды улучшения перешли предмету")
+	return true
+
+
+func test_modifiers_are_reusable() -> bool:
+	var db := _db()
+	var vicious := _modifier(db, "Жестокое оружие")
+	for base_name in ["Рапира", "Кинжал"]:
+		var item := _base(db, base_name)
+		item.apply_modifier(ItemInstance.modifier_of(vicious), vicious)
+		assert_true(item.name.begins_with("Жесток"), "улучшение применено к «%s»" % base_name)
+	assert_false(db.find_exact("Жестокое оружие").is_empty(),
+			"улучшение остаётся в библиотеке и не расходуется")
+	return true
+
+
+func test_touch_focus_disables_auto_keyboard() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var edit := LineEdit.new()
+	tree.root.add_child(edit)
+	TouchFocus.attach(edit)
+	assert_false(edit.virtual_keyboard_enabled, "клавиатура не всплывает при фокусе")
+	var text := TextEdit.new()
+	tree.root.add_child(text)
+	TouchFocus.attach(text)
+	assert_false(text.virtual_keyboard_enabled, "TextEdit тоже ждёт тапа")
+	tree.root.remove_child(edit)
+	edit.free()
+	tree.root.remove_child(text)
+	text.free()
+	return true
+
+
 func _remove(path: String) -> void:
 	var directory := DirAccess.open("user://")
 	if directory != null and directory.file_exists(path.get_file()):

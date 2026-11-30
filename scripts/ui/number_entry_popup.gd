@@ -32,6 +32,7 @@ func open(title: String, current: int, lo: int, hi: int) -> void:
 	visible = true
 	_edit.grab_focus()
 	_edit.select_all()
+	TouchFocus.show_keyboard(_edit)
 	lift_for_keyboard(_keyboard_canvas_height())
 
 

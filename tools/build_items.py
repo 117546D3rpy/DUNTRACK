@@ -620,6 +620,22 @@ def preserve_existing_tags(items, out_path):
             item["tags"] = list(known[item["id"]])
 
 
+def preserve_existing_modifiers(items, out_path):
+    """Улучшения предметов размечены в словаре; сохранять при пересборке."""
+    if not os.path.exists(out_path):
+        return
+    try:
+        with open(out_path, encoding="utf-8") as handle:
+            old_items = json.load(handle)
+    except (OSError, ValueError):
+        return
+    known = {item.get("id"): item.get("modifier") for item in old_items
+             if item.get("modifier")}
+    for item in items:
+        if not item.get("modifier") and item.get("id") in known:
+            item["modifier"] = dict(known[item["id"]])
+
+
 def main(argv):
     srd = DEFAULT_SRD
     ru = DEFAULT_RU
@@ -650,6 +666,7 @@ def main(argv):
     apply_item_traits(items)
     preserve_existing_weights(items, out)
     preserve_existing_tags(items, out)
+    preserve_existing_modifiers(items, out)
 
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="\n") as handle:

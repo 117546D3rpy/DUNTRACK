@@ -32,8 +32,8 @@ var _vibration_label: Label
 var _updating := false
 
 const THIRD_CASTER_ROWS := [
-	{"key": "eldritch_knight", "label": "Рыцарь-чародей (воин)"},
-	{"key": "arcane_trickster", "label": "Ловкач-чародей (плут)"},
+	{"key": "eldritch_knight", "label": "Мистический рыцарь (воин)"},
+	{"key": "arcane_trickster", "label": "Мистический трикстер (плут)"},
 ]
 
 
@@ -249,7 +249,7 @@ func _refresh() -> void:
 	if _rail_thickness_label != null:
 		_rail_thickness_label.text = str(App.rail_thickness)
 	if _vibration_label != null:
-		_vibration_label.text = str(App.vibration)
+		_vibration_label.text = _vibration_text(App.vibration)
 	for key in _cast_buttons.keys():
 		var button: Button = _cast_buttons[key]
 		button.button_pressed = character.cast_stat == key
@@ -432,7 +432,13 @@ func _bump_rail_thickness(delta: int) -> void:
 
 
 func _bump_vibration(delta: int) -> void:
-	App.set_vibration(App.vibration + delta)
+	App.set_vibration(App.vibration + float(delta) * 0.5)
+
+
+func _vibration_text(value: float) -> String:
+	if is_equal_approx(value, roundf(value)):
+		return str(int(roundf(value)))
+	return "%.1f" % value
 
 
 func _set_cast_stat(stat_key: String) -> void:

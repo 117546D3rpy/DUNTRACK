@@ -10,9 +10,9 @@ const SAVE_DELAY := 0.5
 const RAIL_THICKNESS_MIN := 12
 const RAIL_THICKNESS_MAX := 48
 const DEFAULT_RAIL_THICKNESS := 28
-const VIBRATION_MIN := 0
-const VIBRATION_MAX := 5
-const DEFAULT_VIBRATION := 2
+const VIBRATION_MIN := 0.0
+const VIBRATION_MAX := 5.0
+const DEFAULT_VIBRATION := 2.0
 
 signal changed
 signal message(text: String)
@@ -27,7 +27,8 @@ var item_db: ItemDB
 var save_path: String = SAVE_PATH
 
 var rail_thickness: int = DEFAULT_RAIL_THICKNESS
-var vibration: int = DEFAULT_VIBRATION
+## Сила вибрации: шаг 0.5, 0 — выключено.
+var vibration: float = DEFAULT_VIBRATION
 
 var _save_timer: Timer = null
 
@@ -169,7 +170,7 @@ func _apply_settings(raw: Variant) -> void:
 		return
 	rail_thickness = clampi(int(raw.get("rail_thickness", DEFAULT_RAIL_THICKNESS)),
 			RAIL_THICKNESS_MIN, RAIL_THICKNESS_MAX)
-	vibration = clampi(int(raw.get("vibration", DEFAULT_VIBRATION)),
+	vibration = clampf(float(raw.get("vibration", DEFAULT_VIBRATION)),
 			VIBRATION_MIN, VIBRATION_MAX)
 
 
@@ -182,9 +183,9 @@ func set_rail_thickness(value: int) -> void:
 	notify_changed()
 
 
-func set_vibration(value: int) -> void:
-	var clamped := clampi(value, VIBRATION_MIN, VIBRATION_MAX)
-	if clamped == vibration:
+func set_vibration(value: float) -> void:
+	var clamped := clampf(value, VIBRATION_MIN, VIBRATION_MAX)
+	if is_equal_approx(clamped, vibration):
 		return
 	vibration = clamped
 	settings_changed.emit()

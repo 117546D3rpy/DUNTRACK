@@ -126,10 +126,12 @@ func test_ui_with_character_data() -> bool:
 		assert_true(auto_capacity > 0.0, "вместимость считается")
 
 	if tracker_page != null:
-		# HP собирается из трёх рельс-разрядов.
+		# HP собирается из рельс-разрядов и ограничен максимумом здоровья.
 		tracker_page.call("_set_hp_digit", 3, 1)
-		assert_eq(App.character.hp_cur, 31, "десятки HP с рельсы")
+		assert_eq(App.character.hp_cur, 30, "HP ограничен максимумом из настроек")
 		tracker_page.call("_set_hp_digit", 2, 1)
+		assert_eq(App.character.hp_cur, 20, "десятки HP с рельсы")
+		tracker_page.call("_set_hp_digit", 1, 2)
 		assert_eq(App.character.hp_cur, 21, "HP возвращено рельсой")
 
 		var temp_tens_rail: TrackerRail = tracker_page.get("_temp_tens_rail")

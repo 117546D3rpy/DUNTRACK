@@ -17,7 +17,7 @@ const HP_CUR_MAX := 999
 
 var char_name: String = ""
 var classes: Dictionary = {}
-## Уровни подклассов-кастеров (Рыцарь-чародей, Ловкач-чародей), §8.3.
+## Уровни подклассов-кастеров (Мистический рыцарь, Мистический трикстер), §8.3.
 var third_caster: Dictionary = {"eldritch_knight": 0, "arcane_trickster": 0}
 var stats: Dictionary = {"str": 10, "dex": 10, "con": 10, "int": 10, "wis": 10, "cha": 10}
 var size: String = "medium"
