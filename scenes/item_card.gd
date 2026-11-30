@@ -1,0 +1,531 @@
+extends Control
+## Карточка предмета и редактор своего предмета в одном окне.
+
+signal closed
+
+const CATEGORY_NAMES := {
+	"weapon": "Оружие",
+	"armor": "Доспех",
+	"shield": "Щит",
+	"ammo": "Боеприпасы",
+	"consumable": "Расходуемый",
+	"tool": "Инструмент",
+	"gear": "Снаряжение",
+	"magic": "Магический предмет",
+}
+
+var _body: VBoxContainer
+var _scroll: ScrollContainer
+var _buttons: VBoxContainer
+var _message: Label
+
+var _item: ItemInstance
+var _mode := "view"
+var _is_new := false
+var _editor_effects: Dictionary = {}
+var _editor_category := "gear"
+
+var _edit_name: LineEdit
+var _edit_description: TextEdit
+var _edit_formula: LineEdit
+var _edit_attune: CheckButton
+var _edit_price: LineEdit
+var _edit_weight: LineEdit
+var _edit_consumable: CheckButton
+var _edit_charges: LineEdit
+var _copy_box: VBoxContainer
+var _copy_search: LineEdit
+var _copy_results: VBoxContainer
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.7)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(dim)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(640, 0)
+	panel.add_theme_stylebox_override("panel", _card_style())
+	center.add_child(panel)
+
+	var margin := MarginContainer.new()
+	for side in ["left", "top", "right", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 12)
+	panel.add_child(margin)
+
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	margin.add_child(column)
+
+	_scroll = ScrollContainer.new()
+	_scroll.custom_minimum_size = Vector2(0, 400)
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(_scroll)
+
+	_body = VBoxContainer.new()
+	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body.add_theme_constant_override("separation", 8)
+	_scroll.add_child(_body)
+
+	_message = Label.new()
+	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_message.add_theme_color_override("font_color", AppTheme.DANGER)
+	_message.visible = false
+	column.add_child(_message)
+
+	_buttons = VBoxContainer.new()
+	_buttons.add_theme_constant_override("separation", 4)
+	column.add_child(_buttons)
+
+
+func open_view(item: ItemInstance) -> void:
+	_item = item
+	_mode = "view"
+	_is_new = false
+	_rebuild()
+
+
+func open_edit(item: ItemInstance) -> void:
+	_item = item
+	_mode = "edit"
+	_is_new = false
+	_editor_effects = item.effects.duplicate(true)
+	_editor_category = item.category
+	_rebuild()
+
+
+func open_new(initial_name: String) -> void:
+	var item := ItemInstance.new()
+	item.id = ItemInstance.new_id()
+	item.name = initial_name
+	item.category = "gear"
+	item.effects = ItemInstance.default_effects()
+	_item = item
+	_mode = "edit"
+	_is_new = true
+	_editor_effects = ItemInstance.default_effects()
+	_editor_category = "gear"
+	_rebuild()
+
+
+func _rebuild() -> void:
+	_clear(_body)
+	_clear(_buttons)
+	_message.visible = false
+	if _mode == "edit":
+		_build_editor()
+	else:
+		_build_view()
+
+
+func _card_style() -> StyleBoxFlat:
+	return AppTheme.parchment_style(10)
+
+
+# --- Просмотр ---------------------------------------------------------------
+
+func _build_view() -> void:
+	_scroll.custom_minimum_size = Vector2(0, 400)
+	_body.add_child(_heading(_item.name, 28))
+	var meta := str(CATEGORY_NAMES.get(_item.category, _item.category))
+	if _item.rarity != null and not str(_item.rarity).is_empty():
+		meta += " · " + str(_item.rarity)
+	_body.add_child(_text_label(meta, 18, AppTheme.INK_SOFT))
+
+	var description := _item.description.strip_edges()
+	if description.is_empty():
+		description = "Без описания"
+	_body.add_child(_text_label(description, 18, AppTheme.INK))
+
+	if not _item.formula.is_empty():
+		_body.add_child(_text_label("Формула: " + _item.formula, 18, AppTheme.INK))
+	_body.add_child(_text_label("Требует настройки: " + ("да" if _item.attunement else "нет"), 18, AppTheme.INK))
+	_body.add_child(_text_label("Цена: " + _price_text(_item.price_cp), 18, AppTheme.INK))
+	_body.add_child(_text_label("Вес: " + _weight_text(_item.weight_lb), 18, AppTheme.INK))
+
+	var count_row := HBoxContainer.new()
+	count_row.add_theme_constant_override("separation", 6)
+	_body.add_child(count_row)
+	var count_title := Label.new()
+	count_title.text = "Количество"
+	count_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	count_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	count_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	count_row.add_child(count_title)
+	var count_minus := _small_button("−")
+	count_minus.pressed.connect(_adjust_count.bind(-1))
+	count_row.add_child(count_minus)
+	var count_value := Label.new()
+	count_value.text = str(_item.count)
+	count_value.custom_minimum_size = Vector2(80, 0)
+	count_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	count_value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	count_value.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	count_row.add_child(count_value)
+	var count_plus := _small_button("+")
+	count_plus.pressed.connect(_adjust_count.bind(1))
+	count_row.add_child(count_plus)
+
+	if _item.has_charges():
+		var charge_row := HBoxContainer.new()
+		charge_row.add_theme_constant_override("separation", 6)
+		_body.add_child(charge_row)
+		var charge_title := Label.new()
+		charge_title.text = "Заряды"
+		charge_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		charge_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		charge_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		charge_row.add_child(charge_title)
+		var charge_minus := _small_button("−")
+		charge_minus.pressed.connect(_adjust_charge.bind(-1))
+		charge_row.add_child(charge_minus)
+		var charge_value := Label.new()
+		charge_value.text = _item.charges_text()
+		charge_value.custom_minimum_size = Vector2(80, 0)
+		charge_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		charge_value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		charge_value.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		charge_row.add_child(charge_value)
+		var charge_plus := _small_button("+")
+		charge_plus.pressed.connect(_adjust_charge.bind(1))
+		charge_row.add_child(charge_plus)
+
+	_buttons.add_child(_wide_button("Снять" if _item.equipped else "Экипировать", _toggle_equip))
+	if _item.db_id.is_empty():
+		_buttons.add_child(_wide_button("Изменить", _start_edit))
+	var delete_button := _wide_button("Удалить", _delete_item)
+	delete_button.theme_type_variation = "DangerButton"
+	_buttons.add_child(delete_button)
+	_buttons.add_child(_wide_button("Закрыть", _close))
+
+
+func _toggle_equip() -> void:
+	if _item.equipped:
+		App.unequip_item(_item.id)
+	else:
+		var result: Dictionary = App.equip_item(_item.id)
+		if not bool(result.get("ok", false)):
+			_show_message(str(result.get("message", "")))
+			return
+	_rebuild()
+
+
+func _adjust_count(delta: int) -> void:
+	_item.count = maxi(1, _item.count + delta)
+	App.notify_changed()
+	_rebuild()
+
+
+func _adjust_charge(delta: int) -> void:
+	_item.adjust_charge(delta)
+	App.notify_changed()
+	_rebuild()
+
+
+func _start_edit() -> void:
+	open_edit(_item)
+
+
+func _delete_item() -> void:
+	App.delete_item(_item.id)
+	_close()
+
+
+# --- Редактор ---------------------------------------------------------------
+
+func _build_editor() -> void:
+	_scroll.custom_minimum_size = Vector2(0, 680)
+	_body.add_child(_heading("Свой предмет" if _is_new else "Изменить предмет", 26))
+
+	_edit_name = LineEdit.new()
+	_edit_name.text = _item.name
+	_edit_name.custom_minimum_size = Vector2(0, 88)
+	_edit_name.add_theme_font_size_override("font_size", 20)
+	_body.add_child(_field_row("Название", _edit_name))
+
+	_edit_description = TextEdit.new()
+	_edit_description.text = _item.description
+	_edit_description.custom_minimum_size = Vector2(0, 140)
+	_edit_description.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	_edit_description.add_theme_font_size_override("font_size", 18)
+	_body.add_child(_field_label("Описание"))
+	_body.add_child(_edit_description)
+
+	_edit_formula = LineEdit.new()
+	_edit_formula.text = _item.formula
+	_edit_formula.custom_minimum_size = Vector2(0, 88)
+	_edit_formula.placeholder_text = "Например: 1к8 (рубящий), +1 к атаке"
+	_body.add_child(_field_row("Формула", _edit_formula))
+
+	_edit_attune = CheckButton.new()
+	_edit_attune.text = "Требует настройки"
+	_edit_attune.button_pressed = _item.attunement
+	_edit_attune.custom_minimum_size = Vector2(0, 88)
+	_body.add_child(_edit_attune)
+
+	_edit_price = LineEdit.new()
+	_edit_price.text = _money_number(_item.price_cp)
+	_edit_price.custom_minimum_size = Vector2(0, 88)
+	_edit_price.placeholder_text = "Цена в золотых"
+	_body.add_child(_field_row("Цена (зм)", _edit_price))
+
+	_edit_weight = LineEdit.new()
+	_edit_weight.text = _weight_number(_item.weight_lb)
+	_edit_weight.custom_minimum_size = Vector2(0, 88)
+	_edit_weight.placeholder_text = "Вес в фунтах"
+	_body.add_child(_field_row("Вес (фнт)", _edit_weight))
+
+	_edit_consumable = CheckButton.new()
+	_edit_consumable.text = "Расходуемый (заряды)"
+	_edit_consumable.button_pressed = _item.consumable
+	_edit_consumable.custom_minimum_size = Vector2(0, 88)
+	_body.add_child(_edit_consumable)
+
+	_edit_charges = LineEdit.new()
+	_edit_charges.text = str(int(_item.charges.get("max", 0))) if _item.charges is Dictionary else ""
+	_edit_charges.custom_minimum_size = Vector2(0, 88)
+	_edit_charges.placeholder_text = "Максимум зарядов"
+	_body.add_child(_field_row("Заряды", _edit_charges))
+
+	var copy_button := _wide_button("Взять параметры из", _toggle_copy_box)
+	_body.add_child(copy_button)
+
+	_copy_box = VBoxContainer.new()
+	_copy_box.visible = false
+	_copy_box.add_theme_constant_override("separation", 4)
+	_body.add_child(_copy_box)
+	_copy_search = LineEdit.new()
+	_copy_search.placeholder_text = "Поиск по словарю"
+	_copy_search.custom_minimum_size = Vector2(0, 88)
+	_copy_search.text_changed.connect(_update_copy_results)
+	_copy_box.add_child(_copy_search)
+	_copy_results = VBoxContainer.new()
+	_copy_results.add_theme_constant_override("separation", 2)
+	_copy_box.add_child(_copy_results)
+
+	_buttons.add_child(_wide_button("Сохранить", _save_editor))
+	_buttons.add_child(_wide_button("Отмена", _close))
+
+
+func _toggle_copy_box() -> void:
+	_copy_box.visible = not _copy_box.visible
+	if _copy_box.visible:
+		_copy_search.grab_focus()
+
+
+func _update_copy_results(text: String) -> void:
+	_clear(_copy_results)
+	var query := text.strip_edges()
+	if query.is_empty():
+		return
+	for entry in App.item_db.search(query, 5):
+		var button := Button.new()
+		button.text = str(entry.get("name", ""))
+		button.custom_minimum_size = Vector2(0, 88)
+		button.clip_text = true
+		button.add_theme_font_size_override("font_size", 18)
+		button.pressed.connect(_copy_from_dictionary.bind(entry))
+		_copy_results.add_child(button)
+
+
+func _copy_from_dictionary(entry: Dictionary) -> void:
+	_editor_effects = ItemInstance._merged_effects(entry.get("effects", {}))
+	_editor_category = str(entry.get("category", "gear"))
+	_edit_description.text = str(entry.get("description", ""))
+	_edit_formula.text = str(entry.get("formula", ""))
+	_edit_attune.button_pressed = bool(entry.get("attunement", false))
+	_edit_weight.text = _weight_number(entry.get("weight_lb"))
+	_edit_price.text = _money_number(entry.get("price_cp"))
+	_edit_consumable.button_pressed = bool(entry.get("consumable", false))
+	var charges_max: Variant = entry.get("charges_max")
+	_edit_charges.text = "" if charges_max == null else str(int(charges_max))
+	_copy_box.visible = false
+	_show_message("Параметры взяты из «%s»" % str(entry.get("name", "")))
+
+
+func _save_editor() -> void:
+	var new_name := _edit_name.text.strip_edges()
+	if new_name.is_empty():
+		_show_message("Укажите название предмета")
+		return
+
+	var effects := _editor_effects.duplicate(true)
+	var parsed := Rules.parse_formula(_edit_formula.text)
+	if parsed["damage_dice"] != null:
+		effects["damage_dice"] = parsed["damage_dice"]
+	if parsed["attack_bonus"] != null:
+		effects["attack_bonus"] = parsed["attack_bonus"]
+		effects["damage_bonus"] = parsed["attack_bonus"]
+	if parsed["ac_bonus"] != null:
+		effects["ac_bonus"] = parsed["ac_bonus"]
+	if parsed["ac_base"] != null:
+		effects["ac_base"] = parsed["ac_base"]
+	if parsed["dex_cap"] != null:
+		effects["dex_cap"] = parsed["dex_cap"]
+	if str(effects.get("damage_dice", "")) != "" and str(effects.get("weapon_stat", "")) == "":
+		effects["weapon_stat"] = "str"
+
+	var category := _editor_category
+	if str(effects.get("damage_dice", "")) != "" and category in ["", "gear", "consumable"]:
+		category = "weapon"
+	if effects.get("ac_base") != null and category in ["", "gear"]:
+		category = "armor"
+
+	var consumable := _edit_consumable.button_pressed
+	var charges_text_value := _edit_charges.text.strip_edges()
+	var charges: Variant = null
+	if consumable:
+		var maximum := 1
+		if charges_text_value.is_valid_int():
+			maximum = maxi(0, int(charges_text_value))
+		var current := maximum
+		if _item.charges is Dictionary:
+			current = mini(int(_item.charges.get("cur", maximum)), maximum)
+		charges = {"cur": current, "max": maximum}
+
+	_item.name = new_name
+	_item.description = _edit_description.text
+	_item.formula = _edit_formula.text.strip_edges()
+	_item.attunement = _edit_attune.button_pressed
+	_item.consumable = consumable
+	_item.charges = charges
+	_item.category = category
+	_item.effects = effects
+	_item.weight_lb = _parse_number(_edit_weight.text)
+	_item.price_cp = _parse_price(_edit_price.text)
+
+	if _is_new:
+		App.add_item(_item)
+	else:
+		App.notify_changed()
+	_close()
+
+
+func _parse_number(text: String) -> Variant:
+	var cleaned := text.strip_edges().replace(",", ".")
+	if cleaned.is_empty():
+		return null
+	if not cleaned.is_valid_float():
+		return null
+	var value := float(cleaned)
+	if value < 0.0:
+		return null
+	return value
+
+
+func _parse_price(text: String) -> Variant:
+	var gold: Variant = _parse_number(text)
+	if gold == null:
+		return null
+	return int(roundf(float(gold) * 100.0))
+
+
+# --- Служебное --------------------------------------------------------------
+
+func _show_message(text: String) -> void:
+	_message.text = text
+	_message.add_theme_color_override("font_color",
+			AppTheme.DANGER if text.contains("Укажите") else Color(0.278, 0.396, 0.208))
+	_message.visible = true
+
+
+func _close() -> void:
+	closed.emit()
+
+
+func _heading(text: String, font_size: int) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.theme_type_variation = "HeaderLabel"
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", font_size)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+
+func _text_label(text: String, font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+
+func _field_label(text: String) -> Label:
+	return _text_label(text, 18, AppTheme.INK_SOFT)
+
+
+func _field_row(title: String, field: Control) -> VBoxContainer:
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 2)
+	column.add_child(_field_label(title))
+	column.add_child(field)
+	return column
+
+
+func _wide_button(text: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size = Vector2(0, 88)
+	button.add_theme_font_size_override("font_size", 22)
+	button.pressed.connect(action)
+	return button
+
+
+func _small_button(text: String) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size = Vector2(88, 88)
+	button.add_theme_font_size_override("font_size", 20)
+	return button
+
+
+func _clear(container: Node) -> void:
+	for child in container.get_children():
+		container.remove_child(child)
+		child.queue_free()
+
+
+func _price_text(price_cp: Variant) -> String:
+	if price_cp == null:
+		return "—"
+	var value := float(price_cp)
+	if value >= 100.0:
+		return "%s зм" % _trim(value / 100.0)
+	if value >= 10.0:
+		return "%s см" % _trim(value / 10.0)
+	return "%d мм" % int(value)
+
+
+func _weight_text(weight_lb: Variant) -> String:
+	if weight_lb == null:
+		return "—"
+	return "%s фнт" % _trim(float(weight_lb))
+
+
+func _money_number(price_cp: Variant) -> String:
+	if price_cp == null:
+		return ""
+	return _trim(float(price_cp) / 100.0)
+
+
+func _weight_number(weight_lb: Variant) -> String:
+	if weight_lb == null:
+		return ""
+	return _trim(float(weight_lb))
+
+
+func _trim(value: float) -> String:
+	if is_equal_approx(value, roundf(value)):
+		return str(int(roundf(value)))
+	return "%.2f" % value

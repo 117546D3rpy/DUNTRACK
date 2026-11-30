@@ -1,0 +1,286 @@
+extends Node
+## Глобальное состояние приложения: персонаж, инвентарь, словарь.
+## Любое изменение уведомляет UI и ставит отложенный автосейв (0.5 с).
+
+const SAVE_PATH := "user://save.json"
+const SAVE_VERSION := 3
+const SAVE_DELAY := 0.5
+
+signal changed
+signal message(text: String)
+
+var character: CharacterState
+var inventory: InventoryState
+var item_db: ItemDB
+## Куда писать сейв. По умолчанию user://save.json; тестовый каркас
+## перенаправляет путь, чтобы не затронуть сейв пользователя.
+var save_path: String = SAVE_PATH
+
+var _save_timer: Timer = null
+
+
+func _ready() -> void:
+	character = CharacterState.new()
+	inventory = InventoryState.new()
+	item_db = ItemDB.new()
+	if not item_db.load_file():
+		push_error("App: словарь предметов не загружен: " + item_db.load_error)
+
+	_save_timer = Timer.new()
+	_save_timer.one_shot = true
+	_save_timer.wait_time = SAVE_DELAY
+	_save_timer.timeout.connect(_on_save_timeout)
+	add_child(_save_timer)
+
+	if not load_game():
+		Rules.sync_character(character)
+	changed.emit()
+
+
+func _on_save_timeout() -> void:
+	save_to(save_path)
+
+
+func _notification(what: int) -> void:
+	## §10 (v1.2): немедленный сейв при закрытии и уходе в фон — Android может
+	## убить процесс без предупреждения, дебаунс 0.5 с теряется.
+	match what:
+		NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
+			save_now()
+
+
+func _exit_tree() -> void:
+	save_now()
+
+
+func save_now() -> bool:
+	if _save_timer != null:
+		_save_timer.stop()
+	return save_to(save_path)
+
+
+func notify_changed() -> void:
+	changed.emit()
+	if _save_timer != null:
+		_save_timer.start()
+
+
+func show_message(text: String) -> void:
+	message.emit(text)
+
+
+# --- Сохранение -------------------------------------------------------------
+
+func save_to(path: String) -> bool:
+	if character == null or inventory == null:
+		return false
+	var payload := {
+		"version": SAVE_VERSION,
+		"character": character.to_dict(),
+		"inventory": inventory.to_dict(),
+	}
+	var tmp_path := path + ".tmp"
+	var file := FileAccess.open(tmp_path, FileAccess.WRITE)
+	if file == null:
+		push_error("App: не удалось открыть на запись " + tmp_path)
+		return false
+	file.store_string(JSON.stringify(payload, "\t"))
+	file.close()
+
+	var directory := DirAccess.open(path.get_base_dir())
+	if directory == null:
+		push_error("App: нет каталога " + path.get_base_dir())
+		return false
+	var file_name := path.get_file()
+	if directory.file_exists(file_name):
+		var remove_error := directory.remove(file_name)
+		if remove_error != OK:
+			push_error("App: не удалось удалить старый сейв")
+			return false
+	var rename_error := directory.rename(tmp_path.get_file(), file_name)
+	if rename_error != OK:
+		push_error("App: не удалось заменить сейв (код %d)" % rename_error)
+		return false
+	return true
+
+
+func load_game(path: String = SAVE_PATH) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var text := FileAccess.get_file_as_string(path)
+	if text.strip_edges().is_empty():
+		push_error("App: пустой сейв, взяты значения по умолчанию")
+		return false
+	var parsed: Variant = JSON.parse_string(text)
+	if not (parsed is Dictionary):
+		push_error("App: сейв повреждён, взяты значения по умолчанию")
+		return false
+	var raw_character: Variant = parsed.get("character")
+	var raw_inventory: Variant = parsed.get("inventory")
+	if not (raw_character is Dictionary) or not (raw_inventory is Dictionary):
+		push_error("App: в сейве нет character/inventory, взяты значения по умолчанию")
+		return false
+	character = CharacterState.from_dict(raw_character)
+	inventory = InventoryState.from_dict(raw_inventory)
+	Rules.sync_character(character)
+	return true
+
+
+# --- Действия UI ------------------------------------------------------------
+
+func add_item_from_db(db_item: Dictionary) -> ItemInstance:
+	var item := ItemInstance.from_db(db_item)
+	inventory.add_item(item)
+	notify_changed()
+	return item
+
+
+func add_item(item: ItemInstance) -> void:
+	inventory.add_item(item)
+	notify_changed()
+
+
+func delete_item(item_id: String) -> void:
+	if inventory.remove_item(item_id):
+		notify_changed()
+
+
+func equip_item(item_id: String) -> Dictionary:
+	var result := inventory.equip(item_id, character.attunement_limit)
+	if result.get("ok", false):
+		notify_changed()
+	else:
+		show_message(str(result.get("message", "")))
+	return result
+
+
+func unequip_item(item_id: String) -> void:
+	inventory.unequip(item_id)
+	notify_changed()
+
+
+func set_class_level(class_id: String, level: int) -> void:
+	var before := Rules.hit_dice_max(character.classes)
+	character.set_class_level(class_id, level)
+	var after := Rules.hit_dice_max(character.classes)
+	## Новые уровни дают новые кости хитов; старые остатки сохраняются.
+	for key in Rules.HIT_DIE_KEYS:
+		var gained := int(after[key]) - int(before[key])
+		if gained > 0 and character.hit_dice.has(key):
+			character.hit_dice[key] = int(character.hit_dice[key]) + gained
+	Rules.sync_character(character)
+	notify_changed()
+
+
+func set_third_caster(subclass_id: String, level: int) -> void:
+	character.set_third_caster(subclass_id, level)
+	notify_changed()
+
+
+func set_resource_recharge(resource_id: String, recharge: String) -> void:
+	character.set_resource_recharge(resource_id, recharge)
+	notify_changed()
+
+
+func set_hit_die(key: String, value: int) -> void:
+	character.set_hit_die(key, value)
+	notify_changed()
+
+
+func short_rest() -> Dictionary:
+	var result := Rules.apply_short_rest(character)
+	notify_changed()
+	return result
+
+
+func long_rest() -> Dictionary:
+	var result := Rules.apply_long_rest(character)
+	notify_changed()
+	return result
+
+
+func set_stat(stat_key: String, value: int) -> void:
+	character.set_stat(stat_key, value)
+	Rules.sync_character(character)
+	notify_changed()
+
+
+func set_size(size_key: String) -> void:
+	character.set_size(size_key)
+	notify_changed()
+
+
+func set_hp_max(value: int) -> void:
+	character.set_hp_max(value)
+	notify_changed()
+
+
+func adjust_hp(delta: int) -> void:
+	character.adjust_hp(delta)
+	notify_changed()
+
+
+func set_hp_cur(value: int) -> void:
+	character.set_hp_cur(value)
+	notify_changed()
+
+
+func set_temp_hp(value: int) -> void:
+	character.set_temp_hp(value)
+	notify_changed()
+
+
+func set_concentration(value: int) -> void:
+	character.set_concentration(value)
+	notify_changed()
+
+
+func set_exhaustion(value: int) -> void:
+	character.set_exhaustion(value)
+	notify_changed()
+
+
+func set_death_success(value: int) -> void:
+	character.set_death_success(value)
+	notify_changed()
+
+
+func set_death_fail(value: int) -> void:
+	character.set_death_fail(value)
+	notify_changed()
+
+
+func set_attunement_limit(value: int) -> void:
+	character.attunement_limit = clampi(value, 0, 20)
+	notify_changed()
+
+
+func set_cast_stat(stat_key: String) -> void:
+	character.cast_stat = stat_key if stat_key in ["int", "wis", "cha"] else ""
+	notify_changed()
+
+
+func set_carry_override(value: Variant) -> void:
+	if value == null:
+		character.carry_override = null
+	else:
+		character.carry_override = maxf(0.0, float(value))
+	notify_changed()
+
+
+func set_slot_remaining(level_index: int, maximum: int, remaining: int) -> void:
+	character.set_slot_remaining(level_index, maximum, remaining)
+	notify_changed()
+
+
+func set_pact_remaining(pact_count: int, remaining: int) -> void:
+	character.set_pact_remaining(pact_count, remaining)
+	notify_changed()
+
+
+func reset_all() -> void:
+	character = CharacterState.new()
+	inventory = InventoryState.new()
+	Rules.sync_character(character)
+	notify_changed()
+	save_to(SAVE_PATH)

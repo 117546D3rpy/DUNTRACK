@@ -1,0 +1,110 @@
+{
+  "version": 2,
+  "order": ["barbarian", "bard", "wizard", "cleric", "druid", "fighter", "monk", "paladin", "ranger", "rogue", "sorcerer", "warlock"],
+  "classes": {
+    "barbarian": {
+      "name": "Варвар",
+      "caster": "none",
+      "cast_stat": null,
+      "hit_die": 12,
+      "resources": [
+        {"key": "rage", "name": "Ярость", "by_level": [[1, 2], [3, 3], [6, 4], [12, 5], [17, 6]], "min": 1, "recharge": "long"}
+      ]
+    },
+    "bard": {
+      "name": "Бард",
+      "caster": "full",
+      "cast_stat": "cha",
+      "hit_die": 8,
+      "resources": [
+        {"key": "inspiration", "name": "Вдохновение барда", "stat": "cha", "min": 1, "recharge": "long"}
+      ]
+    },
+    "wizard": {
+      "name": "Волшебник",
+      "caster": "full",
+      "cast_stat": "int",
+      "hit_die": 6,
+      "resources": [
+        {"key": "arcane_recovery", "name": "Восстановление", "base": 1, "recharge": "long"}
+      ]
+    },
+    "cleric": {
+      "name": "Жрец",
+      "caster": "full",
+      "cast_stat": "wis",
+      "hit_die": 8,
+      "resources": [
+        {"key": "channel_divinity", "name": "Проведение энергии", "by_level": [[2, 1], [6, 2], [18, 3]], "min": 1, "recharge": "short"}
+      ]
+    },
+    "druid": {
+      "name": "Друид",
+      "caster": "full",
+      "cast_stat": "wis",
+      "hit_die": 8,
+      "resources": [
+        {"key": "wild_shape", "name": "Оборотничество", "by_level": [[2, 2]], "min": 2, "recharge": "short"}
+      ]
+    },
+    "fighter": {
+      "name": "Воин",
+      "caster": "none",
+      "cast_stat": null,
+      "hit_die": 10,
+      "resources": [
+        {"key": "second_wind", "name": "Второе дыхание", "base": 1, "recharge": "short"},
+        {"key": "action_surge", "name": "Всплеск действий", "by_level": [[2, 1], [17, 2]], "min": 1, "recharge": "short"}
+      ]
+    },
+    "monk": {
+      "name": "Монах",
+      "caster": "none",
+      "cast_stat": null,
+      "hit_die": 8,
+      "resources": [
+        {"key": "ki", "name": "Ки", "per_level": 1, "recharge": "short"}
+      ]
+    },
+    "paladin": {
+      "name": "Паладин",
+      "caster": "half",
+      "cast_stat": "cha",
+      "hit_die": 10,
+      "resources": [
+        {"key": "lay_on_hands", "name": "Наложение рук", "per_level": 5, "recharge": "long"},
+        {"key": "channel_divinity", "name": "Проведение энергии", "by_level": [[3, 1], [18, 2]], "min": 1, "recharge": "short"}
+      ]
+    },
+    "ranger": {
+      "name": "Следопыт",
+      "caster": "half",
+      "cast_stat": "wis",
+      "hit_die": 10,
+      "resources": []
+    },
+    "rogue": {
+      "name": "Плут",
+      "caster": "none",
+      "cast_stat": null,
+      "hit_die": 8,
+      "resources": []
+    },
+    "sorcerer": {
+      "name": "Чародей",
+      "caster": "full",
+      "cast_stat": "cha",
+      "hit_die": 6,
+      "resources": [
+        {"key": "sorcery_points", "name": "Очки чародейства", "per_level": 1, "recharge": "long"}
+      ]
+    },
+    "warlock": {
+      "name": "Колдун",
+      "caster": "pact",
+      "cast_stat": "cha",
+      "hit_die": 8,
+      "resources": []
+    }
+  }
+}

@@ -1,0 +1,580 @@
+extends Control
+## Вкладка «Инвентарь»: панель «Вывод», деньги, добавление предметов,
+## список с дрэгом и карточка предмета.
+
+const ROW_HEIGHT := 96
+const ITEM_CARD_SCENE := preload("res://scenes/item_card.tscn")
+
+const CURRENCY_TITLES := {
+	"pp": "Платиновые (пм)",
+	"gp": "Золотые (зм)",
+	"ep": "Электрум (эм)",
+	"sp": "Серебряные (см)",
+	"cp": "Медные (мм)",
+}
+
+var _summary_box: VBoxContainer
+var _money_bar: HBoxContainer
+var _money_bar_buttons: Dictionary = {}
+var _money_overlay: Control
+var _money_values: Dictionary = {}
+var _search_edit: LineEdit
+var _suggest_grid: GridContainer
+var _list_box: VBoxContainer
+var _scroll: ScrollContainer
+var _ghost: PanelContainer
+var _ghost_label: Label
+var _ghost_center := Vector2.ZERO
+
+var _rows: Dictionary = {}
+var _hold_timer: Timer
+var _pressed_id: String = ""
+var _press_global := Vector2.ZERO
+var _drag_id: String = ""
+var _dragging := false
+var _drag_axis := ""
+var _drag_delta := Vector2.ZERO
+var _card: Control = null
+
+
+func _ready() -> void:
+	_build()
+	App.changed.connect(_refresh)
+	_refresh()
+
+
+func _build() -> void:
+	var column := VBoxContainer.new()
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	column.add_theme_constant_override("separation", 6)
+	add_child(column)
+
+	# 1. Вывод
+	var summary_panel := PanelContainer.new()
+	column.add_child(summary_panel)
+	_summary_box = _panel_column(summary_panel)
+
+	# 2. Деньги
+	var money_panel := PanelContainer.new()
+	column.add_child(money_panel)
+	var money_margin := _margin()
+	money_panel.add_child(money_margin)
+	_money_bar = HBoxContainer.new()
+	_money_bar.add_theme_constant_override("separation", 2)
+	money_margin.add_child(_money_bar)
+	for currency in ["pp", "gp", "ep", "sp", "cp"]:
+		var button := Button.new()
+		button.custom_minimum_size = Vector2(0, 88)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 18)
+		button.pressed.connect(_open_money)
+		_money_bar.add_child(button)
+		_money_bar_buttons[currency] = button
+
+	# 3. Добавление
+	var add_panel := PanelContainer.new()
+	column.add_child(add_panel)
+	var add_column := _panel_column(add_panel)
+	var add_title := Label.new()
+	add_title.text = "Добавить предмет"
+	add_title.theme_type_variation = "HeaderLabel"
+	add_title.add_theme_font_size_override("font_size", 20)
+	add_column.add_child(add_title)
+	_search_edit = LineEdit.new()
+	_search_edit.placeholder_text = "Название предмета"
+	_search_edit.custom_minimum_size = Vector2(0, 88)
+	_search_edit.add_theme_font_size_override("font_size", 20)
+	_search_edit.text_changed.connect(_update_suggestions)
+	_search_edit.text_submitted.connect(func(_text: String) -> void: _on_add_pressed())
+	add_column.add_child(_search_edit)
+	_suggest_grid = GridContainer.new()
+	_suggest_grid.columns = 2
+	_suggest_grid.add_theme_constant_override("h_separation", 4)
+	_suggest_grid.add_theme_constant_override("v_separation", 4)
+	_suggest_grid.visible = false
+	add_column.add_child(_suggest_grid)
+	var add_button := Button.new()
+	add_button.text = "Добавить"
+	add_button.custom_minimum_size = Vector2(0, 88)
+	add_button.add_theme_font_size_override("font_size", 22)
+	add_button.pressed.connect(_on_add_pressed)
+	add_column.add_child(add_button)
+
+	# 4. Список
+	_scroll = ScrollContainer.new()
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.custom_minimum_size = Vector2(0, 160)
+	column.add_child(_scroll)
+	_list_box = VBoxContainer.new()
+	_list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list_box.add_theme_constant_override("separation", 2)
+	_scroll.add_child(_list_box)
+
+	# Призрак строки при перетаскивании
+	_ghost = PanelContainer.new()
+	_ghost.visible = false
+	_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ghost.custom_minimum_size = Vector2(340, 64)
+	var ghost_margin := _margin()
+	_ghost.add_child(ghost_margin)
+	_ghost_label = Label.new()
+	_ghost_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ghost_label.add_theme_font_size_override("font_size", 20)
+	_ghost_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ghost_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	ghost_margin.add_child(_ghost_label)
+	add_child(_ghost)
+
+	_hold_timer = Timer.new()
+	_hold_timer.one_shot = true
+	_hold_timer.wait_time = 0.45
+	_hold_timer.timeout.connect(_start_drag)
+	add_child(_hold_timer)
+
+	_build_money_overlay()
+
+
+func _build_money_overlay() -> void:
+	_money_overlay = Control.new()
+	_money_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_money_overlay.visible = false
+	_money_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_money_overlay)
+
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.65)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_money_overlay.add_child(dim)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_money_overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(600, 0)
+	center.add_child(panel)
+	var panel_column := _panel_column(panel)
+	var title := Label.new()
+	title.text = "Деньги"
+	title.theme_type_variation = "HeaderLabel"
+	title.add_theme_font_size_override("font_size", 24)
+	panel_column.add_child(title)
+
+	for currency in ["pp", "gp", "ep", "sp", "cp"]:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		panel_column.add_child(row)
+		var name_label := Label.new()
+		name_label.text = str(CURRENCY_TITLES[currency])
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(name_label)
+		var minus := _action_button("−")
+		HoldRepeat.attach(minus, _change_money.bind(currency, -1), _change_money.bind(currency, -10), 0.5, 0.15, 0.05)
+		row.add_child(minus)
+		var value := Label.new()
+		value.custom_minimum_size = Vector2(100, 0)
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		value.add_theme_font_size_override("font_size", 22)
+		value.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(value)
+		_money_values[currency] = value
+		var plus := _action_button("+")
+		HoldRepeat.attach(plus, _change_money.bind(currency, 1), _change_money.bind(currency, 10), 0.5, 0.15, 0.05)
+		row.add_child(plus)
+
+	var close := Button.new()
+	close.text = "Готово"
+	close.custom_minimum_size = Vector2(0, 88)
+	close.pressed.connect(func() -> void: _money_overlay.visible = false)
+	panel_column.add_child(close)
+
+
+func _refresh() -> void:
+	if App.character == null:
+		return
+	_refresh_summary()
+	_refresh_money()
+	if not _dragging:
+		_rebuild_list()
+
+
+func _refresh_summary() -> void:
+	_clear(_summary_box)
+	var character: CharacterState = App.character
+	var items: Array = App.inventory.items
+	_summary_box.add_child(_label("КД: %d" % Rules.armor_class(character, items), 26))
+
+	var stat := Rules.magic_stat(character)
+	if not stat.is_empty():
+		_summary_box.add_child(_label("Сл заклинаний: %d" % Rules.spell_dc(character, items), 20))
+
+	for item in items:
+		if not (item is ItemInstance) or not item.equipped:
+			continue
+		if not item.is_weapon():
+			continue
+		var attack := Rules.weapon_attack(item, character)
+		var damage := Rules.weapon_damage_text(item, character)
+		_summary_box.add_child(_label("%s %s, %s" % [item.name, Rules.signed_number(attack), damage], 18))
+
+	_summary_box.add_child(_label("Настройки: %d/%d" % [
+		App.inventory.attunement_count(), character.attunement_limit], 18))
+	_summary_box.add_child(_label("Вес: %s / %s фнт" % [
+		number_text(App.inventory.total_weight()), number_text(Rules.carry_capacity(character))], 18))
+
+
+func _refresh_money() -> void:
+	for currency in _money_bar_buttons.keys():
+		var amount := int(App.inventory.money.get(currency, 0))
+		var button: Button = _money_bar_buttons[currency]
+		button.text = "%s %d" % [Rules.CURRENCY_NAMES.get(currency, currency), amount]
+	for currency in _money_values.keys():
+		var value: Label = _money_values[currency]
+		value.text = str(int(App.inventory.money.get(currency, 0)))
+
+
+func _rebuild_list() -> void:
+	var previous_scroll := _scroll.scroll_vertical
+	_clear(_list_box)
+	_rows.clear()
+	for item in App.inventory.items:
+		var row := _make_row(item)
+		_list_box.add_child(row)
+		_rows[item.id] = row
+	_scroll.scroll_vertical = previous_scroll
+	_scroll.set_deferred("scroll_vertical", previous_scroll)
+
+
+func _make_row(item: ItemInstance) -> Control:
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(0, ROW_HEIGHT)
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.mouse_filter = Control.MOUSE_FILTER_PASS
+	var margin := _margin()
+	panel.add_child(margin)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	row.mouse_filter = Control.MOUSE_FILTER_PASS
+	margin.add_child(row)
+
+	var title := Label.new()
+	title.text = item.name
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.clip_text = true
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(title)
+
+	var weight := Label.new()
+	weight.text = _row_weight_text(item)
+	weight.custom_minimum_size = Vector2(110, 0)
+	weight.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	weight.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	weight.add_theme_font_size_override("font_size", 16)
+	weight.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(weight)
+
+	if item.has_charges():
+		var minus := _mini_button("−")
+		minus.pressed.connect(_change_charge.bind(item.id, -1))
+		row.add_child(minus)
+		var charges := Label.new()
+		charges.text = item.charges_text()
+		charges.custom_minimum_size = Vector2(64, 0)
+		charges.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		charges.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		charges.add_theme_font_size_override("font_size", 16)
+		charges.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(charges)
+		var plus := _mini_button("+")
+		plus.pressed.connect(_change_charge.bind(item.id, 1))
+		row.add_child(plus)
+
+	if item.equipped:
+		row.add_child(_mark_dot(true))
+	if item.attunement:
+		row.add_child(_mark_dot(false))
+
+	panel.gui_input.connect(_on_row_input.bind(item.id, panel))
+	return panel
+
+
+func _on_row_input(event: InputEvent, item_id: String, row: Control) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			_begin_press(item_id, row.get_global_transform() * event.position)
+		else:
+			_finish_press()
+	elif event is InputEventScreenDrag:
+		_drag_motion(event.relative)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_begin_press(item_id, get_global_mouse_position())
+		else:
+			_finish_press()
+	elif event is InputEventMouseMotion:
+		if not _pressed_id.is_empty():
+			_drag_motion(event.relative)
+
+
+func _begin_press(item_id: String, global_position: Vector2) -> void:
+	_pressed_id = item_id
+	_press_global = global_position
+	_drag_delta = Vector2.ZERO
+	_drag_axis = ""
+	_dragging = false
+	_drag_id = ""
+	_hold_timer.start()
+
+
+func _start_drag() -> void:
+	if _pressed_id.is_empty():
+		return
+	var item: ItemInstance = App.inventory.find_item(_pressed_id)
+	if item == null:
+		return
+	_dragging = true
+	_drag_id = _pressed_id
+	_drag_axis = ""
+	_drag_delta = Vector2.ZERO
+	_ghost_center = _press_global
+	_ghost_label.text = item.name
+	_ghost.modulate = Color.WHITE
+	_ghost.visible = true
+	_update_ghost_position()
+
+
+func _drag_motion(relative: Vector2) -> void:
+	if _pressed_id.is_empty():
+		return
+	_drag_delta += relative
+	if not _dragging:
+		return
+	_ghost_center += relative
+	if _drag_axis.is_empty():
+		if absf(_drag_delta.x) > 12.0 or absf(_drag_delta.y) > 12.0:
+			_drag_axis = "x" if absf(_drag_delta.x) > absf(_drag_delta.y) else "y"
+	_update_ghost_position()
+	var deleting := _is_delete_hover()
+	_ghost.modulate = Color(1.0, 0.45, 0.45) if (_drag_axis == "x" and deleting) else Color.WHITE
+	if _drag_axis == "y":
+		var target := _target_index(_ghost_center.y)
+		var current: int = App.inventory.index_of(_drag_id)
+		if target >= 0 and target != current:
+			if App.inventory.move_item(_drag_id, target):
+				var row: Control = _rows.get(_drag_id)
+				if row != null and row.get_parent() == _list_box:
+					_list_box.move_child(row, target)
+
+
+func _finish_press() -> void:
+	_hold_timer.stop()
+	var was_dragging := _dragging
+	var drag_id := _drag_id
+	var axis := _drag_axis
+	var deleting := _is_delete_hover()
+	var pressed := _pressed_id
+	var moved := _drag_delta.length()
+	_reset_press()
+	if was_dragging:
+		if axis == "x" and deleting and not drag_id.is_empty():
+			App.delete_item(drag_id)
+			_refresh()
+		else:
+			App.notify_changed()
+		return
+	if not pressed.is_empty() and moved <= 12.0:
+		var item: ItemInstance = App.inventory.find_item(pressed)
+		if item != null:
+			_open_card(item)
+
+
+func _reset_press() -> void:
+	_pressed_id = ""
+	_drag_id = ""
+	_dragging = false
+	_drag_axis = ""
+	_drag_delta = Vector2.ZERO
+	_ghost.visible = false
+	_ghost.modulate = Color.WHITE
+
+
+func _is_delete_hover() -> bool:
+	var rect := _scroll.get_global_rect()
+	return _ghost_center.x < rect.position.x - 40.0 or _ghost_center.x > rect.position.x + rect.size.x + 40.0
+
+
+func _target_index(global_y: float) -> int:
+	var count := _list_box.get_child_count()
+	if count == 0:
+		return -1
+	for index in count:
+		var row: Control = _list_box.get_child(index)
+		var rect := row.get_global_rect()
+		if global_y < rect.position.y + rect.size.y * 0.5:
+			return index
+	return count - 1
+
+
+func _update_ghost_position() -> void:
+	_ghost.size = Vector2(340, 64)
+	_ghost.position = _ghost_center - get_global_position() - _ghost.size * 0.5
+
+
+func _update_suggestions(text: String) -> void:
+	_clear(_suggest_grid)
+	var query := text.strip_edges()
+	if query.is_empty():
+		_suggest_grid.visible = false
+		return
+	var results: Array = App.item_db.search(query, 8)
+	for entry in results:
+		var button := Button.new()
+		button.text = str(entry.get("name", ""))
+		button.custom_minimum_size = Vector2(0, 88)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.clip_text = true
+		button.add_theme_font_size_override("font_size", 17)
+		button.pressed.connect(_use_suggestion.bind(str(entry.get("name", ""))))
+		_suggest_grid.add_child(button)
+	_suggest_grid.visible = not results.is_empty()
+
+
+func _use_suggestion(item_name: String) -> void:
+	_search_edit.text = item_name
+	_search_edit.caret_column = item_name.length()
+
+
+func _on_add_pressed() -> void:
+	var query := _search_edit.text.strip_edges()
+	if query.is_empty():
+		return
+	var db_item: Dictionary = App.item_db.find_exact(query)
+	if not db_item.is_empty():
+		App.add_item_from_db(db_item)
+		_search_edit.text = ""
+		return
+	_open_card_new(query)
+
+
+func _change_charge(item_id: String, delta: int) -> void:
+	App.inventory.adjust_charge(item_id, delta)
+	App.notify_changed()
+
+
+func _change_money(currency: String, delta: int) -> void:
+	App.inventory.add_money(currency, delta)
+	App.notify_changed()
+
+
+func _open_money() -> void:
+	_refresh_money()
+	_money_overlay.visible = true
+
+
+func _open_card(item: ItemInstance) -> void:
+	if _ensure_card() != null:
+		_card.open_view(item)
+
+
+func _open_card_new(initial_name: String) -> void:
+	if _ensure_card() != null:
+		_card.open_new(initial_name)
+
+
+func _ensure_card() -> Control:
+	if _card != null and is_instance_valid(_card):
+		_card.queue_free()
+	_card = ITEM_CARD_SCENE.instantiate()
+	_card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_card)
+	_card.closed.connect(_on_card_closed)
+	return _card
+
+
+func _on_card_closed() -> void:
+	if _card != null and is_instance_valid(_card):
+		_card.queue_free()
+	_card = null
+
+
+func _row_weight_text(item: ItemInstance) -> String:
+	if item.weight_lb == null:
+		return "—" if item.count <= 1 else "— ×%d" % item.count
+	var weight := number_text(item.total_weight())
+	if item.count > 1:
+		return "%s фнт ×%d" % [weight, item.count]
+	return "%s фнт" % weight
+
+
+func _panel_column(panel: PanelContainer) -> VBoxContainer:
+	var margin := _margin()
+	panel.add_child(margin)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 6)
+	margin.add_child(column)
+	return column
+
+
+func _margin() -> MarginContainer:
+	var margin := MarginContainer.new()
+	for side in ["left", "top", "right", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 8)
+	return margin
+
+
+func _label(text: String, font_size: int) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", font_size)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+
+func _mark_dot(filled: bool) -> Control:
+	## ⬤ экипировки и ⊛ настройки рисуем StyleBox: в шрифте темы этих глифов нет.
+	var dot := PanelContainer.new()
+	dot.custom_minimum_size = Vector2(28, 28)
+	dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = AppTheme.BRASS if filled else Color(0.0, 0.0, 0.0, 0.0)
+	style.border_color = AppTheme.BRASS
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(14)
+	dot.add_theme_stylebox_override("panel", style)
+	return dot
+
+
+func _mini_button(text: String) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size = Vector2(64, 64)
+	button.add_theme_font_size_override("font_size", 18)
+	return button
+
+
+func _action_button(text: String) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size = Vector2(88, 80)
+	button.add_theme_font_size_override("font_size", 22)
+	return button
+
+
+func _clear(container: Node) -> void:
+	for child in container.get_children():
+		container.remove_child(child)
+		child.queue_free()
+
+
+func number_text(value: float) -> String:
+	if is_equal_approx(value, roundf(value)):
+		return str(int(roundf(value)))
+	return "%.1f" % value
