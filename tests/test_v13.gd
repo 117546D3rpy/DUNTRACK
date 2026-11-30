@@ -149,7 +149,7 @@ func test_settings_defaults_and_save() -> bool:
 	return true
 
 
-func test_auto_scroll_native_and_indicator() -> bool:
+func test_auto_scroll_indicator_settings() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
 	var host := Control.new()
 	tree.root.add_child(host)
@@ -166,7 +166,6 @@ func test_auto_scroll_native_and_indicator() -> bool:
 			"горизонтальная прокрутка выключена")
 	assert_eq(scroll.vertical_scroll_mode, ScrollContainer.SCROLL_MODE_SHOW_NEVER,
 			"постоянная полоса не занимает место")
-	assert_eq(scroll.scroll_deadzone, 0, "нативный свайп включён (нет большого deadzone)")
 	assert_false(scroll.get_v_scroll_bar().visible, "полоса скрыта")
 
 	var bar := scroll.get_v_scroll_bar()
@@ -180,6 +179,79 @@ func test_auto_scroll_native_and_indicator() -> bool:
 	scroll.free()
 	tree.root.remove_child(host)
 	host.free()
+	return true
+
+
+func test_scroll_swipe_moves_pages() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var host := Control.new()
+	tree.root.add_child(host)
+	host.size = Vector2(300, 200)
+	var scroll := AutoScrollContainer.new()
+	host.add_child(scroll)
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var swipe := ScrollSwipe.new()
+	swipe.scroll = scroll
+	swipe.custom_minimum_size = Vector2(300, 800)
+	scroll.add_child(swipe)
+	var bar := scroll.get_v_scroll_bar()
+	bar.max_value = 800
+	bar.page = 200
+
+	var press := InputEventScreenTouch.new()
+	press.position = Vector2(100, 100)
+	press.pressed = true
+	swipe.call("_gui_input", press)
+	var drag := InputEventScreenDrag.new()
+	drag.position = Vector2(100, 60)
+	drag.relative = Vector2(0, -40)
+	swipe.call("_gui_input", drag)
+	var release := InputEventScreenTouch.new()
+	release.position = Vector2(100, 60)
+	release.pressed = false
+	swipe.call("_gui_input", release)
+	assert_true(scroll.scroll_vertical > 0, "свайп пальцем прокручивает страницу")
+
+	## Мелкое движение — это тап, а не прокрутка.
+	scroll.scroll_vertical = 0
+	press.position = Vector2(100, 100)
+	swipe.call("_gui_input", press)
+	drag.relative = Vector2(0, -5)
+	swipe.call("_gui_input", drag)
+	swipe.call("_gui_input", release)
+	assert_eq(scroll.scroll_vertical, 0, "движение меньше порога не листает")
+
+	host.remove_child(scroll)
+	scroll.free()
+	tree.root.remove_child(host)
+	host.free()
+	return true
+
+
+func test_scroll_swipe_relaxes_panels_but_not_controls() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var swipe := ScrollSwipe.new()
+	tree.root.add_child(swipe)
+	var panel := PanelContainer.new()
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	swipe.add_child(panel)
+	var label := Label.new()
+	label.mouse_filter = Control.MOUSE_FILTER_STOP
+	panel.add_child(label)
+	var button := Button.new()
+	button.mouse_filter = Control.MOUSE_FILTER_STOP
+	swipe.add_child(button)
+	var rail: TrackerRail = load("res://scenes/tracker_rail.tscn").instantiate()
+	swipe.add_child(rail)
+
+	swipe.call("_relax_tree")
+	assert_eq(panel.mouse_filter, Control.MOUSE_FILTER_PASS, "панель пропускает touch")
+	assert_eq(label.mouse_filter, Control.MOUSE_FILTER_PASS, "метка пропускает touch")
+	assert_eq(button.mouse_filter, Control.MOUSE_FILTER_STOP, "кнопка поглощает touch")
+	assert_eq(rail.mouse_filter, Control.MOUSE_FILTER_STOP, "рельса поглощает touch")
+
+	tree.root.remove_child(swipe)
+	swipe.free()
 	return true
 
 

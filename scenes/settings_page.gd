@@ -54,7 +54,8 @@ func _build() -> void:
 		outer.add_theme_constant_override("margin_" + side, 4)
 	scroll.add_child(outer)
 
-	var column := VBoxContainer.new()
+	var column := ScrollSwipe.new()
+	column.scroll = scroll
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 10)
 	outer.add_child(column)

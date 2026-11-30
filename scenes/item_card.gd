@@ -69,7 +69,8 @@ func _ready() -> void:
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(_scroll)
 
-	_body = VBoxContainer.new()
+	_body = ScrollSwipe.new()
+	_body.scroll = _scroll
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation", 8)
 	_scroll.add_child(_body)

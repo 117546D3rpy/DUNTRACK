@@ -140,7 +140,8 @@ func _build() -> void:
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.custom_minimum_size = Vector2(0, 160)
 	column.add_child(_scroll)
-	_list_box = VBoxContainer.new()
+	_list_box = ScrollSwipe.new()
+	_list_box.scroll = _scroll
 	_list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list_box.add_theme_constant_override("separation", 2)
 	_scroll.add_child(_list_box)
@@ -345,6 +346,9 @@ func _on_row_input(event: InputEvent, item_id: String, row: Control) -> void:
 			_finish_press()
 	elif event is InputEventScreenDrag:
 		_drag_motion(event.relative)
+		## Перетаскивание строки не должно одновременно листать список.
+		if _dragging:
+			row.accept_event()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			_begin_press(item_id, get_global_mouse_position())
@@ -353,6 +357,8 @@ func _on_row_input(event: InputEvent, item_id: String, row: Control) -> void:
 	elif event is InputEventMouseMotion:
 		if not _pressed_id.is_empty():
 			_drag_motion(event.relative)
+		if _dragging:
+			row.accept_event()
 
 
 func _begin_press(item_id: String, global_position: Vector2) -> void:

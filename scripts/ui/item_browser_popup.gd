@@ -114,12 +114,24 @@ func _build() -> void:
 	_filter_row.add_theme_constant_override("v_separation", 4)
 	column.add_child(_filter_row)
 
+	var list_wrap := Control.new()
+	list_wrap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	list_wrap.custom_minimum_size = Vector2(0, 480)
+	column.add_child(list_wrap)
 	_list = ItemList.new()
-	_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_list.custom_minimum_size = Vector2(0, 480)
+	_list.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_list.add_theme_font_size_override("font_size", 20)
-	_list.item_activated.connect(_on_activated)
-	column.add_child(_list)
+	list_wrap.add_child(_list)
+	## ItemList не листается пальцем — оверлей обрабатывает свайп и тап.
+	var overlay := SwipeListOverlay.new()
+	overlay.list = _list
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	list_wrap.add_child(overlay)
+	overlay.tapped.connect(func(index: int) -> void: _list.select(index))
+	overlay.activated.connect(func(index: int) -> void:
+		_list.select(index)
+		_choose_selected())
 
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 8)
@@ -258,11 +270,6 @@ func _clear_children(node: Node) -> void:
 	for child in node.get_children():
 		node.remove_child(child)
 		child.queue_free()
-
-
-func _on_activated(index: int) -> void:
-	_list.select(index)
-	_choose_selected()
 
 
 func _choose_selected() -> void:
