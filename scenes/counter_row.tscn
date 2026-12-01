@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scenes/counter_row.gd" id="1_counter"]
 
 [node name="CounterRow" type="PanelContainer"]
-custom_minimum_size = Vector2(0, 88)
+custom_minimum_size = Vector2(0, 64)
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

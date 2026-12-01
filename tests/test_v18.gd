@@ -109,8 +109,21 @@ func test_rest_buttons_icon_only_with_confirmations() -> bool:
 	assert_eq(rest_short.text, "", "короткий отдых без подписи")
 	assert_eq(rest_long.text, "", "долгий отдых без подписи")
 	assert_true(rest_short.icon != null and rest_long.icon != null, "иконки на месте")
-	assert_eq(int(rest_short.custom_minimum_size.x), 96, "кнопка квадратная")
-	assert_eq(int(rest_short.custom_minimum_size.y), 96, "кнопка квадратная")
+	assert_eq(int(rest_short.custom_minimum_size.x), 48, "кнопка квадратная")
+	assert_eq(int(rest_short.custom_minimum_size.y), 48, "кнопка квадратная")
+	assert_eq(rest_short.size_flags_vertical, Control.SIZE_SHRINK_CENTER,
+			"кнопка не растягивается по высоте")
+	var rest_block: HBoxContainer = rest_short.get_parent()
+	rest_block.size = Vector2(102, 48)
+	rest_block.notification(Container.NOTIFICATION_SORT_CHILDREN)
+	assert_eq(rest_short.size, Vector2(48, 48), "после раскладки кнопка ровно 48×48")
+	assert_true(rest_short.get_parent() == rest_long.get_parent(),
+			"кнопки отдыха стоят в одном блоке")
+	var health_flow: HFlowContainer = page.get("_health_flow")
+	assert_false(health_flow.is_ancestor_of(rest_short),
+			"кнопки отдыха не входят в сетку рельс")
+	assert_true(_find_label(rest_block, "Здоровье"),
+			"кнопки стоят в шапке рядом с надписью «Здоровье»")
 
 	## Оба отдыха сначала спрашивают подтверждение и объясняют, что делают.
 	var short_dialog: ConfirmationDialog = page.get("_short_rest_dialog")
@@ -159,20 +172,27 @@ func test_pact_magic_highlighted_block() -> bool:
 	return true
 
 
-func test_hit_dice_wrap_two_per_row() -> bool:
+func test_hit_dice_single_row() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
-	## Три класса — три кости: ряды по две, а не три в столбик.
+	## Три класса — три кости в одном ряду, подписи сверху.
 	App.character = _fresh_character({"wizard": 1, "cleric": 1, "fighter": 1})
 	var page: Node = load("res://scenes/tracker_page.tscn").instantiate()
 	tree.root.add_child(page)
-	var box: Node = page.get("_hit_dice_box")
+	var box: HBoxContainer = page.get("_hit_dice_box")
 	assert_not_null(box, "блок костей хитов")
 	if box != null:
-		assert_eq(box.get_child_count(), 2, "три кости в двух рядах")
-		var first_row: Node = box.get_child(0)
-		assert_eq(first_row.get_child_count(), 2, "в первом ряду две кости")
-		var second_row: Node = box.get_child(1)
-		assert_eq(second_row.get_child_count(), 1, "во втором ряду одна")
+		assert_eq(box.get_child_count(), 3, "по ячейке на каждую кость")
+		assert_eq(box.alignment, BoxContainer.ALIGNMENT_CENTER, "ряд выровнен по центру")
+		var first: Node = box.get_child(0)
+		assert_eq(first.get_child_count(), 2, "подпись и рельса в одной ячейке")
+		var first_label: Label = null
+		for child in first.get_children():
+			if child is Label:
+				first_label = child
+		assert_not_null(first_label, "подпись кости есть")
+		if first_label != null:
+			assert_eq(first_label.horizontal_alignment, HORIZONTAL_ALIGNMENT_CENTER,
+					"подпись кости по центру над рельсой")
 	tree.root.remove_child(page)
 	page.free()
 	_restore_app()
@@ -384,14 +404,14 @@ func test_custom_item_can_copy_modifier() -> bool:
 	tree.root.add_child(card)
 	card.call("open_new", "Именной кинжал +1")
 	card.call("_toggle_copy_box")
-	card.call("_update_copy_results", "Оружие +1")
+	card.call("_update_copy_results", "Булава кары")
 	var results: Node = card.get("_copy_results")
 	assert_not_null(results, "список основ есть")
 	if results != null:
 		assert_true(results.get_child_count() > 0, "улучшение можно взять за основу")
 		if results.get_child_count() > 0:
 			var pick: Button = results.get_child(0)
-			assert_true(str(pick.text).contains("Оружие"), "в подсказке улучшение")
+			assert_true(str(pick.text).contains("Булава"), "в подсказке улучшение")
 			pick.pressed.emit()
 			var effects: Dictionary = card.get("_editor_effects")
 			assert_eq(int(effects.get("attack_bonus", 0)), 1, "бонус улучшения скопирован")

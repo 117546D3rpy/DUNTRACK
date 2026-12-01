@@ -211,6 +211,7 @@ func _build() -> void:
 	_reset_dialog.confirmed.connect(func() -> void: App.reset_all())
 	add_child(_reset_dialog)
 	_reset_dialog.theme = get_theme()
+	DialogFit.configure(_reset_dialog)
 
 
 func _refresh() -> void:
@@ -482,7 +483,7 @@ func _remove_resource(resource_id: String) -> void:
 
 
 func _confirm_reset() -> void:
-	_reset_dialog.popup_centered()
+	DialogFit.popup(_reset_dialog, self)
 
 
 func _make_panel() -> PanelContainer:

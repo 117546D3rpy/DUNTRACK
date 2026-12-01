@@ -523,20 +523,16 @@ def derive_consumable(section, card, name):
     return False
 
 
+def is_generic_bonus_template(name):
+    """Родовые шаблоны +N больше не предметы: вариант выбирается в карточке."""
+    low = name.strip().lower()
+    return bool(re.match(r"^(?:оружие|боеприпас(?:ы)?|доспех|щит) \+\d+$", low))
+
+
 def derive_modifier(name):
     low = name.strip().lower()
-    match = re.match(r"^оружие \+(\d+)$", low)
-    if match:
-        return {"target": "weapon", "bonus": int(match.group(1))}
-    match = re.match(r"^боеприпас(?:ы)? \+(\d+)$", low)
-    if match:
-        return {"target": "ammo", "bonus": int(match.group(1))}
-    match = re.match(r"^доспех \+(\d+)$", low)
-    if match:
-        return {"target": "armor", "bonus": int(match.group(1))}
-    match = re.match(r"^щит \+(\d+)$", low)
-    if match:
-        return {"target": "shield", "bonus": int(match.group(1))}
+    if is_generic_bonus_template(name):
+        return {}
     # Только родовой шаблон. «Жестокое оружие +1» на сайте — конкретная рапира,
     # это самостоятельный предмет, а не улучшение любого оружия.
     if low == "жестокое оружие":
@@ -723,6 +719,8 @@ def make_record(section, slug, card, legacy, base_weapons, base_armors, alias_ta
 
     category = category_of(section, card)
     name = pack_name(name, text, category)
+    if is_generic_bonus_template(name):
+        return None, "generic_bonus_template"
     legacy_entry = legacy.get(norm(name)) or {}
     if not legacy_entry:
         # Переименованные сайтом записи ищем в старой базе по алиасам.

@@ -174,6 +174,10 @@ func _build_view() -> void:
 	if not _item.tags.is_empty():
 		_body.add_child(_tags_row(_item.tags))
 
+	## Вариант +N выбирается прямо в карточке базового предмета (v1.10).
+	if _can_show_magic_variant():
+		_body.add_child(_magic_bonus_row())
+
 	var description := _item.description.strip_edges()
 	if description.is_empty():
 		description = "Без описания"
@@ -241,6 +245,50 @@ func _build_view() -> void:
 	delete_button.theme_type_variation = "DangerButton"
 	_buttons.add_child(delete_button)
 	_buttons.add_child(_wide_button("Закрыть", _close))
+
+
+func _can_show_magic_variant() -> bool:
+	if not _item.can_select_magic_bonus():
+		return false
+	if _item.magic_bonus > 0 or not _item.base_name.is_empty():
+		return true
+	if _item.db_id.is_empty():
+		return true
+	## Старый сейв: показываем выбор только у базовой записи словаря,
+	## а не у уже собранного именованного предмета.
+	var entry := App.item_db.get_by_id(_item.db_id)
+	if entry.is_empty():
+		return true
+	return str(entry.get("name", "")) == _item.name
+
+
+func _magic_bonus_row() -> VBoxContainer:
+	var block := VBoxContainer.new()
+	block.add_theme_constant_override("separation", 4)
+	block.add_child(_text_label("Улучшение", 18, AppTheme.INK_SOFT))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	block.add_child(row)
+	for level in [0, 1, 2, 3]:
+		var button := Button.new()
+		button.text = "—" if level == 0 else "+%d" % level
+		button.toggle_mode = true
+		button.button_pressed = _item.magic_bonus == level
+		button.custom_minimum_size = Vector2(0, 72)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 20)
+		button.pressed.connect(_set_magic_bonus.bind(level))
+		row.add_child(button)
+	return block
+
+
+func _set_magic_bonus(level: int) -> void:
+	var base_entry: Dictionary = {}
+	if not _item.db_id.is_empty():
+		base_entry = App.item_db.get_by_id(_item.db_id)
+	_item.set_magic_bonus(level, base_entry)
+	App.notify_changed()
+	_rebuild()
 
 
 func _toggle_equip() -> void:
@@ -474,6 +522,10 @@ func _save_editor() -> void:
 	_item.effects = effects
 	_item.weight_lb = _parse_number(_edit_weight.text)
 	_item.price_cp = _parse_price(_edit_price.text)
+	## Ручная правка фиксирует текущее состояние как базовое.
+	_item.magic_bonus = 0
+	_item.base_name = ""
+	_item.base_effects = {}
 
 	if _is_new:
 		App.add_item(_item)

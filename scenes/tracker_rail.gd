@@ -13,8 +13,8 @@ const MIN_THICKNESS := 8.0
 const MAX_THICKNESS := 64.0
 ## Оставлено для чистой snap_value (совместимость с тапами старого вида).
 const PAD_VERTICAL := 20.0
-const NUMBER_GAP := 8.0
-const SIDE_PADDING := 8.0
+const NUMBER_GAP := 2.0
+const SIDE_PADDING := 4.0
 
 const TRACK_COLOR := Color(0.796, 0.718, 0.549)
 const POCKET_COLOR := Color(0.749, 0.663, 0.494)

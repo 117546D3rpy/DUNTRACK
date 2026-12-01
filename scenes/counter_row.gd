@@ -33,47 +33,78 @@ func setup(id: String, title: String, current: int, maximum: int) -> void:
 
 
 func _build() -> void:
-	custom_minimum_size = Vector2(0, 80)
+	custom_minimum_size = Vector2(0, 64)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	## Строка ресурса без собственной рамки: фон и рамку даёт общая панель.
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	var margin := MarginContainer.new()
 	for side in ["left", "top", "right", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 8)
+	margin.add_theme_constant_override("margin_top", 4)
+	margin.add_theme_constant_override("margin_bottom", 4)
 	add_child(margin)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 2)
+	row.add_theme_constant_override("separation", 4)
 	margin.add_child(row)
 
+	## Название переносится по словам и занимает оставшуюся ширину.
+	## clip_text не уменьшал минимальную ширину — строка вылезала под кнопки.
 	_name_label = Label.new()
 	_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_name_label.clip_text = true
+	_name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_name_label.clip_text = false
 	_name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_name_label.add_theme_font_size_override("font_size", 18)
+	_name_label.add_theme_font_size_override("font_size", 17)
 	row.add_child(_name_label)
 
-	## Компактные кнопки − и + прижаты к значению (v1.8).
-	_minus = _make_button("−")
+	## Компактная группа «− число +»: нулевой зазор, символы прижаты к числу.
+	var controls := HBoxContainer.new()
+	controls.add_theme_constant_override("separation", 0)
+	controls.size_flags_horizontal = Control.SIZE_SHRINK_END
+	row.add_child(controls)
+
+	_minus = _make_button("−", HORIZONTAL_ALIGNMENT_RIGHT)
 	HoldRepeat.attach(_minus, _change.bind(-1), _change.bind(-5), 0.5, 0.18, 0.06)
-	row.add_child(_minus)
+	controls.add_child(_minus)
 
 	_value_label = Label.new()
-	_value_label.custom_minimum_size = Vector2(72, 0)
+	_value_label.custom_minimum_size = Vector2(0, 0)
 	_value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_value_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_value_label.add_theme_font_size_override("font_size", 22)
-	row.add_child(_value_label)
+	_value_label.add_theme_font_size_override("font_size", 20)
+	controls.add_child(_value_label)
 	LongPress.attach_control(_value_label, _request_precise)
 
-	_plus = _make_button("+")
+	_plus = _make_button("+", HORIZONTAL_ALIGNMENT_LEFT)
 	HoldRepeat.attach(_plus, _change.bind(1), _change.bind(5), 0.5, 0.18, 0.06)
-	row.add_child(_plus)
+	controls.add_child(_plus)
 
 
-func _make_button(text: String) -> Button:
+func _make_button(text: String, alignment: HorizontalAlignment) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.custom_minimum_size = Vector2(64, 72)
+	button.alignment = alignment
+	button.custom_minimum_size = Vector2(44, 64)
 	button.add_theme_font_size_override("font_size", 24)
+	## Внутренние поля стандартной кнопки (12 px) отодвигали символ от числа.
+	button.add_theme_stylebox_override("normal",
+			_compact_style(AppTheme.BUTTON_BG))
+	button.add_theme_stylebox_override("hover",
+			_compact_style(AppTheme.BUTTON_HOVER))
+	button.add_theme_stylebox_override("pressed",
+			_compact_style(AppTheme.BUTTON_PRESSED, AppTheme.BRASS))
+	button.add_theme_stylebox_override("hover_pressed",
+			_compact_style(AppTheme.BUTTON_PRESSED, AppTheme.BRASS))
+	button.add_theme_stylebox_override("disabled",
+			_compact_style(AppTheme.BUTTON_DISABLED))
 	return button
+
+
+func _compact_style(color: Color, border_color: Color = AppTheme.LEATHER) -> StyleBoxFlat:
+	var style := AppTheme.button_style(color, border_color)
+	style.content_margin_left = 2
+	style.content_margin_right = 2
+	return style
 
 
 func _apply() -> void:

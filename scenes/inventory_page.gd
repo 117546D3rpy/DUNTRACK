@@ -575,16 +575,17 @@ func _maybe_show_modifier_hint() -> void:
 	var dialog := AcceptDialog.new()
 	dialog.title = "Улучшения предметов"
 	dialog.dialog_text = \
-			"«Оружие +1», «Доспех +2», «Жестокое оружие» и подобные — это улучшения, " \
+			"«Танцующий меч», «Защитник», «Жестокое оружие» и подобные — это улучшения, " \
 			+ "а не отдельные предметы.\n\nСейчас нужно выбрать основу: название " \
-			+ "и бонусы сольются с ней в один предмет, например «Кинжал +1» " \
-			+ "или «Жестокая рапира». Улучшение останется в словаре, и его можно " \
-			+ "применить снова."
+			+ "и бонусы сольются с ней в один предмет. Бонус +1/+2/+3 выбирается " \
+			+ "отдельно в карточке любого оружия, доспеха, щита или фокуса. " \
+			+ "Улучшение останется в словаре, и его можно применить снова."
 	dialog.ok_button_text = "Ок"
 	add_child(dialog)
 	dialog.theme = get_theme()
+	DialogFit.configure(dialog)
 	dialog.confirmed.connect(func() -> void: dialog.queue_free())
-	dialog.popup_centered()
+	DialogFit.popup(dialog, self)
 
 
 func _cancel_modifier() -> void:

@@ -14,8 +14,13 @@ var _hp_rails: Array[TrackerRail] = []
 var _temp_tens_rail: TrackerRail
 var _temp_units_rail: TrackerRail
 
-var _hit_dice_box: VBoxContainer
+var _hit_dice_box: HBoxContainer
 var _hit_dice_rails: Dictionary = {}
+## Контейнер блоков здоровья: HP, временные хиты и кости.
+var _health_flow: HFlowContainer
+var _health_frames: Array[Control] = []
+var _health_frame_mins: Array[float] = []
+var _fitting_health := false
 var _hit_dice_signature: Dictionary = {}
 
 var _rest_short: Button
@@ -30,11 +35,13 @@ var _slot_rails: Dictionary = {}
 var _pact_rail: TrackerRail = null
 
 var _stats_panel: PanelContainer
-var _concentration_rail: TrackerRail
-var _death_success_rail: TrackerRail
-var _death_fail_rail: TrackerRail
+var _stats_flow: HFlowContainer
+## Концентрация, истощение и спасброски — горизонтальные шкалы (v1.9.1).
+var _concentration_bar: HorizontalRail
+var _death_success_bar: HorizontalRail
+var _death_fail_bar: HorizontalRail
 ## Горизонтальная шкала истощения справа от кнопок отдыха (v1.9).
-var _exhaustion_bar: ExhaustionBar
+var _exhaustion_bar: HorizontalRail
 
 var _resources_panel: PanelContainer
 var _resources_box: GridContainer
@@ -90,6 +97,7 @@ func _build() -> void:
 	_long_rest_dialog.confirmed.connect(_on_long_rest_confirmed)
 	add_child(_long_rest_dialog)
 	_long_rest_dialog.theme = get_theme()
+	DialogFit.configure(_long_rest_dialog)
 
 	_short_rest_dialog = ConfirmationDialog.new()
 	_short_rest_dialog.title = "Короткий отдых"
@@ -102,6 +110,7 @@ func _build() -> void:
 	_short_rest_dialog.confirmed.connect(_on_short_rest_confirmed)
 	add_child(_short_rest_dialog)
 	_short_rest_dialog.theme = get_theme()
+	DialogFit.configure(_short_rest_dialog)
 
 
 # --- Здоровье ---------------------------------------------------------------
@@ -110,26 +119,45 @@ func _build_health(parent: VBoxContainer) -> void:
 	var panel := _make_panel()
 	parent.add_child(panel)
 	var column := _panel_column(panel, 8, 4)
-	column.add_child(_title("Здоровье", 20))
+
+	## Шапка: «Здоровье» слева, кнопки отдыха справа. Под ними — невидимая
+	## граница: ряд рельс начинается ниже кнопок и не заходит под них.
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 6)
+	header.custom_minimum_size = Vector2(0, 48)
+	column.add_child(header)
+	var health_title := _title("Здоровье", 20)
+	health_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	health_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	header.add_child(health_title)
+	_rest_short = _rest_button(_icon_texture("sun"))
+	_rest_short.pressed.connect(_confirm_short_rest)
+	header.add_child(_rest_short)
+	_rest_long = _rest_button(_icon_texture("moon"))
+	_rest_long.pressed.connect(_confirm_long_rest)
+	header.add_child(_rest_long)
+	call_deferred("_fit_health_frames")
 
 	## Перенос строк: на крупной толщине рельс блоки не помещаются в ширину.
 	var row := HFlowContainer.new()
-	row.add_theme_constant_override("h_separation", 10)
+	row.add_theme_constant_override("h_separation", 4)
 	row.add_theme_constant_override("v_separation", 8)
 	row.alignment = FlowContainer.ALIGNMENT_CENTER
 	column.add_child(row)
+	_health_flow = row
+	_health_flow.resized.connect(_fit_health_frames)
 
 	# Текущее HP: только разрядные рельсы (итог и максимум не дублируем).
 	var current := VBoxContainer.new()
 	current.add_theme_constant_override("separation", 2)
-	row.add_child(current)
+	_add_health_frame(row, current)
 	var caption := _caption("Текущее", 13)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	current.add_child(caption)
 
 	var rails_row := HBoxContainer.new()
 	rails_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	rails_row.add_theme_constant_override("separation", 6)
+	rails_row.add_theme_constant_override("separation", 4)
 	current.add_child(rails_row)
 	for index in 3:
 		var rail := _make_rail(9, 0, HP_STEPS[index])
@@ -140,13 +168,13 @@ func _build_health(parent: VBoxContainer) -> void:
 	# Временные хиты: десятки + единицы, 0–99.
 	var temp_block := VBoxContainer.new()
 	temp_block.add_theme_constant_override("separation", 2)
-	row.add_child(temp_block)
+	_add_health_frame(row, temp_block)
 	var temp_caption := _caption("Временное", 13)
 	temp_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	temp_block.add_child(temp_caption)
 	var temp_rails := HBoxContainer.new()
 	temp_rails.alignment = BoxContainer.ALIGNMENT_CENTER
-	temp_rails.add_theme_constant_override("separation", 6)
+	temp_rails.add_theme_constant_override("separation", 4)
 	temp_block.add_child(temp_rails)
 	_temp_tens_rail = _make_rail(9, 0, 10)
 	_temp_tens_rail.value_changed.connect(_set_temp_digit.bind(true))
@@ -155,42 +183,66 @@ func _build_health(parent: VBoxContainer) -> void:
 	_temp_units_rail.value_changed.connect(_set_temp_digit.bind(false))
 	temp_rails.add_child(_temp_units_rail)
 
-	# Кости хитов: подпись «к6» слева, рельса остатка.
+	# Кости хитов: один ряд, подпись «к6» по центру над рельсой.
 	var hd_block := VBoxContainer.new()
 	hd_block.add_theme_constant_override("separation", 2)
-	row.add_child(hd_block)
+	_add_health_frame(row, hd_block)
 	var hd_caption := _caption("Кости хитов", 13)
 	hd_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hd_block.add_child(hd_caption)
-	_hit_dice_box = VBoxContainer.new()
+	_hit_dice_box = HBoxContainer.new()
 	_hit_dice_box.add_theme_constant_override("separation", 4)
+	_hit_dice_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	hd_block.add_child(_hit_dice_box)
 
-	# Кнопки отдыха: иконки солнца и полумесяца рисуются кодом (§14).
-	var rest_row := HBoxContainer.new()
-	rest_row.add_theme_constant_override("separation", 8)
-	rest_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.add_child(rest_row)
-	_rest_short = _rest_button(_icon_texture("sun"))
-	_rest_short.pressed.connect(_confirm_short_rest)
-	rest_row.add_child(_rest_short)
-	_rest_long = _rest_button(_icon_texture("moon"))
-	_rest_long.pressed.connect(_confirm_long_rest)
-	rest_row.add_child(_rest_long)
 
-	## Истощение — горизонтальная шкала 0–5 справа от кнопок отдыха.
-	var exhaustion_block := VBoxContainer.new()
-	exhaustion_block.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	exhaustion_block.add_theme_constant_override("separation", 2)
-	var exhaustion_caption := _caption("Истощение", 13)
-	exhaustion_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	exhaustion_block.add_child(exhaustion_caption)
-	_exhaustion_bar = ExhaustionBar.new()
-	_exhaustion_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_exhaustion_bar.set_vibration_strength(App.vibration)
-	_exhaustion_bar.value_changed.connect(App.set_exhaustion)
-	exhaustion_block.add_child(_exhaustion_bar)
-	rest_row.add_child(exhaustion_block)
+## Лёгкая рамка вокруг группы здоровья: отделяет текущее, временное и кости.
+func _health_frame(content: Control) -> PanelContainer:
+	var frame := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0, 0, 0, 0)
+	style.border_color = Color(0.541, 0.427, 0.231, 0.55)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
+	style.content_margin_top = 2
+	style.content_margin_bottom = 2
+	frame.add_theme_stylebox_override("panel", style)
+	frame.add_child(content)
+	return frame
+
+
+func _add_health_frame(row: HFlowContainer, content: Control) -> void:
+	var frame := _health_frame(content)
+	_health_frames.append(frame)
+	_health_frame_mins.append(frame.get_combined_minimum_size().x)
+	row.add_child(frame)
+
+
+## Рамки здоровья заполняют ширину панели: пустых полей по краям нет.
+## Если все рамки влезают — делим ширину поровну; иначе добавляем поровну
+## только свободный остаток. При крупной толщине HFlow переносит ряд.
+func _fit_health_frames() -> void:
+	if _fitting_health or _health_flow == null or _health_frames.is_empty():
+		return
+	_fitting_health = true
+	var count := _health_frames.size()
+	var gap := float(_health_flow.get_theme_constant("h_separation"))
+	var available := maxf(0.0, _health_flow.size.x - gap * float(maxi(0, count - 1)))
+	var natural := 0.0
+	var widest := 0.0
+	for index in _health_frame_mins.size():
+		natural += _health_frame_mins[index]
+		widest = maxf(widest, _health_frame_mins[index])
+	if available <= natural + 0.5:
+		_fitting_health = false
+		return
+	var share := available / float(count)
+	for index in count:
+		var target := share
+		if share < widest:
+			target = _health_frame_mins[index] + (available - natural) / float(count)
+		_health_frames[index].custom_minimum_size.x = floorf(target)
+	_fitting_health = false
 
 
 func _refresh_health(character: CharacterState) -> void:
@@ -199,7 +251,6 @@ func _refresh_health(character: CharacterState) -> void:
 	_temp_units_rail.set_value(character.temp_hp % 10)
 	_rest_short.disabled = character.classes.is_empty()
 	_rest_long.disabled = character.classes.is_empty()
-	_exhaustion_bar.set_value(character.exhaustion)
 	_refresh_hit_dice(character)
 
 
@@ -230,37 +281,52 @@ func _refresh_hit_dice(character: CharacterState) -> void:
 		_hit_dice_signature = maxima.duplicate()
 		_clear(_hit_dice_box)
 		_hit_dice_rails.clear()
-		var row: HBoxContainer = null
 		for key in HIT_DIE_ORDER:
 			var maximum := int(maxima[key])
 			if maximum <= 0:
 				continue
-			## Больше двух костей — в два ряда, чтобы блок не рос вниз.
-			if row == null:
-				row = HBoxContainer.new()
-				row.add_theme_constant_override("separation", 10)
-				row.alignment = BoxContainer.ALIGNMENT_CENTER
-				_hit_dice_box.add_child(row)
-			var block := HBoxContainer.new()
-			block.add_theme_constant_override("separation", 0)
-			row.add_child(block)
+			## Один ряд: подпись сверху, рельса под ней. Все кости остаются
+			## на одной линии и не переносятся вниз.
+			var block := VBoxContainer.new()
+			block.add_theme_constant_override("separation", 2)
+			block.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			_hit_dice_box.add_child(block)
 			var die_label := Label.new()
 			die_label.text = "к" + key.substr(1)
-			die_label.custom_minimum_size = Vector2(34, 0)
-			die_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			die_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			die_label.add_theme_font_size_override("font_size", 18)
+			die_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			die_label.add_theme_font_size_override("font_size", 16)
+			die_label.add_theme_color_override("font_color", AppTheme.INK_SOFT)
 			block.add_child(die_label)
-			var rail := _make_rail(maximum, character.hit_die_remaining(key), 1)
-			rail.value_changed.connect(_on_hit_die_changed.bind(key, maximum))
-			block.add_child(rail)
-			_hit_dice_rails[key] = rail
-			if row.get_child_count() >= 2:
-				row = null
+			var current := character.hit_die_remaining(key)
+			var rails: Array = []
+			if maximum > 10:
+				## Больше десяти — две рельсы, как у здоровья: десятки и единицы.
+				var digit_row := HBoxContainer.new()
+				digit_row.add_theme_constant_override("separation", 4)
+				digit_row.alignment = BoxContainer.ALIGNMENT_CENTER
+				block.add_child(digit_row)
+				var tens := _make_rail(maximum / 10, current / 10, 10)
+				tens.value_changed.connect(_on_hit_die_digit.bind(key, maximum, true))
+				digit_row.add_child(tens)
+				var units := _make_rail(9, current % 10, 1)
+				units.value_changed.connect(_on_hit_die_digit.bind(key, maximum, false))
+				digit_row.add_child(units)
+				rails = [tens, units]
+			else:
+				var rail := _make_rail(maximum, current, 1)
+				rail.value_changed.connect(_on_hit_die_changed.bind(key, maximum))
+				block.add_child(rail)
+				rails = [rail]
+			_hit_dice_rails[key] = rails
 		return
 	for key in _hit_dice_rails.keys():
-		var rail: TrackerRail = _hit_dice_rails[key]
-		rail.set_value(character.hit_die_remaining(key))
+		var rails: Array = _hit_dice_rails[key]
+		var current := character.hit_die_remaining(key)
+		if rails.size() == 2:
+			(rails[0] as TrackerRail).set_value(current / 10)
+			(rails[1] as TrackerRail).set_value(current % 10)
+		elif not rails.is_empty():
+			(rails[0] as TrackerRail).set_value(current)
 
 
 func _set_hp_digit(digit: int, digit_index: int) -> void:
@@ -286,15 +352,27 @@ func _on_hit_die_changed(value: int, key: String, _maximum: int) -> void:
 	App.set_hit_die(key, value)
 
 
+## Две рельсы для костей > 10: tens — десятки, иначе единицы.
+func _on_hit_die_digit(digit: int, key: String, maximum: int, tens_digit: bool) -> void:
+	var current := App.character.hit_die_remaining(key)
+	var tens := current / 10
+	var units := current % 10
+	if tens_digit:
+		tens = clampi(digit, 0, maximum / 10)
+	else:
+		units = clampi(digit, 0, 9)
+	App.set_hit_die(key, clampi(tens * 10 + units, 0, maximum))
+
+
 # --- Отдых ------------------------------------------------------------------
 
 ## Оба отдыха спрашивают подтверждение: окно объясняет, что делает кнопка.
 func _confirm_short_rest() -> void:
-	_short_rest_dialog.popup_centered()
+	DialogFit.popup(_short_rest_dialog, self)
 
 
 func _confirm_long_rest() -> void:
-	_long_rest_dialog.popup_centered()
+	DialogFit.popup(_long_rest_dialog, self)
 
 
 func _on_short_rest_confirmed() -> void:
@@ -348,9 +426,19 @@ func _build_slots(parent: VBoxContainer) -> void:
 	_slots_grid = HFlowContainer.new()
 	_slots_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_slots_grid.alignment = FlowContainer.ALIGNMENT_CENTER
-	_slots_grid.add_theme_constant_override("h_separation", 10)
-	_slots_grid.add_theme_constant_override("v_separation", 8)
+	_slots_grid.add_theme_constant_override("h_separation", 2)
+	_slots_grid.add_theme_constant_override("v_separation", 6)
 	column.add_child(_slots_grid)
+
+	## Концентрация — в нижней правой части блока ячеек.
+	var concentration_row := HBoxContainer.new()
+	concentration_row.alignment = BoxContainer.ALIGNMENT_END
+	column.add_child(concentration_row)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	concentration_row.add_child(spacer)
+	_concentration_bar = _stat_bar_block(concentration_row, "Концентрация", 1)
+	_concentration_bar.value_changed.connect(App.set_concentration)
 
 
 func _refresh_slots(character: CharacterState) -> void:
@@ -392,17 +480,16 @@ func _rebuild_slots(maximums: Array, pact: Dictionary) -> void:
 		var maximum := int(maximums[level])
 		if maximum <= 0:
 			continue
-		# Цифра уровня — слева от рельсы, вплотную.
-		var cell := HBoxContainer.new()
+		# Цифра уровня — над рельсой; так девять колонок влезают в ряд.
+		var cell := VBoxContainer.new()
 		cell.add_theme_constant_override("separation", 0)
+		cell.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		_slots_grid.add_child(cell)
 		var level_label := Label.new()
 		level_label.text = str(level + 1)
 		level_label.theme_type_variation = "HeaderLabel"
-		level_label.custom_minimum_size = Vector2(32, 0)
 		level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		level_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		level_label.add_theme_font_size_override("font_size", 32)
+		level_label.add_theme_font_size_override("font_size", 24)
 		cell.add_child(level_label)
 		var rail := _make_rail(maximum, character.slot_remaining(level, maximum), 1)
 		rail.value_changed.connect(_on_slot_changed.bind(level, maximum))
@@ -448,31 +535,35 @@ func _build_stats(parent: VBoxContainer) -> void:
 	_stats_panel = _make_panel()
 	parent.add_child(_stats_panel)
 	var column := _panel_column(_stats_panel, 8, 4)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.add_child(row)
+	## Три шкалы в один ряд при дефолтной толщине: подпись сверху,
+	## шкала под ней.
+	_stats_flow = HFlowContainer.new()
+	_stats_flow.add_theme_constant_override("h_separation", 8)
+	_stats_flow.add_theme_constant_override("v_separation", 6)
+	_stats_flow.alignment = FlowContainer.ALIGNMENT_CENTER
+	column.add_child(_stats_flow)
 
-	_concentration_rail = _rail_block(row, "Концентрация", 1, 0)
-	_concentration_rail.value_changed.connect(App.set_concentration)
-	_death_success_rail = _rail_block(row, "Успех", 3, 0)
-	_death_success_rail.value_changed.connect(App.set_death_success)
-	_death_fail_rail = _rail_block(row, "Провал", 3, 0)
-	_death_fail_rail.value_changed.connect(App.set_death_fail)
+	_exhaustion_bar = _stat_bar_block(_stats_flow, "Истощение", 5)
+	_exhaustion_bar.value_changed.connect(App.set_exhaustion)
+	_death_success_bar = _stat_bar_block(_stats_flow, "Успех", 3)
+	_death_success_bar.value_changed.connect(App.set_death_success)
+	_death_fail_bar = _stat_bar_block(_stats_flow, "Провал", 3)
+	_death_fail_bar.value_changed.connect(App.set_death_fail)
 
 
-func _rail_block(parent: HBoxContainer, title: String, maximum: int,
-		current: int) -> TrackerRail:
+func _stat_bar_block(parent: Container, title: String,
+		maximum: int) -> HorizontalRail:
 	var block := VBoxContainer.new()
-	block.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	block.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	block.add_theme_constant_override("separation", 2)
+	block.add_theme_constant_override("separation", 0)
 	parent.add_child(block)
 	var caption := _caption(title, 13)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	block.add_child(caption)
-	var rail := _make_rail(maximum, current, 1)
+	var rail := HorizontalRail.new()
+	rail.setup(maximum, 0)
+	rail.set_thickness(App.rail_thickness)
 	rail.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	rail.set_vibration_strength(App.vibration)
 	block.add_child(rail)
 	return rail
 
@@ -481,9 +572,9 @@ func _refresh_stats(character: CharacterState) -> void:
 	_stats_panel.visible = not character.classes.is_empty()
 	if not _stats_panel.visible:
 		return
-	_concentration_rail.set_value(character.concentration)
-	_death_success_rail.set_value(character.death_success)
-	_death_fail_rail.set_value(character.death_fail)
+	_exhaustion_bar.set_value(character.exhaustion)
+	_death_success_bar.set_value(character.death_success)
+	_death_fail_bar.set_value(character.death_fail)
 
 
 # --- Ресурсы класса ---------------------------------------------------------
@@ -563,16 +654,11 @@ func _all_rails() -> Array:
 		rails.append(_temp_tens_rail)
 	if _temp_units_rail != null:
 		rails.append(_temp_units_rail)
-	rails.append_array(_hit_dice_rails.values())
+	for group in _hit_dice_rails.values():
+		rails.append_array(group)
 	rails.append_array(_slot_rails.values())
 	if _pact_rail != null:
 		rails.append(_pact_rail)
-	if _concentration_rail != null:
-		rails.append(_concentration_rail)
-	if _death_success_rail != null:
-		rails.append(_death_success_rail)
-	if _death_fail_rail != null:
-		rails.append(_death_fail_rail)
 	return rails
 
 
@@ -582,8 +668,18 @@ func _on_settings_changed() -> void:
 		if rail is TrackerRail and is_instance_valid(rail):
 			rail.set_thickness(App.rail_thickness)
 			rail.set_vibration_strength(App.vibration)
+	if _concentration_bar != null and is_instance_valid(_concentration_bar):
+		_concentration_bar.set_thickness(App.rail_thickness)
+		_concentration_bar.set_vibration_strength(App.vibration)
 	if _exhaustion_bar != null and is_instance_valid(_exhaustion_bar):
+		_exhaustion_bar.set_thickness(App.rail_thickness)
 		_exhaustion_bar.set_vibration_strength(App.vibration)
+	if _death_success_bar != null and is_instance_valid(_death_success_bar):
+		_death_success_bar.set_thickness(App.rail_thickness)
+		_death_success_bar.set_vibration_strength(App.vibration)
+	if _death_fail_bar != null and is_instance_valid(_death_fail_bar):
+		_death_fail_bar.set_thickness(App.rail_thickness)
+		_death_fail_bar.set_vibration_strength(App.vibration)
 
 
 func _open_number_entry(title: String, current: int, lo: int, hi: int,
@@ -608,17 +704,22 @@ func _refresh() -> void:
 	_refresh_slots(character)
 	_refresh_stats(character)
 	_refresh_resources(character)
+	if _concentration_bar != null:
+		_concentration_bar.set_value(character.concentration)
 	_empty_label.visible = character.classes.is_empty()
 
 
 # --- Кнопки отдыха и иконки -------------------------------------------------
 
 ## Квадратная кнопка-иконка без подписи: экономит место под здоровьем.
+## Фиксированные кнопки отдыха в правом верхнем углу страницы. Наложены
+## поверх прокрутки, поэтому не влияют ни на ширину, ни на высоту контента.
 func _rest_button(icon: Texture2D) -> Button:
 	var button := Button.new()
 	button.icon = icon
 	button.expand_icon = true
-	button.custom_minimum_size = Vector2(96, 96)
+	button.custom_minimum_size = Vector2(48, 48)
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return button
 
 

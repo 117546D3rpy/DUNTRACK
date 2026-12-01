@@ -76,7 +76,7 @@ func _ready() -> void:
 	_build_welcome_dialog()
 	_select_tab(2 if App.is_first_launch else 0)
 	if App.is_first_launch and not OS.has_feature("headless"):
-		_welcome_dialog.popup_centered()
+		DialogFit.popup(_welcome_dialog, self)
 
 
 ## Мастер первого запуска (v1.8): открываем настройки и объясняем порядок.
@@ -91,6 +91,7 @@ func _build_welcome_dialog() -> void:
 	_welcome_dialog.ok_button_text = "Ок"
 	add_child(_welcome_dialog)
 	_welcome_dialog.theme = get_theme()
+	DialogFit.configure(_welcome_dialog)
 
 
 ## Отступы от краёв экрана (v1.8): шторка и скруглённые углы телефонов.

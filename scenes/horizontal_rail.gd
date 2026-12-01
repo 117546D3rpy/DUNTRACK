@@ -1,11 +1,12 @@
-class_name ExhaustionBar
+class_name HorizontalRail
 extends Control
-## Горизонтальная шкала истощения (v1.9): уровни 0–5, пять делений.
-## Стоит справа от кнопок отдыха; тап и драг ставят ближайший уровень.
+## Горизонтальная шкала (v1.9.1): уровни 0–max_value, подписи 1..max_value.
+## Используется для истощения (0–5) и спасбросков от смерти (0–3).
+## Тап и драг ставят ближайший уровень.
 
 signal value_changed(value: int)
 
-const MAX_VALUE := 5
+const DEFAULT_MAX := 5
 const TRACK_COLOR := Color(0.796, 0.718, 0.549)
 const POCKET_COLOR := Color(0.749, 0.663, 0.494)
 const POCKET_ACTIVE := Color(0.612, 0.533, 0.376)
@@ -14,7 +15,10 @@ const BALL_RIM := Color(0.494, 0.506, 0.514)
 const BALL_BODY := Color(0.769, 0.776, 0.780)
 const BALL_SHINE := Color(0.973, 0.976, 0.976)
 
+var max_value: int = DEFAULT_MAX
 var value: int = 0
+## Толщина канавки/шарика из настроек приложения, как у вертикальных рельс.
+var rail_thickness: int = TrackerRail.DEFAULT_THICKNESS
 var vibration_strength: float = 40.0
 
 var _dragging := false
@@ -23,13 +27,44 @@ var _dragging := false
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_NONE
-	custom_minimum_size = Vector2(0, 64)
 	resized.connect(queue_redraw)
+	_apply_geometry()
 	queue_redraw()
 
 
+func setup(maximum: int, current: int = 0) -> void:
+	max_value = maxi(1, maximum)
+	value = clampi(current, 0, max_value)
+	_apply_geometry()
+	queue_redraw()
+
+
+func set_thickness(thickness: int) -> void:
+	rail_thickness = clampi(thickness,
+			int(TrackerRail.MIN_THICKNESS), int(TrackerRail.MAX_THICKNESS))
+	_apply_geometry()
+	queue_redraw()
+
+
+## Шаг деления ЕДИНЫЙ с вертикальными рельсами: толщина × 1.4.
+func division_step() -> float:
+	return TrackerRail.pocket_step(float(rail_thickness))
+
+
+## Длина шкалы = (уровни + 1) × шаг; от ширины контейнера не зависит.
+func rail_length() -> float:
+	return division_step() * float(max_value + 1)
+
+
+func _apply_geometry() -> void:
+	var number_size := float(TrackerRail.number_font_size(float(rail_thickness)))
+	var height := float(rail_thickness) + number_size + 14.0
+	custom_minimum_size = Vector2(rail_length(), height)
+	update_minimum_size()
+
+
 func set_value(new_value: int, notify: bool = false) -> void:
-	var clamped := clampi(new_value, 0, MAX_VALUE)
+	var clamped := clampi(new_value, 0, max_value)
 	if clamped == value:
 		return
 	value = clamped
@@ -73,34 +108,31 @@ func _set_from_x(local_x: float) -> void:
 
 
 func _value_at(local_x: float) -> int:
-	var thickness := _thickness()
-	var left := thickness * 0.5 + 8.0
-	var right := maxf(left, size.x - thickness * 0.5 - 8.0)
-	if right <= left:
+	var step := division_step()
+	if step <= 0.0 or max_value <= 0:
 		return 0
-	var spacing := (right - left) / float(MAX_VALUE)
-	if spacing <= 0.0:
-		return 0
-	return clampi(roundi((local_x - left) / spacing), 0, MAX_VALUE)
+	var origin := _origin_x()
+	return clampi(roundi((local_x - origin) / step - 0.5), 0, max_value)
 
 
-func _thickness() -> float:
-	return clampf(size.y * 0.36, 14.0, 24.0)
+## Лишнюю ширину контейнера не растягиваем в деления — центрируем шкалу.
+func _origin_x() -> float:
+	return maxf(0.0, (size.x - rail_length()) * 0.5)
 
 
-func _pocket_x(index: int, thickness: float) -> float:
-	var left := thickness * 0.5 + 8.0
-	var right := maxf(left, size.x - thickness * 0.5 - 8.0)
-	return left + (right - left) * float(index) / float(MAX_VALUE)
+func _pocket_x(index: int, _thickness: float = 0.0) -> float:
+	return _origin_x() + division_step() * (float(index) + 0.5)
 
 
 func _draw() -> void:
-	var thickness := _thickness()
-	var track_y := size.y * 0.42
-	var left := _pocket_x(0, thickness)
-	var right := _pocket_x(MAX_VALUE, thickness)
-	var pocket_radius := thickness * 0.5 + 1.5
-	var ball_radius := thickness * 0.5 + 2.5
+	var thickness := float(rail_thickness)
+	var step := division_step()
+	var origin := _origin_x()
+	var track_y := thickness * 0.5 + 4.0
+	var left := origin + step * 0.5
+	var right := origin + step * (float(max_value) + 0.5)
+	var pocket_radius := TrackerRail.pocket_radius(thickness)
+	var ball_radius := TrackerRail.ball_radius(thickness)
 
 	var track_style := StyleBoxFlat.new()
 	track_style.bg_color = TRACK_COLOR
@@ -111,20 +143,20 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	if font == null:
 		font = ThemeDB.fallback_font
-	var font_size := clampi(roundi(thickness * 0.55), 10, 14)
+	var font_size := TrackerRail.number_font_size(thickness)
 
-	for index in MAX_VALUE + 1:
-		var center := Vector2(_pocket_x(index, thickness), track_y)
+	for index in max_value + 1:
+		var center := Vector2(_pocket_x(index), track_y)
 		if index == value:
 			draw_circle(center, pocket_radius + 1.0, POCKET_ACTIVE, true, -1.0, true)
 		draw_circle(center, pocket_radius, POCKET_COLOR, true, -1.0, true)
-		## Подписи 1–5; нулевой уровень — пустая левая лунка.
+		## Подписи 1..max; нулевой уровень — пустая левая лунка.
 		if index > 0:
 			draw_string(font, Vector2(center.x - font_size * 0.35,
 					track_y + thickness * 0.5 + font_size + 2.0), str(index),
 					HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, NUMBER_COLOR)
 
-	var ball_center := Vector2(_pocket_x(value, thickness), track_y)
+	var ball_center := Vector2(_pocket_x(value), track_y)
 	draw_circle(ball_center, ball_radius, BALL_RIM, true, -1.0, true)
 	draw_circle(ball_center, ball_radius - maxf(1.0, thickness * 0.06), BALL_BODY,
 			true, -1.0, true)

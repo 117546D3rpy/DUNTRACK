@@ -150,7 +150,7 @@ func test_ui_with_character_data() -> bool:
 		var hit_dice_rails: Dictionary = tracker_page.get("_hit_dice_rails")
 		assert_true(hit_dice_rails.has("d6"), "рельса костей хитов к6 есть")
 		if hit_dice_rails.has("d6"):
-			var hit_rail: TrackerRail = hit_dice_rails["d6"]
+			var hit_rail: TrackerRail = (hit_dice_rails["d6"] as Array)[0]
 			hit_rail.set_value(2, true)
 			assert_eq(int(App.character.hit_dice["d6"]), 2, "остаток костей с рельсы")
 
@@ -162,11 +162,11 @@ func test_ui_with_character_data() -> bool:
 			assert_true(rest_short.icon != null and rest_long.icon != null,
 					"иконки отдыха нарисованы кодом")
 
-		var concentration_rail: TrackerRail = tracker_page.get("_concentration_rail")
-		assert_not_null(concentration_rail, "рельса концентрации создана")
+		var concentration_rail: HorizontalRail = tracker_page.get("_concentration_bar")
+		assert_not_null(concentration_rail, "шкала концентрации создана")
 		if concentration_rail != null:
 			concentration_rail.set_value(1, true)
-			assert_eq(App.character.concentration, 1, "концентрация с рельсы")
+			assert_eq(App.character.concentration, 1, "концентрация со шкалы")
 
 		var maximum: int = int(Rules.spell_slots(App.character.classes)[0])
 		assert_true(maximum > 0, "у волшебника есть ячейки 1-го круга")
