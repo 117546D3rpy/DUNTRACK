@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "order": ["barbarian", "bard", "wizard", "cleric", "druid", "fighter", "monk", "paladin", "ranger", "rogue", "sorcerer", "warlock"],
+  "order": ["barbarian", "bard", "wizard", "cleric", "druid", "fighter", "monk", "paladin", "ranger", "artificer", "rogue", "sorcerer", "warlock"],
   "classes": {
     "barbarian": {
       "name": "Варвар",
@@ -44,7 +44,7 @@
       "cast_stat": "wis",
       "hit_die": 8,
       "resources": [
-        {"key": "wild_shape", "name": "Оборотничество", "by_level": [[2, 2]], "min": 2, "recharge": "short"}
+        {"key": "wild_shape", "name": "Дикая форма", "by_level": [[2, 2]], "min": 2, "recharge": "short"}
       ]
     },
     "fighter": {
@@ -82,6 +82,15 @@
       "cast_stat": "wis",
       "hit_die": 10,
       "resources": []
+    },
+    "artificer": {
+      "name": "Изобретатель",
+      "caster": "half",
+      "cast_stat": "int",
+      "hit_die": 8,
+      "resources": [
+        {"key": "infusions", "name": "Инфузии", "by_level": [[2, 2], [6, 3], [10, 4], [14, 5], [18, 6]], "min": 0, "recharge": "none"}
+      ]
     },
     "rogue": {
       "name": "Плут",

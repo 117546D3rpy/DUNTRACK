@@ -21,9 +21,9 @@ func test_drag_value_hysteresis() -> bool:
 func test_rail_geometry() -> bool:
 	var step := TrackerRail.pocket_step(28.0)
 	assert_true(is_equal_approx(step, 39.2), "шаг = толщина × 1.4")
-	var exhaustion_height := TrackerRail.rail_height_for(6, 28.0)
-	assert_true(is_equal_approx(exhaustion_height, 7.0 * step),
-			"истощение 0–6: (6+1) × шаг")
+	var exhaustion_height := TrackerRail.rail_height_for(5, 28.0)
+	assert_true(is_equal_approx(exhaustion_height, 6.0 * step),
+			"рельса 0–5: (5+1) × шаг")
 	var hp_height := TrackerRail.rail_height_for(9, 28.0)
 	assert_true(is_equal_approx(hp_height, 10.0 * step),
 			"HP 0–9: (9+1) × шаг")
@@ -34,14 +34,14 @@ func test_rail_geometry() -> bool:
 	if rail == null:
 		return true
 	rail.set_thickness(28)
-	rail.setup(6, 0)
+	rail.setup(5, 0)
 	assert_true(is_equal_approx(rail.custom_minimum_size.y, exhaustion_height),
-			"высота узла истощения = (max+1) × шаг")
+			"высота узла 0–5 = (max+1) × шаг")
 	rail.setup(9, 0)
 	assert_true(is_equal_approx(rail.custom_minimum_size.y, hp_height),
 			"высота узла HP = (max+1) × шаг")
-	var thin := TrackerRail.rail_height_for(6, 12.0)
-	assert_true(is_equal_approx(thin, 7.0 * TrackerRail.pocket_step(12.0)),
+	var thin := TrackerRail.rail_height_for(5, 12.0)
+	assert_true(is_equal_approx(thin, 6.0 * TrackerRail.pocket_step(12.0)),
 			"толщина 12 меняет шаг и высоту")
 	assert_true(thin < exhaustion_height, "тонкие рельсы ниже")
 	rail.free()
@@ -66,10 +66,9 @@ func test_normalize_count() -> bool:
 
 func test_vibration_mapping() -> bool:
 	assert_eq(Rules.vibration_ms(0.0), 0, "0 — вибрация выключена")
-	assert_eq(Rules.vibration_ms(1.5), 60, "сила 1.5 — 60 мс")
-	assert_eq(Rules.vibration_ms(2.0), 80, "сила 2 — 80 мс")
-	assert_eq(Rules.vibration_ms(2.5), 100, "сила 2.5 — 100 мс")
-	assert_eq(Rules.vibration_ms(5.0), 200, "сила 5 — 200 мс")
+	assert_eq(Rules.vibration_ms(10.0), 20, "сила 10 — 20 мс")
+	assert_eq(Rules.vibration_ms(40.0), 80, "сила 40 — 80 мс, как прежняя 2")
+	assert_eq(Rules.vibration_ms(100.0), 200, "сила 100 — 200 мс")
 	assert_eq(Rules.vibration_ms(-3.0), 0, "отрицательная сила — 0")
 	return true
 
@@ -101,7 +100,7 @@ func test_settings_defaults_and_save() -> bool:
 	app.character = CharacterState.new()
 	app.inventory = InventoryState.new()
 	assert_eq(app.rail_thickness, 28, "толщина рельс по умолчанию")
-	assert_eq(app.vibration, 2, "сила вибрации по умолчанию")
+	assert_eq(app.vibration, 40, "сила вибрации по умолчанию")
 
 	app.set_rail_thickness(12)
 	assert_eq(app.rail_thickness, 12, "толщина применена")
@@ -109,30 +108,30 @@ func test_settings_defaults_and_save() -> bool:
 	assert_eq(app.rail_thickness, 48, "толщина клампится сверху")
 	app.set_vibration(-2)
 	assert_eq(app.vibration, 0, "вибрация клампится снизу")
-	app.set_vibration(9)
-	assert_eq(app.vibration, 5, "вибрация клампится сверху")
-	app.set_vibration(1.5)
-	assert_true(is_equal_approx(app.vibration, 1.5), "половинный шаг вибрации")
-	app.set_vibration(5)
-	assert_true(is_equal_approx(app.vibration, 5.0), "возврат к целому шагу")
+	app.set_vibration(999)
+	assert_eq(app.vibration, 100, "вибрация клампится сверху")
+	app.set_vibration(43)
+	assert_eq(app.vibration, 45, "шаг вибрации — 5")
+	app.set_vibration(100)
+	assert_eq(app.vibration, 100, "верхняя граница")
 
 	_remove(SETTINGS_SAVE)
 	assert_true(app.save_to(SETTINGS_SAVE), "сейв с настройками записан")
 	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(SETTINGS_SAVE))
 	assert_true(raw is Dictionary, "сейв читается как JSON")
 	if raw is Dictionary:
-		assert_eq(int(raw.get("version", 0)), 3, "версия сейва не поднята")
+		assert_eq(int(raw.get("version", 0)), 4, "версия сейва — 4")
 		var settings: Variant = raw.get("settings")
 		assert_true(settings is Dictionary, "ключ settings в сейве")
 		if settings is Dictionary:
 			assert_eq(int(settings.get("rail_thickness", 0)), 48, "толщина в файле")
-			assert_eq(int(settings.get("vibration", -1)), 5, "вибрация в файле")
+			assert_eq(int(settings.get("vibration", -1)), 100, "вибрация в файле")
 
 	app.rail_thickness = 28
-	app.vibration = 2
+	app.vibration = 40
 	assert_true(app.load_game(SETTINGS_SAVE), "сейв с настройками прочитан")
 	assert_eq(app.rail_thickness, 48, "толщина восстановлена")
-	assert_eq(app.vibration, 5, "вибрация восстановлена")
+	assert_eq(app.vibration, 100, "вибрация восстановлена")
 
 	## Сейв v1/v2 без ключа settings — дефолты §6.
 	var legacy := {
@@ -144,10 +143,23 @@ func test_settings_defaults_and_save() -> bool:
 	file.store_string(JSON.stringify(legacy))
 	file.close()
 	app.rail_thickness = 48
-	app.vibration = 5
+	app.vibration = 100
 	assert_true(app.load_game(LEGACY_SAVE), "старый сейв читается")
 	assert_eq(app.rail_thickness, 28, "без settings — дефолт толщины")
-	assert_eq(app.vibration, 2, "без settings — дефолт вибрации")
+	assert_eq(app.vibration, 40, "без settings — дефолт вибрации")
+
+	## Сейв v3 хранил силу 0–5: 2 превращается в 40.
+	var old_scale := {
+		"version": 3,
+		"settings": {"rail_thickness": 28, "vibration": 2},
+		"character": {},
+		"inventory": {"money": {}, "items": []},
+	}
+	file = FileAccess.open(LEGACY_SAVE, FileAccess.WRITE)
+	file.store_string(JSON.stringify(old_scale))
+	file.close()
+	assert_true(app.load_game(LEGACY_SAVE), "сейв v3 читается")
+	assert_eq(app.vibration, 40, "старая сила 2 мигрирует в 40")
 
 	_remove(SETTINGS_SAVE)
 	_remove(LEGACY_SAVE)

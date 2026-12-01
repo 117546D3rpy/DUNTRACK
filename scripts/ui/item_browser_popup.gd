@@ -323,6 +323,8 @@ func _show_entry_info(index: int) -> void:
 	column.add_child(title)
 
 	var meta := str(CATEGORY_NAMES.get(str(entry.get("category", "")), ""))
+	if bool(entry.get("custom", false)):
+		meta = "Свой предмет" + (" · " + meta if not meta.is_empty() else "")
 	if entry.get("rarity") != null and str(entry.get("rarity", "")) != "":
 		meta += " · " + str(entry.get("rarity"))
 	if not meta.is_empty():
@@ -348,6 +350,21 @@ func _show_entry_info(index: int) -> void:
 	body.add_child(_meta_label("Цена: " + _price_text(entry.get("price_cp")) \
 			+ " · Вес: " + _weight_text(entry.get("weight_lb"))))
 
+	## Свой предмет удаляется из локальной библиотеки прямо из карточки (v1.9).
+	if bool(entry.get("custom", false)):
+		var delete := Button.new()
+		delete.text = "Удалить из библиотеки"
+		delete.theme_type_variation = "DangerButton"
+		delete.custom_minimum_size = Vector2(0, 88)
+		delete.add_theme_font_size_override("font_size", 20)
+		delete.pressed.connect(func() -> void:
+			var entry_id := str(entry.get("id", ""))
+			App.delete_custom_item(entry_id)
+			_forget_entry(entry_id)
+			_refresh(_search.text)
+			overlay.queue_free())
+		column.add_child(delete)
+
 	var close := Button.new()
 	close.text = "Ок"
 	close.custom_minimum_size = Vector2(0, 88)
@@ -355,6 +372,14 @@ func _show_entry_info(index: int) -> void:
 	close.pressed.connect(func() -> void:
 		overlay.queue_free())
 	column.add_child(close)
+
+
+## Убирает удалённую запись из показанного списка без повторного открытия.
+func _forget_entry(entry_id: String) -> void:
+	for index in range(_entries.size() - 1, -1, -1):
+		var value: Variant = _entries[index]
+		if value is Dictionary and str(value.get("id", "")) == entry_id:
+			_entries.remove_at(index)
 
 
 func _meta_label(text: String) -> Label:

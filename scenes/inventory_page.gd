@@ -523,7 +523,7 @@ func _open_dictionary() -> void:
 	var entries: Array = []
 	var title := "Словарь предметов"
 	if _pending_modifier.is_empty():
-		entries = App.item_db.items
+		entries = App.library_entries()
 	else:
 		title = "Выберите основу для «%s»" % str(_pending_source.get("name", ""))
 		for entry in App.item_db.items:

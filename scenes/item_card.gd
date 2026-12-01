@@ -477,6 +477,9 @@ func _save_editor() -> void:
 
 	if _is_new:
 		App.add_item(_item)
+		App.save_custom_item(_item)
+	elif App.is_custom_item(_item):
+		App.save_custom_item(_item)
 	else:
 		App.notify_changed()
 	_close()

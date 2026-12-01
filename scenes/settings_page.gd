@@ -72,6 +72,11 @@ func _build() -> void:
 	_name_edit.text_changed.connect(_on_name_changed)
 	character_column.add_child(_name_edit)
 
+	## Здоровье — почти в самом начале, чтобы его не упустили (v1.9).
+	var hp_row := _stepper_row("Максимум HP", _bump_hp)
+	_hp_label = hp_row["value"]
+	character_column.add_child(hp_row["row"])
+
 	# Классы
 	var classes_panel := _make_panel()
 	column.add_child(classes_panel)
@@ -128,11 +133,11 @@ func _build() -> void:
 		size_grid.add_child(button)
 		_size_buttons[size_key] = button
 
-	# Вес, HP, настройки
+	# Вес и настройки
 	var rules_panel := _make_panel()
 	column.add_child(rules_panel)
 	var rules_column := _panel_column(rules_panel)
-	rules_column.add_child(_title("Вес, здоровье, настройки"))
+	rules_column.add_child(_title("Вес и настройки"))
 	_carry_label = _hint("")
 	rules_column.add_child(_carry_label)
 	_carry_edit = LineEdit.new()
@@ -140,10 +145,6 @@ func _build() -> void:
 	_carry_edit.custom_minimum_size = Vector2(0, 88)
 	_carry_edit.text_changed.connect(_on_carry_changed)
 	rules_column.add_child(_carry_edit)
-
-	var hp_row := _stepper_row("Максимум HP", _bump_hp)
-	_hp_label = hp_row["value"]
-	rules_column.add_child(hp_row["row"])
 
 	var attune_row := _stepper_row("Лимит настроек", _bump_attunement)
 	_attune_label = attune_row["value"]
@@ -194,7 +195,7 @@ func _build() -> void:
 	column.add_child(app_panel)
 	var app_column := _panel_column(app_panel)
 	app_column.add_child(_title("Настройки приложения"))
-	app_column.add_child(_hint("Толщина рельс 12–48 px; сила вибрации 0 — выключена."))
+	app_column.add_child(_hint("Толщина рельс 12–48 px; сила вибрации 0–100 с шагом 5 (0 — выключено)."))
 	var thickness_row := _stepper_row("Толщина рельс", _bump_rail_thickness)
 	_rail_thickness_label = thickness_row["value"]
 	app_column.add_child(thickness_row["row"])
@@ -432,13 +433,11 @@ func _bump_rail_thickness(delta: int) -> void:
 
 
 func _bump_vibration(delta: int) -> void:
-	App.set_vibration(App.vibration + float(delta) * 0.5)
+	App.set_vibration(App.vibration + float(delta) * App.VIBRATION_STEP)
 
 
 func _vibration_text(value: float) -> String:
-	if is_equal_approx(value, roundf(value)):
-		return str(int(roundf(value)))
-	return "%.1f" % value
+	return str(int(roundf(value)))
 
 
 func _set_cast_stat(stat_key: String) -> void:
@@ -453,12 +452,19 @@ func _add_resource() -> void:
 func _apply_recharge_button(button: Button, recharge: String) -> void:
 	if recharge == "short":
 		button.text = "Короткий"
+	elif recharge == "none":
+		button.text = "Вручную"
 	else:
 		button.text = "Долгий"
 
 
 func _toggle_resource_recharge(resource_id: String) -> void:
-	var next := "long" if App.character.resource_recharge(resource_id) == "short" else "short"
+	var current := App.character.resource_recharge(resource_id)
+	var next := "short"
+	if current == "short":
+		next = "long"
+	elif current == "long":
+		next = "none"
 	App.set_resource_recharge(resource_id, next)
 
 

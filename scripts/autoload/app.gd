@@ -3,16 +3,18 @@ extends Node
 ## Любое изменение уведомляет UI и ставит отложенный автосейв (0.5 с).
 
 const SAVE_PATH := "user://save.json"
-const SAVE_VERSION := 3
+const SAVE_VERSION := 4
 const SAVE_DELAY := 0.5
 
 ## Настройки приложения (v1.3, §6/§7): хранятся в том же файле, ключ «settings».
 const RAIL_THICKNESS_MIN := 12
 const RAIL_THICKNESS_MAX := 48
 const DEFAULT_RAIL_THICKNESS := 28
+## Сила вибрации v1.9: 0–100 с шагом 5; 40 равно прежней силе 2.
 const VIBRATION_MIN := 0.0
-const VIBRATION_MAX := 5.0
-const DEFAULT_VIBRATION := 2.0
+const VIBRATION_MAX := 100.0
+const VIBRATION_STEP := 5.0
+const DEFAULT_VIBRATION := 40.0
 
 signal changed
 signal message(text: String)
@@ -22,12 +24,15 @@ signal settings_changed
 var character: CharacterState
 var inventory: InventoryState
 var item_db: ItemDB
+## Локальная библиотека своих предметов (v1.9): записи в формате словаря.
+## Предмет, удалённый из инвентаря, остаётся здесь, пока его не удалят явно.
+var custom_items: Array = []
 ## Куда писать сейв. По умолчанию user://save.json; тестовый каркас
 ## перенаправляет путь, чтобы не затронуть сейв пользователя.
 var save_path: String = SAVE_PATH
 
 var rail_thickness: int = DEFAULT_RAIL_THICKNESS
-## Сила вибрации: шаг 0.5, 0 — выключено.
+## Сила вибрации 0–100 с шагом 5; 0 — выключено.
 var vibration: float = DEFAULT_VIBRATION
 ## Первый запуск (нет сейва): открыть мастера персонажа (v1.8).
 var is_first_launch := false
@@ -102,6 +107,7 @@ func save_to(path: String) -> bool:
 		},
 		"character": character.to_dict(),
 		"inventory": inventory.to_dict(),
+		"custom_items": custom_items.duplicate(true),
 	}
 	var tmp_path := path + ".tmp"
 	var file := FileAccess.open(tmp_path, FileAccess.WRITE)
@@ -146,8 +152,10 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		return false
 	character = CharacterState.from_dict(raw_character)
 	inventory = InventoryState.from_dict(raw_inventory)
-	_apply_settings(parsed.get("settings"))
+	custom_items = _sanitize_custom_items(parsed.get("custom_items"))
+	_apply_settings(parsed.get("settings"), int(parsed.get("version", 1)))
 	_migrate_item_weights()
+	_migrate_custom_items()
 	Rules.sync_character(character)
 	return true
 
@@ -168,8 +176,9 @@ func _migrate_item_weights() -> void:
 			item.tags = ItemInstance._string_list(entry.get("tags"))
 
 
-## §7: ключ «settings» опционален; без него — дефолты §6. Версия сейва не меняется.
-func _apply_settings(raw: Variant) -> void:
+## §7: ключ «settings» опционален; без него — дефолты §6.
+## До v1.9 сила вибрации хранилась в диапазоне 0–5: умножаем на 20.
+func _apply_settings(raw: Variant, save_version: int = SAVE_VERSION) -> void:
 	rail_thickness = DEFAULT_RAIL_THICKNESS
 	vibration = DEFAULT_VIBRATION
 	modifier_hint_done = false
@@ -177,9 +186,18 @@ func _apply_settings(raw: Variant) -> void:
 		return
 	rail_thickness = clampi(int(raw.get("rail_thickness", DEFAULT_RAIL_THICKNESS)),
 			RAIL_THICKNESS_MIN, RAIL_THICKNESS_MAX)
-	vibration = clampf(float(raw.get("vibration", DEFAULT_VIBRATION)),
-			VIBRATION_MIN, VIBRATION_MAX)
+	if raw.has("vibration"):
+		var stored := float(raw.get("vibration", DEFAULT_VIBRATION))
+		if save_version < 4:
+			stored *= 20.0
+		vibration = _snap_vibration(stored)
 	modifier_hint_done = bool(raw.get("modifier_hint_done", false))
+
+
+## Шкала вибрации 0–100 с шагом 5: значения всегда кратны пяти.
+func _snap_vibration(value: float) -> float:
+	return clampf(roundf(value / VIBRATION_STEP) * VIBRATION_STEP,
+			VIBRATION_MIN, VIBRATION_MAX)
 
 
 ## Подсказка про улучшения нужна только один раз (v1.8).
@@ -201,7 +219,7 @@ func set_rail_thickness(value: int) -> void:
 
 
 func set_vibration(value: float) -> void:
-	var clamped := clampf(value, VIBRATION_MIN, VIBRATION_MAX)
+	var clamped := _snap_vibration(value)
 	if is_equal_approx(clamped, vibration):
 		return
 	vibration = clamped
@@ -226,6 +244,109 @@ func add_item(item: ItemInstance) -> void:
 func delete_item(item_id: String) -> void:
 	if inventory.remove_item(item_id):
 		notify_changed()
+
+
+# --- Локальная библиотека своих предметов (v1.9) ---------------------------
+
+func is_custom_item(item: ItemInstance) -> bool:
+	if item == null:
+		return false
+	return item.db_id.is_empty() or item.db_id.begins_with("custom:")
+
+
+## Словарь для «Все»: записи словаря плюс свои предметы.
+func library_entries() -> Array:
+	var result: Array = []
+	if item_db != null:
+		result.append_array(item_db.items)
+	result.append_array(custom_items)
+	return result
+
+
+## Сохранить свой предмет в библиотеку (создание или правка).
+func save_custom_item(item: ItemInstance) -> Dictionary:
+	var entry := _upsert_custom_entry(item)
+	notify_changed()
+	return entry
+
+
+func delete_custom_item(entry_id: String) -> bool:
+	for index in range(custom_items.size() - 1, -1, -1):
+		if str(custom_items[index].get("id", "")) == entry_id:
+			custom_items.remove_at(index)
+			notify_changed()
+			return true
+	return false
+
+
+func _upsert_custom_entry(item: ItemInstance) -> Dictionary:
+	var entry_id := item.db_id
+	if not entry_id.begins_with("custom:"):
+		var suffix := item.id if not item.id.is_empty() else ItemInstance.new_id()
+		entry_id = "custom:" + suffix
+	item.db_id = entry_id
+	var entry := _custom_entry_of(item, entry_id)
+	var replaced := false
+	for index in range(custom_items.size()):
+		if str(custom_items[index].get("id", "")) == entry_id:
+			custom_items[index] = entry
+			replaced = true
+			break
+	if not replaced:
+		custom_items.append(entry)
+	return entry
+
+
+func _custom_entry_of(item: ItemInstance, entry_id: String) -> Dictionary:
+	var charges_max: Variant = null
+	if item.charges is Dictionary:
+		charges_max = maxi(0, int(item.charges.get("max", 0)))
+	return {
+		"id": entry_id,
+		"name": item.name,
+		"category": item.category,
+		"rarity": item.rarity,
+		"weight_lb": item.weight_lb,
+		"price_cp": item.price_cp,
+		"description": item.description,
+		"formula": item.formula,
+		"attunement": item.attunement,
+		"consumable": item.consumable,
+		"charges_max": charges_max,
+		"effects": item.effects.duplicate(true),
+		"tags": item.tags.duplicate(),
+		"focus": item.focus,
+		"custom": true,
+	}
+
+
+func _sanitize_custom_items(raw: Variant) -> Array:
+	var result: Array = []
+	if not (raw is Array):
+		return result
+	for value in raw:
+		if not (value is Dictionary):
+			continue
+		var entry: Dictionary = (value as Dictionary).duplicate(true)
+		var entry_id := str(entry.get("id", "")).strip_edges()
+		if entry_id.is_empty():
+			continue
+		if not entry_id.begins_with("custom:"):
+			entry_id = "custom:" + entry_id
+		entry["id"] = entry_id
+		entry["name"] = str(entry.get("name", "Свой предмет"))
+		entry["custom"] = true
+		result.append(entry)
+	return result
+
+
+## Старые сейвы: свои предметы лежали только в инвентаре — переносим в библиотеку.
+func _migrate_custom_items() -> void:
+	if inventory == null:
+		return
+	for item in inventory.items:
+		if item is ItemInstance and is_custom_item(item):
+			_upsert_custom_entry(item)
 
 
 func equip_item(item_id: String) -> Dictionary:
@@ -364,6 +485,7 @@ func set_pact_remaining(pact_count: int, remaining: int) -> void:
 func reset_all() -> void:
 	character = CharacterState.new()
 	inventory = InventoryState.new()
+	custom_items.clear()
 	Rules.sync_character(character)
 	notify_changed()
 	save_to(save_path)

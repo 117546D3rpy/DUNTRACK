@@ -31,7 +31,7 @@ const STAT_NAMES := {
 }
 
 const FULL_CASTERS := ["bard", "cleric", "druid", "sorcerer", "wizard"]
-const HALF_CASTERS := ["paladin", "ranger"]
+const HALF_CASTERS := ["paladin", "ranger", "artificer"]
 const PACT_CASTER := "warlock"
 
 ## Кости хитов классов, §8.13.
@@ -45,6 +45,7 @@ const CLASS_HIT_DIE := {
 	"monk": "d8",
 	"paladin": "d10",
 	"ranger": "d10",
+	"artificer": "d8",
 	"rogue": "d8",
 	"sorcerer": "d6",
 	"warlock": "d8",
@@ -314,10 +315,10 @@ static func normalize_count(text: String, lo: int, hi: int) -> int:
 	return clampi(value, low, high)
 
 
-## Длительность вибрации на смену лунки: сила × 40 мс (0 — выключено).
-## Сила дробная (шаг 0.5), поэтому 1.5 → 60 мс, 2.5 → 100 мс.
+## Длительность вибрации на смену лунки: сила 0–100 × 2 мс (0 — выключено).
+## Шаг силы 5 → шаг вибрации 10 мс; дефолт 40 → 80 мс, как раньше при силе 2.
 static func vibration_ms(strength: float) -> int:
-	return roundi(maxf(0.0, strength) * 40.0)
+	return roundi(maxf(0.0, strength) * 2.0)
 
 
 # --- Вес и настройки --------------------------------------------------------
@@ -458,7 +459,7 @@ static func resource_recharge_default(resource_name: String) -> String:
 		for raw in definitions:
 			if raw is Dictionary and str(raw.get("name", "")) == resource_name:
 				var recharge := str(raw.get("recharge", "long"))
-				return recharge if recharge in ["short", "long"] else "long"
+				return recharge if recharge in ["short", "long", "none"] else "long"
 	return "long"
 
 
@@ -566,6 +567,9 @@ static func apply_long_rest(character: CharacterState) -> Dictionary:
 
 	var restored: Array = []
 	for resource in character.resources:
+		## «none» — ручной ресурс (инфузии): отдых его не восстанавливает.
+		if str(resource.get("recharge", "long")) == "none":
+			continue
 		var maximum := int(resource.get("max", 0))
 		if int(resource.get("cur", 0)) < maximum:
 			resource["cur"] = maximum

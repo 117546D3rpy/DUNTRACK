@@ -31,9 +31,10 @@ var _pact_rail: TrackerRail = null
 
 var _stats_panel: PanelContainer
 var _concentration_rail: TrackerRail
-var _exhaustion_rail: TrackerRail
 var _death_success_rail: TrackerRail
 var _death_fail_rail: TrackerRail
+## Горизонтальная шкала истощения справа от кнопок отдыха (v1.9).
+var _exhaustion_bar: ExhaustionBar
 
 var _resources_panel: PanelContainer
 var _resources_box: GridContainer
@@ -177,6 +178,20 @@ func _build_health(parent: VBoxContainer) -> void:
 	_rest_long.pressed.connect(_confirm_long_rest)
 	rest_row.add_child(_rest_long)
 
+	## Истощение — горизонтальная шкала 0–5 справа от кнопок отдыха.
+	var exhaustion_block := VBoxContainer.new()
+	exhaustion_block.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	exhaustion_block.add_theme_constant_override("separation", 2)
+	var exhaustion_caption := _caption("Истощение", 13)
+	exhaustion_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	exhaustion_block.add_child(exhaustion_caption)
+	_exhaustion_bar = ExhaustionBar.new()
+	_exhaustion_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_exhaustion_bar.set_vibration_strength(App.vibration)
+	_exhaustion_bar.value_changed.connect(App.set_exhaustion)
+	exhaustion_block.add_child(_exhaustion_bar)
+	rest_row.add_child(exhaustion_block)
+
 
 func _refresh_health(character: CharacterState) -> void:
 	_configure_hp_rails(character)
@@ -184,6 +199,7 @@ func _refresh_health(character: CharacterState) -> void:
 	_temp_units_rail.set_value(character.temp_hp % 10)
 	_rest_short.disabled = character.classes.is_empty()
 	_rest_long.disabled = character.classes.is_empty()
+	_exhaustion_bar.set_value(character.exhaustion)
 	_refresh_hit_dice(character)
 
 
@@ -439,8 +455,6 @@ func _build_stats(parent: VBoxContainer) -> void:
 
 	_concentration_rail = _rail_block(row, "Концентрация", 1, 0)
 	_concentration_rail.value_changed.connect(App.set_concentration)
-	_exhaustion_rail = _rail_block(row, "Истощение", 6, 0)
-	_exhaustion_rail.value_changed.connect(App.set_exhaustion)
 	_death_success_rail = _rail_block(row, "Успех", 3, 0)
 	_death_success_rail.value_changed.connect(App.set_death_success)
 	_death_fail_rail = _rail_block(row, "Провал", 3, 0)
@@ -468,7 +482,6 @@ func _refresh_stats(character: CharacterState) -> void:
 	if not _stats_panel.visible:
 		return
 	_concentration_rail.set_value(character.concentration)
-	_exhaustion_rail.set_value(character.exhaustion)
 	_death_success_rail.set_value(character.death_success)
 	_death_fail_rail.set_value(character.death_fail)
 
@@ -556,8 +569,6 @@ func _all_rails() -> Array:
 		rails.append(_pact_rail)
 	if _concentration_rail != null:
 		rails.append(_concentration_rail)
-	if _exhaustion_rail != null:
-		rails.append(_exhaustion_rail)
 	if _death_success_rail != null:
 		rails.append(_death_success_rail)
 	if _death_fail_rail != null:
@@ -571,6 +582,8 @@ func _on_settings_changed() -> void:
 		if rail is TrackerRail and is_instance_valid(rail):
 			rail.set_thickness(App.rail_thickness)
 			rail.set_vibration_strength(App.vibration)
+	if _exhaustion_bar != null and is_instance_valid(_exhaustion_bar):
+		_exhaustion_bar.set_vibration_strength(App.vibration)
 
 
 func _open_number_entry(title: String, current: int, lo: int, hi: int,

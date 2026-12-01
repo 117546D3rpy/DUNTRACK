@@ -8,10 +8,10 @@ const SIZE_KEYS := ["tiny", "small", "medium", "large", "huge", "gargantuan"]
 const CAST_STAT_KEYS := ["", "int", "wis", "cha"]
 const THIRD_CASTER_KEYS := ["eldritch_knight", "arcane_trickster"]
 const HIT_DIE_KEYS := ["d6", "d8", "d10", "d12"]
-const RECHARGE_KEYS := ["short", "long"]
+const RECHARGE_KEYS := ["short", "long", "none"]
 const TEMP_HP_MAX := 99
 const CONCENTRATION_MAX := 1
-const EXHAUSTION_MAX := 6
+const EXHAUSTION_MAX := 5
 const DEATH_SAVE_MAX := 3
 const HP_CUR_MAX := 999
 
