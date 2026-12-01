@@ -234,6 +234,96 @@ func test_scroll_swipe_moves_pages() -> bool:
 	return true
 
 
+func test_scroll_swipe_inertia() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var host := Control.new()
+	tree.root.add_child(host)
+	host.size = Vector2(300, 200)
+	var scroll := AutoScrollContainer.new()
+	host.add_child(scroll)
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var swipe := ScrollSwipe.new()
+	swipe.scroll = scroll
+	swipe.custom_minimum_size = Vector2(300, 800)
+	scroll.add_child(swipe)
+	var bar := scroll.get_v_scroll_bar()
+	bar.max_value = 800
+	bar.page = 200
+
+	var press := InputEventScreenTouch.new()
+	press.position = Vector2(100, 100)
+	press.pressed = true
+	swipe.call("_gui_input", press)
+	var drag := InputEventScreenDrag.new()
+	drag.position = Vector2(100, 60)
+	drag.relative = Vector2(0, -40)
+	swipe.call("_gui_input", drag)
+	var release := InputEventScreenTouch.new()
+	release.position = Vector2(100, 60)
+	release.pressed = false
+	swipe.call("_gui_input", release)
+	var before := scroll.scroll_vertical
+	swipe.call("_process", 0.05)
+	assert_true(scroll.scroll_vertical > before, "после отпускания есть короткий выбег")
+
+	scroll.scroll_vertical = 0
+	press.position = Vector2(100, 100)
+	swipe.call("_gui_input", press)
+	drag.relative = Vector2(0, -5)
+	swipe.call("_gui_input", drag)
+	swipe.call("_gui_input", release)
+	swipe.call("_process", 0.05)
+	assert_eq(scroll.scroll_vertical, 0, "мелкое движение не даёт инерции")
+
+	host.remove_child(scroll)
+	scroll.free()
+	tree.root.remove_child(host)
+	host.free()
+	return true
+
+
+func test_swipe_list_inertia() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var host := Control.new()
+	tree.root.add_child(host)
+	host.size = Vector2(300, 200)
+	var list := ItemList.new()
+	host.add_child(list)
+	list.size = Vector2(300, 200)
+	var overlay := SwipeListOverlay.new()
+	overlay.list = list
+	host.add_child(overlay)
+	overlay.size = Vector2(300, 200)
+	var bar := list.get_v_scroll_bar()
+	bar.max_value = 800
+	bar.page = 200
+	bar.value = 0
+
+	var press := InputEventScreenTouch.new()
+	press.position = Vector2(100, 100)
+	press.pressed = true
+	overlay.call("_gui_input", press)
+	var drag := InputEventScreenDrag.new()
+	drag.position = Vector2(100, 60)
+	drag.relative = Vector2(0, -40)
+	overlay.call("_gui_input", drag)
+	var release := InputEventScreenTouch.new()
+	release.position = Vector2(100, 60)
+	release.pressed = false
+	overlay.call("_gui_input", release)
+	var before := float(bar.value)
+	overlay.call("_process", 0.05)
+	assert_true(float(bar.value) > before, "список словаря тоже получает выбег")
+
+	host.remove_child(overlay)
+	overlay.free()
+	host.remove_child(list)
+	list.free()
+	tree.root.remove_child(host)
+	host.free()
+	return true
+
+
 func test_hp_digit_maxes() -> bool:
 	assert_eq(Rules.hp_digit_maxes(7), [0, 0, 7], "одна рельса единиц до 7")
 	assert_eq(Rules.hp_digit_maxes(34), [0, 3, 9], "десятки до 3, единицы до 9")

@@ -1,0 +1,401 @@
+extends "res://tests/test_case.gd"
+## v1.8: первый запуск, безопасные поля, подписи без сокращений, магия
+## договора, кости в два ряда, подтверждения отдыха, подсказка улучшений,
+## описание по долгому нажатию и щит полей ввода (свайп листает страницу).
+
+
+func _fresh_character(classes: Dictionary) -> CharacterState:
+	var character := CharacterState.new()
+	character.classes = classes
+	Rules.sync_character(character)
+	return character
+
+
+func _restore_app() -> void:
+	App.character = _fresh_character({})
+	App.inventory = InventoryState.new()
+
+
+func _labels_under(node: Node, into: Array) -> void:
+	for child in node.get_children():
+		if child is Label:
+			into.append(str((child as Label).text))
+		elif child is Button:
+			## Текст кнопки («Ок» и подобные) тоже участвует в проверках.
+			into.append(str((child as Button).text))
+		_labels_under(child, into)
+
+
+func _find_label(node: Node, text: String) -> bool:
+	var labels: Array = []
+	_labels_under(node, labels)
+	return labels.has(text)
+
+
+# --- Первый запуск ----------------------------------------------------------
+
+func test_first_launch_opens_settings() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var saved_first := App.is_first_launch
+	App.is_first_launch = false
+	var main_plain: Node = load("res://scenes/main.tscn").instantiate()
+	tree.root.add_child(main_plain)
+	assert_eq(int(main_plain.get("_current")), 0, "обычный запуск — трекер")
+	tree.root.remove_child(main_plain)
+	main_plain.free()
+
+	App.is_first_launch = true
+	var main_first: Node = load("res://scenes/main.tscn").instantiate()
+	tree.root.add_child(main_first)
+	assert_eq(int(main_first.get("_current")), 2, "первый запуск — настройки")
+	var welcome: AcceptDialog = main_first.get("_welcome_dialog")
+	assert_not_null(welcome, "окно «Соберите персонажа» создано")
+	if welcome != null:
+		assert_eq(welcome.ok_button_text, "Ок", "кнопка Ок у мастера")
+	tree.root.remove_child(main_first)
+	main_first.free()
+	App.is_first_launch = saved_first
+	return true
+
+
+func test_safe_margins_keep_edges_clear() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	tree.root.add_child(main)
+	var margins: Dictionary = main.call("_safe_margins")
+	for side in ["left", "top", "right", "bottom"]:
+		assert_true(float(margins[side]) >= 8.0, "отступ «%s» не меньше 8 px" % side)
+		assert_true(float(margins[side]) <= 64.0, "отступ «%s» не больше 64 px" % side)
+	assert_true(float(margins["top"]) >= float(margins["left"]), "сверху запас под шторку")
+	tree.root.remove_child(main)
+	main.free()
+	return true
+
+
+# --- Трекер -----------------------------------------------------------------
+
+func test_tracker_captions_full_words() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	App.character = _fresh_character({"fighter": 3})
+	var page: Node = load("res://scenes/tracker_page.tscn").instantiate()
+	tree.root.add_child(page)
+	assert_true(_find_label(page, "Концентрация"), "подпись «Концентрация»")
+	assert_true(_find_label(page, "Истощение"), "подпись «Истощение»")
+	assert_true(_find_label(page, "Успех"), "спасброски: успех")
+	assert_true(_find_label(page, "Провал"), "спасброски: провал")
+	assert_false(_find_label(page, "Конц."), "сокращений больше нет")
+	assert_false(_find_label(page, "Спас +"), "сокращений больше нет")
+	assert_is_null(page.get("_temp_value_label"), "нолик под временными хитами убран")
+	tree.root.remove_child(page)
+	page.free()
+	_restore_app()
+	return true
+
+
+func test_rest_buttons_icon_only_with_confirmations() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	App.character = _fresh_character({"fighter": 3})
+	var page: Node = load("res://scenes/tracker_page.tscn").instantiate()
+	tree.root.add_child(page)
+	var rest_short: Button = page.get("_rest_short")
+	var rest_long: Button = page.get("_rest_long")
+	assert_not_null(rest_short, "кнопка короткого отдыха")
+	assert_not_null(rest_long, "кнопка долгого отдыха")
+	if rest_short == null or rest_long == null:
+		tree.root.remove_child(page)
+		page.free()
+		_restore_app()
+		return true
+	assert_eq(rest_short.text, "", "короткий отдых без подписи")
+	assert_eq(rest_long.text, "", "долгий отдых без подписи")
+	assert_true(rest_short.icon != null and rest_long.icon != null, "иконки на месте")
+	assert_eq(int(rest_short.custom_minimum_size.x), 96, "кнопка квадратная")
+	assert_eq(int(rest_short.custom_minimum_size.y), 96, "кнопка квадратная")
+
+	## Оба отдыха сначала спрашивают подтверждение и объясняют, что делают.
+	var short_dialog: ConfirmationDialog = page.get("_short_rest_dialog")
+	var long_dialog: ConfirmationDialog = page.get("_long_rest_dialog")
+	assert_not_null(short_dialog, "диалог короткого отдыха")
+	assert_not_null(long_dialog, "диалог долгого отдыха")
+	if short_dialog != null:
+		assert_true(short_dialog.dialog_text.contains("час"), "диалог объясняет кнопку")
+		assert_eq(short_dialog.ok_button_text, "Отдохнуть", "кнопка действия есть")
+	if long_dialog != null:
+		assert_true(long_dialog.dialog_text.contains("восьми часов"),
+				"диалог объясняет кнопку")
+	tree.root.remove_child(page)
+	page.free()
+	_restore_app()
+	return true
+
+
+func test_short_rest_button_opens_confirmation() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	App.character = _fresh_character({"fighter": 3})
+	var page: Node = load("res://scenes/tracker_page.tscn").instantiate()
+	tree.root.add_child(page)
+	App.character.set_resource_cur("second_wind", 0)
+	var dialog: ConfirmationDialog = page.get("_short_rest_dialog")
+	page.call("_confirm_short_rest")
+	if dialog != null:
+		assert_eq(dialog.visible, true, "короткий отдых спрашивает подтверждение")
+		dialog.hide()
+	tree.root.remove_child(page)
+	page.free()
+	_restore_app()
+	return true
+
+
+func test_pact_magic_highlighted_block() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	App.character = _fresh_character({"warlock": 3})
+	var page: Node = load("res://scenes/tracker_page.tscn").instantiate()
+	tree.root.add_child(page)
+	assert_true(_find_label(page, "Договор"), "ячейки договора подписаны словом")
+	assert_true(_find_label(page, "2 ур."), "уровень ячеек договора подписан")
+	tree.root.remove_child(page)
+	page.free()
+	_restore_app()
+	return true
+
+
+func test_hit_dice_wrap_two_per_row() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	## Три класса — три кости: ряды по две, а не три в столбик.
+	App.character = _fresh_character({"wizard": 1, "cleric": 1, "fighter": 1})
+	var page: Node = load("res://scenes/tracker_page.tscn").instantiate()
+	tree.root.add_child(page)
+	var box: Node = page.get("_hit_dice_box")
+	assert_not_null(box, "блок костей хитов")
+	if box != null:
+		assert_eq(box.get_child_count(), 2, "три кости в двух рядах")
+		var first_row: Node = box.get_child(0)
+		assert_eq(first_row.get_child_count(), 2, "в первом ряду две кости")
+		var second_row: Node = box.get_child(1)
+		assert_eq(second_row.get_child_count(), 1, "во втором ряду одна")
+	tree.root.remove_child(page)
+	page.free()
+	_restore_app()
+	return true
+
+
+func test_resources_grid_two_columns_no_title() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	App.character = _fresh_character({"fighter": 3})
+	var page: Node = load("res://scenes/tracker_page.tscn").instantiate()
+	tree.root.add_child(page)
+	var panel: PanelContainer = page.get("_resources_panel")
+	assert_not_null(panel, "панель ресурсов")
+	if panel != null:
+		assert_false(_find_label(panel, "Ресурсы"), "надпись «Ресурсы» убрана")
+	var grid: GridContainer = page.get("_resources_box")
+	assert_not_null(grid, "ресурсы в сетке")
+	if grid != null:
+		assert_eq(grid.columns, 2, "два столбца ресурсов")
+		if grid.get_child_count() > 0:
+			var buttons: Array = []
+			_collect_buttons(grid.get_child(0), buttons)
+			assert_true(buttons.has("−") and buttons.has("+"),
+					"кнопки компактные − и +")
+			assert_false(buttons.has("−1") or buttons.has("+1"),
+					"кнопки без «1»")
+	tree.root.remove_child(page)
+	page.free()
+	_restore_app()
+	return true
+
+
+func _collect_buttons(node: Node, into: Array) -> void:
+	for child in node.get_children():
+		if child is Button:
+			into.append(str((child as Button).text))
+		_collect_buttons(child, into)
+
+
+# --- Поля ввода -------------------------------------------------------------
+
+func test_field_shield_swipes_page_and_taps_keyboard() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var host := Control.new()
+	tree.root.add_child(host)
+	host.size = Vector2(300, 200)
+	var scroll := AutoScrollContainer.new()
+	host.add_child(scroll)
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var swipe := ScrollSwipe.new()
+	swipe.scroll = scroll
+	swipe.custom_minimum_size = Vector2(300, 800)
+	scroll.add_child(swipe)
+	var field := LineEdit.new()
+	swipe.add_child(field)
+	TouchFocus.attach(field)
+	var bar := scroll.get_v_scroll_bar()
+	bar.max_value = 800
+	bar.page = 200
+
+	var shield: Control = null
+	for child in field.get_children():
+		if str(child.get_class()) == "Control" and child is TouchFocus.FieldShield:
+			shield = child
+	assert_not_null(shield, "щит поверх поля создан")
+	if shield == null:
+		host.free()
+		_restore_app()
+		return true
+
+	## Свайп по полю прокручивает страницу, а не молчит.
+	var press := InputEventScreenTouch.new()
+	press.position = Vector2(50, 100)
+	press.pressed = true
+	shield.call("_gui_input", press)
+	var drag := InputEventScreenDrag.new()
+	drag.position = Vector2(50, 60)
+	drag.relative = Vector2(0, -40)
+	shield.call("_gui_input", drag)
+	var release := InputEventScreenTouch.new()
+	release.position = Vector2(50, 60)
+	release.pressed = false
+	shield.call("_gui_input", release)
+	assert_true(scroll.scroll_vertical > 0, "свайп по полю листает страницу")
+
+	## Тап по полю открывает клавиатуру (фокус), прокрутка не сбита.
+	scroll.scroll_vertical = 0
+	press.position = Vector2(50, 100)
+	shield.call("_gui_input", press)
+	shield.call("_gui_input", release)
+	assert_true(field.has_focus(), "тап по полю даёт фокус")
+	assert_eq(scroll.scroll_vertical, 0, "тап не листает страницу")
+
+	tree.root.remove_child(host)
+	host.free()
+	_restore_app()
+	return true
+
+
+# --- Словарь: описание долгим нажатием -------------------------------------
+
+## Заглушка оверлея: headless не строит layout ItemList, индекс фиксирован.
+class StubOverlay extends SwipeListOverlay:
+	func _index_at(_position: Vector2) -> int:
+		return 0
+
+
+func test_browser_long_press_shows_description() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var host := Control.new()
+	tree.root.add_child(host)
+	host.size = Vector2(300, 400)
+	var list := ItemList.new()
+	host.add_child(list)
+	list.size = Vector2(300, 400)
+	var overlay := StubOverlay.new()
+	overlay.list = list
+	host.add_child(overlay)
+	overlay.size = Vector2(300, 400)
+	list.add_item("Кинжал")
+
+	## Лямбда захватывает примитив по значению — держим словарь-контейнер.
+	var pressed := {"index": -1}
+	overlay.long_pressed.connect(func(index: int) -> void: pressed["index"] = index)
+
+	var press := InputEventScreenTouch.new()
+	press.position = Vector2(50, 20)
+	press.pressed = true
+	overlay.call("_gui_input", press)
+	overlay.call("_on_long_timeout")
+	assert_eq(int(pressed["index"]), 0, "долгое нажатие отдаёт запись")
+
+	## После срабатывания отпускание не выбирает строку как тап.
+	var release := InputEventScreenTouch.new()
+	release.position = Vector2(50, 20)
+	release.pressed = false
+	overlay.call("_gui_input", release)
+	assert_eq(list.get_selected_items().size(), 0, "долгое нажатие не выбирает строку")
+
+	## Драг отменяет долгое нажатие.
+	overlay.call("_gui_input", press)
+	var drag := InputEventScreenDrag.new()
+	drag.position = Vector2(50, 60)
+	drag.relative = Vector2(0, -40)
+	overlay.call("_gui_input", drag)
+	overlay.call("_on_long_timeout")
+	assert_eq(int(pressed["index"]), 0, "после драга повторного срабатывания нет")
+
+	host.remove_child(overlay)
+	overlay.free()
+	host.remove_child(list)
+	list.free()
+	tree.root.remove_child(host)
+	host.free()
+	return true
+
+
+func test_browser_description_card_without_adding() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var popup := ItemBrowserPopup.new()
+	tree.root.add_child(popup)
+	popup.call("open", "Словарь предметов", App.item_db.items)
+	var list: ItemList = popup.get("_list")
+	assert_true(list.item_count > 0, "словарь заполнен")
+	var before := popup.get_child_count()
+	popup.call("_show_entry_info", 0)
+	assert_eq(popup.get_child_count(), before + 1, "карточка описания открыта")
+	var card: Control = popup.get_child(popup.get_child_count() - 1)
+	assert_true(_find_label(card, str(list.get_item_metadata(0).get("name", ""))),
+			"название предмета в карточке")
+	assert_true(_find_label(card, "Ок"), "кнопка Ок закрывает карточку")
+	card.queue_free()
+	popup.queue_free()
+	return true
+
+
+# --- Подсказка улучшений ----------------------------------------------------
+
+func test_modifier_hint_shown_once() -> bool:
+	var app: Node = load("res://scripts/autoload/app.gd").new()
+	app.character = CharacterState.new()
+	app.inventory = InventoryState.new()
+	app.save_path = "user://test_v18_hint.json"
+	assert_true(app.take_modifier_hint(), "первый раз подсказка нужна")
+	assert_false(app.take_modifier_hint(), "второй раз не показываем")
+
+	## Флаг сохраняется в настройках и переживает загрузку.
+	assert_true(app.save_to(app.save_path), "сейв с флагом записан")
+	var loaded: Node = load("res://scripts/autoload/app.gd").new()
+	loaded.character = CharacterState.new()
+	loaded.inventory = InventoryState.new()
+	loaded.save_path = app.save_path
+	assert_true(loaded.load_game(app.save_path), "сейв прочитан")
+	assert_false(loaded.take_modifier_hint(), "флаг восстановлен из сейва")
+
+	var directory := DirAccess.open("user://")
+	if directory != null and directory.file_exists("test_v18_hint.json"):
+		directory.remove("test_v18_hint.json")
+	app.free()
+	loaded.free()
+	return true
+
+
+# --- Свой предмет на основе улучшения --------------------------------------
+
+func test_custom_item_can_copy_modifier() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var card: Node = load("res://scenes/item_card.tscn").instantiate()
+	tree.root.add_child(card)
+	card.call("open_new", "Именной кинжал +1")
+	card.call("_toggle_copy_box")
+	card.call("_update_copy_results", "Оружие +1")
+	var results: Node = card.get("_copy_results")
+	assert_not_null(results, "список основ есть")
+	if results != null:
+		assert_true(results.get_child_count() > 0, "улучшение можно взять за основу")
+		if results.get_child_count() > 0:
+			var pick: Button = results.get_child(0)
+			assert_true(str(pick.text).contains("Оружие"), "в подсказке улучшение")
+			pick.pressed.emit()
+			var effects: Dictionary = card.get("_editor_effects")
+			assert_eq(int(effects.get("attack_bonus", 0)), 1, "бонус улучшения скопирован")
+			assert_eq(int(effects.get("damage_bonus", 0)), 1, "бонус урона скопирован")
+	tree.root.remove_child(card)
+	card.free()
+	return true

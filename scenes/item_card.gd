@@ -397,9 +397,9 @@ func _update_copy_results(text: String) -> void:
 	var query := text.strip_edges()
 	if query.is_empty():
 		return
+	## Улучшения тоже можно взять за основу: например, для «именного кинжала +1»
+	## копируем бонусы прямо из «Оружие +1» (v1.8).
 	for entry in App.item_db.search(query, 8):
-		if not ItemInstance.modifier_of(entry).is_empty():
-			continue
 		var button := Button.new()
 		button.text = str(entry.get("name", ""))
 		button.custom_minimum_size = Vector2(0, 88)

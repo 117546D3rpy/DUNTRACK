@@ -29,6 +29,10 @@ var save_path: String = SAVE_PATH
 var rail_thickness: int = DEFAULT_RAIL_THICKNESS
 ## Сила вибрации: шаг 0.5, 0 — выключено.
 var vibration: float = DEFAULT_VIBRATION
+## Первый запуск (нет сейва): открыть мастера персонажа (v1.8).
+var is_first_launch := false
+## Подсказка про улучшения показана (v1.8); хранится в настройках.
+var modifier_hint_done := false
 
 var _save_timer: Timer = null
 
@@ -46,7 +50,8 @@ func _ready() -> void:
 	_save_timer.timeout.connect(_on_save_timeout)
 	add_child(_save_timer)
 
-	if not load_game():
+	is_first_launch = not load_game()
+	if is_first_launch:
 		Rules.sync_character(character)
 	changed.emit()
 
@@ -93,6 +98,7 @@ func save_to(path: String) -> bool:
 		"settings": {
 			"rail_thickness": rail_thickness,
 			"vibration": vibration,
+			"modifier_hint_done": modifier_hint_done,
 		},
 		"character": character.to_dict(),
 		"inventory": inventory.to_dict(),
@@ -166,12 +172,23 @@ func _migrate_item_weights() -> void:
 func _apply_settings(raw: Variant) -> void:
 	rail_thickness = DEFAULT_RAIL_THICKNESS
 	vibration = DEFAULT_VIBRATION
+	modifier_hint_done = false
 	if not (raw is Dictionary):
 		return
 	rail_thickness = clampi(int(raw.get("rail_thickness", DEFAULT_RAIL_THICKNESS)),
 			RAIL_THICKNESS_MIN, RAIL_THICKNESS_MAX)
 	vibration = clampf(float(raw.get("vibration", DEFAULT_VIBRATION)),
 			VIBRATION_MIN, VIBRATION_MAX)
+	modifier_hint_done = bool(raw.get("modifier_hint_done", false))
+
+
+## Подсказка про улучшения нужна только один раз (v1.8).
+func take_modifier_hint() -> bool:
+	if modifier_hint_done:
+		return false
+	modifier_hint_done = true
+	notify_changed()
+	return true
 
 
 func set_rail_thickness(value: int) -> void:

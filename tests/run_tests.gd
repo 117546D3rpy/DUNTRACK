@@ -20,6 +20,8 @@ func _run_all() -> void:
 	var app_node := root.get_node_or_null("App")
 	if app_node != null:
 		app_node.set("save_path", TEST_RUNNER_SAVE)
+		## Мастер первого запуска (v1.8) в тестах не открываем.
+		app_node.set("is_first_launch", false)
 	var directory := DirAccess.open("user://")
 	if directory != null and directory.file_exists("test_runner_autosave.json"):
 		directory.remove("test_runner_autosave.json")

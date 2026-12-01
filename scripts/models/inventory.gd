@@ -57,22 +57,6 @@ func attunement_count() -> int:
 	return total
 
 
-func equipped_count() -> int:
-	var total := 0
-	for item in items:
-		if item.equipped:
-			total += 1
-	return total
-
-
-func equipped_items() -> Array:
-	var result: Array = []
-	for item in items:
-		if item.equipped:
-			result.append(item)
-	return result
-
-
 func equip(item_id: String, attunement_limit: int) -> Dictionary:
 	var item := find_item(item_id)
 	if item == null:
@@ -92,16 +76,6 @@ func unequip(item_id: String) -> void:
 	var item := find_item(item_id)
 	if item != null:
 		item.equipped = false
-
-
-func toggle_equip(item_id: String, attunement_limit: int) -> Dictionary:
-	var item := find_item(item_id)
-	if item == null:
-		return {"ok": false, "message": "Предмет не найден"}
-	if item.equipped:
-		item.equipped = false
-		return {"ok": true, "message": ""}
-	return equip(item_id, attunement_limit)
 
 
 func add_money(currency: String, delta: int) -> void:

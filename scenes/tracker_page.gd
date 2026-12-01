@@ -13,7 +13,6 @@ const HIT_DIE_ORDER := ["d6", "d8", "d10", "d12"]
 var _hp_rails: Array[TrackerRail] = []
 var _temp_tens_rail: TrackerRail
 var _temp_units_rail: TrackerRail
-var _temp_value_label: Label
 
 var _hit_dice_box: VBoxContainer
 var _hit_dice_rails: Dictionary = {}
@@ -21,6 +20,7 @@ var _hit_dice_signature: Dictionary = {}
 
 var _rest_short: Button
 var _rest_long: Button
+var _short_rest_dialog: ConfirmationDialog
 var _long_rest_dialog: ConfirmationDialog
 
 var _slots_panel: PanelContainer
@@ -36,7 +36,7 @@ var _death_success_rail: TrackerRail
 var _death_fail_rail: TrackerRail
 
 var _resources_panel: PanelContainer
-var _resources_box: VBoxContainer
+var _resources_box: GridContainer
 var _empty_label: Label
 
 var _resource_ids: Array = []
@@ -81,12 +81,26 @@ func _build() -> void:
 
 	_long_rest_dialog = ConfirmationDialog.new()
 	_long_rest_dialog.title = "Долгий отдых"
-	_long_rest_dialog.dialog_text = "Восстановить здоровье, ячейки, договор, ресурсы и кости хитов?"
+	_long_rest_dialog.dialog_text = \
+			"Долгий отдых — не меньше восьми часов сна: восстанавливает здоровье, " \
+			+ "все ячейки заклинаний, магию договора, ресурсы и часть костей хитов.\n\nПровести?"
 	_long_rest_dialog.ok_button_text = "Отдохнуть"
 	_long_rest_dialog.cancel_button_text = "Отмена"
 	_long_rest_dialog.confirmed.connect(_on_long_rest_confirmed)
 	add_child(_long_rest_dialog)
 	_long_rest_dialog.theme = get_theme()
+
+	_short_rest_dialog = ConfirmationDialog.new()
+	_short_rest_dialog.title = "Короткий отдых"
+	_short_rest_dialog.dialog_text = \
+			"Короткий отдых — не меньше часа тишины: восстанавливает ресурсы " \
+			+ "с перезарядкой «короткий отдых» и все ячейки магии договора. " \
+			+ "Здоровье и обычные ячейки не восстанавливаются.\n\nПровести?"
+	_short_rest_dialog.ok_button_text = "Отдохнуть"
+	_short_rest_dialog.cancel_button_text = "Отмена"
+	_short_rest_dialog.confirmed.connect(_on_short_rest_confirmed)
+	add_child(_short_rest_dialog)
+	_short_rest_dialog.theme = get_theme()
 
 
 # --- Здоровье ---------------------------------------------------------------
@@ -139,11 +153,6 @@ func _build_health(parent: VBoxContainer) -> void:
 	_temp_units_rail = _make_rail(9, 0, 1)
 	_temp_units_rail.value_changed.connect(_set_temp_digit.bind(false))
 	temp_rails.add_child(_temp_units_rail)
-	_temp_value_label = Label.new()
-	_temp_value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_temp_value_label.add_theme_font_size_override("font_size", 18)
-	_temp_value_label.add_theme_color_override("font_color", AppTheme.INK_SOFT)
-	temp_block.add_child(_temp_value_label)
 
 	# Кости хитов: подпись «к6» слева, рельса остатка.
 	var hd_block := VBoxContainer.new()
@@ -159,11 +168,12 @@ func _build_health(parent: VBoxContainer) -> void:
 	# Кнопки отдыха: иконки солнца и полумесяца рисуются кодом (§14).
 	var rest_row := HBoxContainer.new()
 	rest_row.add_theme_constant_override("separation", 8)
+	rest_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(rest_row)
-	_rest_short = _rest_button("Короткий", _icon_texture("sun"), 18)
-	_rest_short.pressed.connect(_on_short_rest)
+	_rest_short = _rest_button(_icon_texture("sun"))
+	_rest_short.pressed.connect(_confirm_short_rest)
 	rest_row.add_child(_rest_short)
-	_rest_long = _rest_button("Долгий", _icon_texture("moon"), 18)
+	_rest_long = _rest_button(_icon_texture("moon"))
 	_rest_long.pressed.connect(_confirm_long_rest)
 	rest_row.add_child(_rest_long)
 
@@ -172,7 +182,6 @@ func _refresh_health(character: CharacterState) -> void:
 	_configure_hp_rails(character)
 	_temp_tens_rail.set_value(character.temp_hp / 10)
 	_temp_units_rail.set_value(character.temp_hp % 10)
-	_temp_value_label.text = str(character.temp_hp)
 	_rest_short.disabled = character.classes.is_empty()
 	_rest_long.disabled = character.classes.is_empty()
 	_refresh_hit_dice(character)
@@ -205,24 +214,33 @@ func _refresh_hit_dice(character: CharacterState) -> void:
 		_hit_dice_signature = maxima.duplicate()
 		_clear(_hit_dice_box)
 		_hit_dice_rails.clear()
+		var row: HBoxContainer = null
 		for key in HIT_DIE_ORDER:
 			var maximum := int(maxima[key])
 			if maximum <= 0:
 				continue
-			var row := HBoxContainer.new()
-			row.add_theme_constant_override("separation", 0)
-			_hit_dice_box.add_child(row)
+			## Больше двух костей — в два ряда, чтобы блок не рос вниз.
+			if row == null:
+				row = HBoxContainer.new()
+				row.add_theme_constant_override("separation", 10)
+				row.alignment = BoxContainer.ALIGNMENT_CENTER
+				_hit_dice_box.add_child(row)
+			var block := HBoxContainer.new()
+			block.add_theme_constant_override("separation", 0)
+			row.add_child(block)
 			var die_label := Label.new()
 			die_label.text = "к" + key.substr(1)
 			die_label.custom_minimum_size = Vector2(34, 0)
 			die_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			die_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			die_label.add_theme_font_size_override("font_size", 18)
-			row.add_child(die_label)
+			block.add_child(die_label)
 			var rail := _make_rail(maximum, character.hit_die_remaining(key), 1)
 			rail.value_changed.connect(_on_hit_die_changed.bind(key, maximum))
-			row.add_child(rail)
+			block.add_child(rail)
 			_hit_dice_rails[key] = rail
+			if row.get_child_count() >= 2:
+				row = null
 		return
 	for key in _hit_dice_rails.keys():
 		var rail: TrackerRail = _hit_dice_rails[key]
@@ -254,13 +272,18 @@ func _on_hit_die_changed(value: int, key: String, _maximum: int) -> void:
 
 # --- Отдых ------------------------------------------------------------------
 
-func _on_short_rest() -> void:
-	var result := App.short_rest()
-	App.show_message(_short_rest_summary(result))
+## Оба отдыха спрашивают подтверждение: окно объясняет, что делает кнопка.
+func _confirm_short_rest() -> void:
+	_short_rest_dialog.popup_centered()
 
 
 func _confirm_long_rest() -> void:
 	_long_rest_dialog.popup_centered()
+
+
+func _on_short_rest_confirmed() -> void:
+	var result := App.short_rest()
+	App.show_message(_short_rest_summary(result))
 
 
 func _on_long_rest_confirmed() -> void:
@@ -372,30 +395,27 @@ func _rebuild_slots(maximums: Array, pact: Dictionary) -> void:
 
 	var pact_count := int(pact["count"])
 	if pact_count > 0:
-		var pact_cell := HBoxContainer.new()
-		pact_cell.add_theme_constant_override("separation", 0)
+		## Магия договора выделена: «Договор» сверху латунным, уровень снизу.
+		var pact_cell := VBoxContainer.new()
+		pact_cell.add_theme_constant_override("separation", 2)
 		_slots_grid.add_child(pact_cell)
 		var pact_letter := Label.new()
-		pact_letter.text = "Д"
+		pact_letter.text = "Договор"
 		pact_letter.theme_type_variation = "HeaderLabel"
-		pact_letter.custom_minimum_size = Vector2(32, 0)
 		pact_letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		pact_letter.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		pact_letter.add_theme_font_size_override("font_size", 34)
+		pact_letter.add_theme_font_size_override("font_size", 17)
+		pact_letter.add_theme_color_override("font_color", AppTheme.BRASS)
 		pact_cell.add_child(pact_letter)
-		var pact_column := VBoxContainer.new()
-		pact_column.add_theme_constant_override("separation", 0)
-		pact_cell.add_child(pact_column)
 		var pact_rail := _make_rail(pact_count, character.pact_remaining(pact_count), 1)
 		pact_rail.value_changed.connect(_on_pact_changed.bind(pact_count))
-		pact_column.add_child(pact_rail)
+		pact_cell.add_child(pact_rail)
 		_pact_rail = pact_rail
 		var pact_level_label := Label.new()
 		pact_level_label.text = "%d ур." % int(pact["level"])
 		pact_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		pact_level_label.add_theme_font_size_override("font_size", 12)
+		pact_level_label.add_theme_font_size_override("font_size", 14)
 		pact_level_label.add_theme_color_override("font_color", AppTheme.INK_SOFT)
-		pact_column.add_child(pact_level_label)
+		pact_cell.add_child(pact_level_label)
 
 
 func _on_slot_changed(value: int, level: int, maximum: int) -> void:
@@ -417,13 +437,13 @@ func _build_stats(parent: VBoxContainer) -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(row)
 
-	_concentration_rail = _rail_block(row, "Конц.", 1, 0)
+	_concentration_rail = _rail_block(row, "Концентрация", 1, 0)
 	_concentration_rail.value_changed.connect(App.set_concentration)
-	_exhaustion_rail = _rail_block(row, "Истощ.", 6, 0)
+	_exhaustion_rail = _rail_block(row, "Истощение", 6, 0)
 	_exhaustion_rail.value_changed.connect(App.set_exhaustion)
-	_death_success_rail = _rail_block(row, "Спас +", 3, 0)
+	_death_success_rail = _rail_block(row, "Успех", 3, 0)
 	_death_success_rail.value_changed.connect(App.set_death_success)
-	_death_fail_rail = _rail_block(row, "Спас −", 3, 0)
+	_death_fail_rail = _rail_block(row, "Провал", 3, 0)
 	_death_fail_rail.value_changed.connect(App.set_death_fail)
 
 
@@ -459,9 +479,11 @@ func _build_resources(parent: VBoxContainer) -> void:
 	_resources_panel = _make_panel()
 	parent.add_child(_resources_panel)
 	var column := _panel_column(_resources_panel, 8, 4)
-	column.add_child(_title("Ресурсы", 20))
-	_resources_box = VBoxContainer.new()
-	_resources_box.add_theme_constant_override("separation", 2)
+	## Ресурсы в два столбца; заголовок блока не нужен — панели и так читаются.
+	_resources_box = GridContainer.new()
+	_resources_box.columns = 2
+	_resources_box.add_theme_constant_override("h_separation", 4)
+	_resources_box.add_theme_constant_override("v_separation", 2)
 	column.add_child(_resources_box)
 
 
@@ -578,13 +600,12 @@ func _refresh() -> void:
 
 # --- Кнопки отдыха и иконки -------------------------------------------------
 
-func _rest_button(text: String, icon: Texture2D, font_size: int) -> Button:
+## Квадратная кнопка-иконка без подписи: экономит место под здоровьем.
+func _rest_button(icon: Texture2D) -> Button:
 	var button := Button.new()
-	button.text = text
 	button.icon = icon
-	button.custom_minimum_size = Vector2(0, 88)
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.add_theme_font_size_override("font_size", font_size)
+	button.expand_icon = true
+	button.custom_minimum_size = Vector2(96, 96)
 	return button
 
 

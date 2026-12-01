@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Сборка data/items.json из выгрузки 5e14.ttg.club (tools/ttg/<секция>/*.json).
+"""Сборка компактного data/items.json из выгрузки 5e14.ttg.club.
 
-Формат записи повторяет ответ API: все поля карточки сохраняются как есть,
-плюс служебные "_section", "_slug" и вычисленный блок "_app" для приложения.
+Сырые карточки API лежат в tools/ttg/<секция>/*.json и в APK не попадают.
+В data/items.json пишутся только поля, которые читает приложение: имя,
+категория, масса, цена, описание простым текстом, эффекты, теги и улучшения.
 
 Отсекаются неинвентарные записи: транспорт, ездовые животные, осадное
 снаряжение, услуги и бытовые расходы.
@@ -24,7 +25,7 @@ from ttg_decode import decode_paragraphs  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TTG_DIR = os.path.join(ROOT, "tools", "ttg")
 OUT_PATH = os.path.join(ROOT, "data", "items.json")
-LEGACY_PATH = os.path.join(ROOT, "data", "items_ru.json")
+LEGACY_PATH = os.path.join(ROOT, "tools", "legacy_items_ru.json")
 
 SECTIONS = ["weapons", "armors", "items", "magic"]
 SECTION_PRIORITY = {"items": 1, "armors": 2, "weapons": 3, "magic": 4}
@@ -774,6 +775,12 @@ def make_record(section, slug, card, legacy, base_weapons, base_armors, alias_ta
     item_id = str(old_id or slug)
     item_id = re.sub(r"[^a-zA-Z0-9_]+", "_", item_id).strip("_").lower() or "item"
 
+    # Нулевые/пустые эффекты не храним: ItemInstance сам подставит значения
+    # по умолчанию. Исключение — dex_cap = 0 (доспех без модификатора Ловкости).
+    compact_effects = {
+        key: value for key, value in effects.items()
+        if value not in ("", None) and not (key != "dex_cap" and value == 0)
+    }
     app = {
         "id": item_id,
         "name": name,
@@ -787,16 +794,11 @@ def make_record(section, slug, card, legacy, base_weapons, base_armors, alias_ta
         "charges_max": charges_max,
         "description": text,
         "formula": formula_of(section, card, category, effects),
-        "effects": effects,
+        "effects": compact_effects,
         "tags": tags,
         "focus": bool(focus_of(section, card) or legacy_entry.get("focus")),
-        "source": {
-            "short": str((card.get("source") or {}).get("shortName", "")),
-            "name": str((card.get("source") or {}).get("name", "")),
-        },
-        "type_name": str((card.get("type") or {}).get("name", "")),
-        "homebrew": bool(card.get("homebrew")
-                         or (card.get("source") or {}).get("homebrew")),
+        # Только для разрешения одинаковых имён при сборке; в файл не пишется.
+        "source_short": str((card.get("source") or {}).get("shortName", "")),
     }
     if modifier:
         app["modifier"] = modifier
@@ -807,10 +809,7 @@ def make_record(section, slug, card, legacy, base_weapons, base_armors, alias_ta
     if aliases:
         app["aliases"] = aliases
 
-    record = {"_section": section, "_slug": slug, "_app": app}
-    record.update({key: value for key, value in card.items()
-                   if key not in ("_section", "_slug", "_app")})
-    return record, None
+    return {"_section": section, "_app": app}, None
 
 
 def dedupe_by_english(records):
@@ -857,7 +856,7 @@ def dedupe_records(records):
                                     item["_app"]["name"]))
         for index, record in enumerate(kept):
             if index > 0:
-                suffix = record["_app"]["source"].get("short") \
+                suffix = record["_app"].get("source_short") \
                     or record["_app"]["name_eng"]
                 record["_app"]["name"] = "%s (%s)" % (record["_app"]["name"], suffix)
         result.extend(kept)
@@ -909,9 +908,17 @@ def main():
     records.sort(key=lambda item: (SECTIONS.index(item["_section"]),
                                    item["_app"]["name"].lower()))
 
+    if not records:
+        raise SystemExit("нет записей: сначала выполните python -I tools/ttg_fetch.py")
+
+    output = []
+    for record in records:
+        app = record["_app"]
+        app.pop("source_short", None)
+        output.append(app)
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
     with io.open(OUT_PATH, "w", encoding="utf-8", newline="\n") as handle:
-        json.dump(records, handle, ensure_ascii=False, separators=(",", ":"))
+        json.dump(output, handle, ensure_ascii=False, separators=(",", ":"))
         handle.write("\n")
 
     by_section = {}

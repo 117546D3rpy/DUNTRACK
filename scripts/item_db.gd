@@ -1,7 +1,7 @@
 class_name ItemDB
 extends RefCounted
-## Словарь предметов (data/items.json): карточки 5e14.ttg.club в формате API
-## плюс вычисленный блок "_app". Загрузка, поиск с подсказками и валидация.
+## Компактный словарь предметов (data/items.json): загрузка, поиск
+## с подсказками, алиасы старых имён и валидация состава.
 
 const DEFAULT_PATH := "res://data/items.json"
 
@@ -46,35 +46,17 @@ func load_file(path: String = DEFAULT_PATH) -> bool:
 	for raw in parsed:
 		if not (raw is Dictionary):
 			continue
-		var entry := _entry_of(raw)
-		if entry.is_empty():
-			continue
-		items.append(entry)
-		var item_id := str(entry.get("id", ""))
+		items.append(raw)
+		var item_id := str(raw.get("id", ""))
 		if not item_id.is_empty():
-			_by_id[item_id] = entry
-		_index_name(str(entry.get("name", "")), entry)
-		_index_name(str(entry.get("name_eng", "")), entry)
-		var aliases: Variant = entry.get("aliases")
+			_by_id[item_id] = raw
+		_index_name(str(raw.get("name", "")), raw)
+		_index_name(str(raw.get("name_eng", "")), raw)
+		var aliases: Variant = raw.get("aliases")
 		if aliases is Array:
 			for alias in aliases:
-				_index_name(str(alias), entry)
+				_index_name(str(alias), raw)
 	return true
-
-
-## Карточка сайта: берём вычисленный блок "_app", служебные поля — снаружи.
-## Старый формат (плоский словарь с "name": String) тоже поддерживается.
-func _entry_of(raw: Dictionary) -> Dictionary:
-	var app: Variant = raw.get("_app")
-	if app is Dictionary:
-		var entry: Dictionary = (app as Dictionary).duplicate(true)
-		entry["section"] = str(raw.get("_section", ""))
-		entry["slug"] = str(raw.get("_slug", ""))
-		entry["homebrew"] = bool(raw.get("homebrew", false))
-		return entry
-	if raw.get("name") is String:
-		return raw
-	return {}
 
 
 func _index_name(value: String, entry: Dictionary) -> void:

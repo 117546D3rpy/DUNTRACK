@@ -33,36 +33,37 @@ func setup(id: String, title: String, current: int, maximum: int) -> void:
 
 
 func _build() -> void:
-	custom_minimum_size = Vector2(0, 88)
+	custom_minimum_size = Vector2(0, 80)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var margin := MarginContainer.new()
 	for side in ["left", "top", "right", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 8)
 	add_child(margin)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	row.add_theme_constant_override("separation", 2)
 	margin.add_child(row)
 
 	_name_label = Label.new()
 	_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_name_label.clip_text = true
 	_name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_name_label.add_theme_font_size_override("font_size", 20)
+	_name_label.add_theme_font_size_override("font_size", 18)
 	row.add_child(_name_label)
 
-	_minus = _make_button("−1")
+	## Компактные кнопки − и + прижаты к значению (v1.8).
+	_minus = _make_button("−")
 	HoldRepeat.attach(_minus, _change.bind(-1), _change.bind(-5), 0.5, 0.18, 0.06)
 	row.add_child(_minus)
 
 	_value_label = Label.new()
-	_value_label.custom_minimum_size = Vector2(100, 0)
+	_value_label.custom_minimum_size = Vector2(72, 0)
 	_value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_value_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_value_label.add_theme_font_size_override("font_size", 24)
+	_value_label.add_theme_font_size_override("font_size", 22)
 	row.add_child(_value_label)
 	LongPress.attach_control(_value_label, _request_precise)
 
-	_plus = _make_button("+1")
+	_plus = _make_button("+")
 	HoldRepeat.attach(_plus, _change.bind(1), _change.bind(5), 0.5, 0.18, 0.06)
 	row.add_child(_plus)
 
@@ -70,8 +71,8 @@ func _build() -> void:
 func _make_button(text: String) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.custom_minimum_size = Vector2(88, 72)
-	button.add_theme_font_size_override("font_size", 22)
+	button.custom_minimum_size = Vector2(64, 72)
+	button.add_theme_font_size_override("font_size", 24)
 	return button
 
 

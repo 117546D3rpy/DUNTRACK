@@ -132,6 +132,8 @@ func _build() -> void:
 	overlay.activated.connect(func(index: int) -> void:
 		_list.select(index)
 		_choose_selected())
+	## Долгое нажатие — описание предмета, без добавления (v1.8).
+	overlay.long_pressed.connect(func(index: int) -> void: _show_entry_info(index))
 
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 8)
@@ -281,6 +283,110 @@ func _choose_selected() -> void:
 		return
 	visible = false
 	chosen.emit(entry)
+
+
+## Полноэкранная карточка описания (v1.8): читать, не добавляя в инвентарь.
+func _show_entry_info(index: int) -> void:
+	var entry: Variant = _list.get_item_metadata(index)
+	if not (entry is Dictionary):
+		return
+	var overlay := Control.new()
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(overlay)
+
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.7)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_child(dim)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(640, 0)
+	center.add_child(panel)
+	var panel_margin := MarginContainer.new()
+	for side in ["left", "top", "right", "bottom"]:
+		panel_margin.add_theme_constant_override("margin_" + side, 12)
+	panel.add_child(panel_margin)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 6)
+	panel_margin.add_child(column)
+
+	var title := Label.new()
+	title.theme_type_variation = "HeaderLabel"
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.add_theme_font_size_override("font_size", 24)
+	title.text = str(entry.get("name", ""))
+	column.add_child(title)
+
+	var meta := str(CATEGORY_NAMES.get(str(entry.get("category", "")), ""))
+	if entry.get("rarity") != null and str(entry.get("rarity", "")) != "":
+		meta += " · " + str(entry.get("rarity"))
+	if not meta.is_empty():
+		column.add_child(_meta_label(meta))
+
+	var scroll := AutoScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.custom_minimum_size = Vector2(0, 420)
+	column.add_child(scroll)
+	var body := ScrollSwipe.new()
+	body.scroll = scroll
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(body)
+
+	var description := str(entry.get("description", "")).strip_edges()
+	if description.is_empty():
+		description = "Без описания"
+	body.add_child(_meta_label(description))
+	if not str(entry.get("formula", "")).is_empty():
+		body.add_child(_meta_label("Формула: " + str(entry.get("formula", ""))))
+	body.add_child(_meta_label("Требует настройки: " \
+			+ ("да" if bool(entry.get("attunement", false)) else "нет")))
+	body.add_child(_meta_label("Цена: " + _price_text(entry.get("price_cp")) \
+			+ " · Вес: " + _weight_text(entry.get("weight_lb"))))
+
+	var close := Button.new()
+	close.text = "Ок"
+	close.custom_minimum_size = Vector2(0, 88)
+	close.add_theme_font_size_override("font_size", 22)
+	close.pressed.connect(func() -> void:
+		overlay.queue_free())
+	column.add_child(close)
+
+
+func _meta_label(text: String) -> Label:
+	var label := Label.new()
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", 18)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.text = text
+	return label
+
+
+func _price_text(price_cp: Variant) -> String:
+	if price_cp == null:
+		return "—"
+	var value := float(price_cp)
+	if value >= 100.0:
+		var gold := value / 100.0
+		if is_equal_approx(gold, roundf(gold)):
+			return "%d зм" % int(roundf(gold))
+		return "%.2f зм" % gold
+	if value >= 10.0:
+		return "%.1f см" % (value / 10.0)
+	return "%d мм" % int(value)
+
+
+func _weight_text(weight_lb: Variant) -> String:
+	if weight_lb == null:
+		return "—"
+	var value := float(weight_lb)
+	if is_equal_approx(value, roundf(value)):
+		return "%d фнт" % int(roundf(value))
+	return "%.2f фнт" % value
 
 
 func _cancel() -> void:

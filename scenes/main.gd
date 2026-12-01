@@ -13,6 +13,7 @@ var _tab_buttons: Array[Button] = []
 var _toast: Label
 var _toast_timer: Timer
 var _current := -1
+var _welcome_dialog: AcceptDialog
 
 
 func _ready() -> void:
@@ -22,8 +23,9 @@ func _ready() -> void:
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var safe := _safe_margins()
 	for side in ["left", "top", "right", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 8)
+		margin.add_theme_constant_override("margin_" + side, int(safe[side]))
 	add_child(margin)
 
 	var column := VBoxContainer.new()
@@ -71,7 +73,57 @@ func _ready() -> void:
 	add_child(_toast_timer)
 
 	App.message.connect(_show_toast)
-	_select_tab(0)
+	_build_welcome_dialog()
+	_select_tab(2 if App.is_first_launch else 0)
+	if App.is_first_launch and not OS.has_feature("headless"):
+		_welcome_dialog.popup_centered()
+
+
+## Мастер первого запуска (v1.8): открываем настройки и объясняем порядок.
+func _build_welcome_dialog() -> void:
+	_welcome_dialog = AcceptDialog.new()
+	_welcome_dialog.title = "Соберите персонажа"
+	_welcome_dialog.dialog_text = \
+			"Похоже, это первый запуск.\n\nНачните с этой вкладки: задайте имя, " \
+			+ "классы и уровни, характеристики и ресурсы — трекер и инвентарь " \
+			+ "сразу посчитают здоровье, ячейки и КД.\n\n" \
+			+ "Когда закончите, переключайтесь на «Трекер» и «Инвентарь»."
+	_welcome_dialog.ok_button_text = "Ок"
+	add_child(_welcome_dialog)
+	_welcome_dialog.theme = get_theme()
+
+
+## Отступы от краёв экрана (v1.8): шторка и скруглённые углы телефонов.
+## Минимум 4–5 мм, если система отдаёт safe area — берём больше из двух.
+func _safe_margins() -> Dictionary:
+	var window := get_window()
+	var dpi := 160.0
+	if window != null and not OS.has_feature("headless"):
+		var screen := DisplayServer.window_get_current_screen(window.get_window_id())
+		dpi = maxf(96.0, float(DisplayServer.screen_get_dpi(screen)))
+	var scale := 1.0
+	if window != null and window.size.x > 0:
+		scale = get_viewport_rect().size.x / float(window.size.x)
+	var five_mm := 5.0 / 25.4 * dpi * scale
+	var four_mm := 4.0 / 25.4 * dpi * scale
+	var margins := {
+		"left": four_mm,
+		"top": five_mm,
+		"right": four_mm,
+		"bottom": four_mm,
+	}
+	if window != null and DisplayServer.has_method("get_display_safe_area"):
+		var safe := DisplayServer.get_display_safe_area()
+		if safe.size.x > 0 and window.size.x > 0:
+			margins["left"] = maxf(float(margins["left"]), safe.position.x * scale)
+			margins["top"] = maxf(float(margins["top"]), safe.position.y * scale)
+			margins["right"] = maxf(float(margins["right"]),
+					(window.size.x - safe.end.x) * scale)
+			margins["bottom"] = maxf(float(margins["bottom"]),
+					(window.size.y - safe.end.y) * scale)
+	for key in margins.keys():
+		margins[key] = clampf(float(margins[key]), 8.0, 64.0)
+	return margins
 
 
 ## Фон окна — тёмное дерево из процедурного вытянутого шума (§14).

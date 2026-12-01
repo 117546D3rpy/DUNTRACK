@@ -557,6 +557,7 @@ func _on_dictionary_chosen(entry: Dictionary) -> void:
 
 ## Модификатор не добавляется отдельным предметом: сначала выбираем основу.
 func _start_modifier(entry: Dictionary) -> void:
+	_maybe_show_modifier_hint()
 	_pending_modifier = ItemInstance.modifier_of(entry).duplicate(true)
 	_pending_source = entry
 	_pending_label.text = "Выберите основу для «%s»:" % str(entry.get("name", ""))
@@ -565,6 +566,25 @@ func _start_modifier(entry: Dictionary) -> void:
 	_search_edit.text = ""
 	_search_edit.grab_focus()
 	_update_suggestions("")
+
+
+## При первом выборе улучшения — короткое окно-объяснение (v1.8).
+func _maybe_show_modifier_hint() -> void:
+	if not App.take_modifier_hint():
+		return
+	var dialog := AcceptDialog.new()
+	dialog.title = "Улучшения предметов"
+	dialog.dialog_text = \
+			"«Оружие +1», «Доспех +2», «Жестокое оружие» и подобные — это улучшения, " \
+			+ "а не отдельные предметы.\n\nСейчас нужно выбрать основу: название " \
+			+ "и бонусы сольются с ней в один предмет, например «Кинжал +1» " \
+			+ "или «Жестокая рапира». Улучшение останется в словаре, и его можно " \
+			+ "применить снова."
+	dialog.ok_button_text = "Ок"
+	add_child(dialog)
+	dialog.theme = get_theme()
+	dialog.confirmed.connect(func() -> void: dialog.queue_free())
+	dialog.popup_centered()
 
 
 func _cancel_modifier() -> void:

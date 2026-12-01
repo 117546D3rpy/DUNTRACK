@@ -149,11 +149,11 @@ func _build() -> void:
 	_attune_label = attune_row["value"]
 	rules_column.add_child(attune_row["row"])
 
-	# Магическая характеристика
+	# Заклинательная характеристика
 	var cast_panel := _make_panel()
 	column.add_child(cast_panel)
 	var cast_column := _panel_column(cast_panel)
-	cast_column.add_child(_title("Магическая характеристика"))
+	cast_column.add_child(_title("Заклинательная характеристика"))
 	var cast_grid := GridContainer.new()
 	cast_grid.columns = 4
 	cast_grid.add_theme_constant_override("h_separation", 4)
