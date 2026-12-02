@@ -16,6 +16,8 @@ var _temp_units_rail: TrackerRail
 
 var _hit_dice_box: HBoxContainer
 var _hit_dice_rails: Dictionary = {}
+var _hp_rails_row: HBoxContainer
+var _temp_rails_row: HBoxContainer
 ## Контейнер блоков здоровья: HP, временные хиты и кости.
 var _health_flow: HFlowContainer
 var _health_frames: Array[Control] = []
@@ -140,7 +142,7 @@ func _build_health(parent: VBoxContainer) -> void:
 
 	## Перенос строк: на крупной толщине рельс блоки не помещаются в ширину.
 	var row := HFlowContainer.new()
-	row.add_theme_constant_override("h_separation", 4)
+	row.add_theme_constant_override("h_separation", App.rail_spacing)
 	row.add_theme_constant_override("v_separation", 8)
 	row.alignment = FlowContainer.ALIGNMENT_CENTER
 	column.add_child(row)
@@ -157,8 +159,9 @@ func _build_health(parent: VBoxContainer) -> void:
 
 	var rails_row := HBoxContainer.new()
 	rails_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	rails_row.add_theme_constant_override("separation", 4)
+	rails_row.add_theme_constant_override("separation", App.rail_spacing)
 	current.add_child(rails_row)
+	_hp_rails_row = rails_row
 	for index in 3:
 		var rail := _make_rail(9, 0, HP_STEPS[index])
 		rail.value_changed.connect(_set_hp_digit.bind(index))
@@ -174,8 +177,9 @@ func _build_health(parent: VBoxContainer) -> void:
 	temp_block.add_child(temp_caption)
 	var temp_rails := HBoxContainer.new()
 	temp_rails.alignment = BoxContainer.ALIGNMENT_CENTER
-	temp_rails.add_theme_constant_override("separation", 4)
+	temp_rails.add_theme_constant_override("separation", App.rail_spacing)
 	temp_block.add_child(temp_rails)
+	_temp_rails_row = temp_rails
 	_temp_tens_rail = _make_rail(9, 0, 10)
 	_temp_tens_rail.value_changed.connect(_set_temp_digit.bind(true))
 	temp_rails.add_child(_temp_tens_rail)
@@ -191,7 +195,7 @@ func _build_health(parent: VBoxContainer) -> void:
 	hd_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hd_block.add_child(hd_caption)
 	_hit_dice_box = HBoxContainer.new()
-	_hit_dice_box.add_theme_constant_override("separation", 4)
+	_hit_dice_box.add_theme_constant_override("separation", App.rail_spacing)
 	_hit_dice_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	hd_block.add_child(_hit_dice_box)
 
@@ -302,7 +306,7 @@ func _refresh_hit_dice(character: CharacterState) -> void:
 			if maximum > 10:
 				## Больше десяти — две рельсы, как у здоровья: десятки и единицы.
 				var digit_row := HBoxContainer.new()
-				digit_row.add_theme_constant_override("separation", 4)
+				digit_row.add_theme_constant_override("separation", App.rail_spacing)
 				digit_row.alignment = BoxContainer.ALIGNMENT_CENTER
 				block.add_child(digit_row)
 				var tens := _make_rail(maximum / 10, current / 10, 10)
@@ -426,7 +430,7 @@ func _build_slots(parent: VBoxContainer) -> void:
 	_slots_grid = HFlowContainer.new()
 	_slots_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_slots_grid.alignment = FlowContainer.ALIGNMENT_CENTER
-	_slots_grid.add_theme_constant_override("h_separation", 2)
+	_slots_grid.add_theme_constant_override("h_separation", App.rail_spacing)
 	_slots_grid.add_theme_constant_override("v_separation", 6)
 	column.add_child(_slots_grid)
 
@@ -538,7 +542,7 @@ func _build_stats(parent: VBoxContainer) -> void:
 	## Три шкалы в один ряд при дефолтной толщине: подпись сверху,
 	## шкала под ней.
 	_stats_flow = HFlowContainer.new()
-	_stats_flow.add_theme_constant_override("h_separation", 8)
+	_stats_flow.add_theme_constant_override("h_separation", App.rail_spacing)
 	_stats_flow.add_theme_constant_override("v_separation", 6)
 	_stats_flow.alignment = FlowContainer.ALIGNMENT_CENTER
 	column.add_child(_stats_flow)
@@ -662,8 +666,21 @@ func _all_rails() -> Array:
 	return rails
 
 
-## §6: смена толщины/вибрации перестраивает рельсы немедленно.
+## §6: смена толщины/вибрации/отступа перестраивает рельсы немедленно.
 func _on_settings_changed() -> void:
+	if _health_flow != null:
+		_health_flow.add_theme_constant_override("h_separation", App.rail_spacing)
+	if _hp_rails_row != null:
+		_hp_rails_row.add_theme_constant_override("separation", App.rail_spacing)
+	if _temp_rails_row != null:
+		_temp_rails_row.add_theme_constant_override("separation", App.rail_spacing)
+	if _hit_dice_box != null:
+		_hit_dice_box.add_theme_constant_override("separation", App.rail_spacing)
+	if _slots_grid != null:
+		_slots_grid.add_theme_constant_override("h_separation", App.rail_spacing)
+	if _stats_flow != null:
+		_stats_flow.add_theme_constant_override("h_separation", App.rail_spacing)
+	call_deferred("_fit_health_frames")
 	for rail in _all_rails():
 		if rail is TrackerRail and is_instance_valid(rail):
 			rail.set_thickness(App.rail_thickness)

@@ -28,6 +28,7 @@ var _resource_max_labels: Dictionary = {}
 var _resource_recharge_buttons: Dictionary = {}
 var _reset_dialog: ConfirmationDialog
 var _rail_thickness_label: Label
+var _rail_spacing_label: Label
 var _vibration_label: Label
 var _updating := false
 
@@ -195,10 +196,13 @@ func _build() -> void:
 	column.add_child(app_panel)
 	var app_column := _panel_column(app_panel)
 	app_column.add_child(_title("Настройки приложения"))
-	app_column.add_child(_hint("Толщина рельс 12–48 px; сила вибрации 0–100 с шагом 5 (0 — выключено)."))
+	app_column.add_child(_hint("Толщина рельс 12–48 px; отступ между рельсами 0–16 px; сила вибрации 0–100 с шагом 5 (0 — выключено)."))
 	var thickness_row := _stepper_row("Толщина рельс", _bump_rail_thickness)
 	_rail_thickness_label = thickness_row["value"]
 	app_column.add_child(thickness_row["row"])
+	var spacing_row := _stepper_row("Отступ между рельсами", _bump_rail_spacing)
+	_rail_spacing_label = spacing_row["value"]
+	app_column.add_child(spacing_row["row"])
 	var vibration_row := _stepper_row("Сила вибрации", _bump_vibration)
 	_vibration_label = vibration_row["value"]
 	app_column.add_child(vibration_row["row"])
@@ -250,6 +254,8 @@ func _refresh() -> void:
 	_attune_label.text = str(character.attunement_limit)
 	if _rail_thickness_label != null:
 		_rail_thickness_label.text = str(App.rail_thickness)
+	if _rail_spacing_label != null:
+		_rail_spacing_label.text = str(App.rail_spacing)
 	if _vibration_label != null:
 		_vibration_label.text = _vibration_text(App.vibration)
 	for key in _cast_buttons.keys():
@@ -431,6 +437,10 @@ func _bump_attunement(delta: int) -> void:
 
 func _bump_rail_thickness(delta: int) -> void:
 	App.set_rail_thickness(App.rail_thickness + delta)
+
+
+func _bump_rail_spacing(delta: int) -> void:
+	App.set_rail_spacing(App.rail_spacing + delta)
 
 
 func _bump_vibration(delta: int) -> void:

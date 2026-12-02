@@ -10,6 +10,10 @@ const SAVE_DELAY := 0.5
 const RAIL_THICKNESS_MIN := 12
 const RAIL_THICKNESS_MAX := 48
 const DEFAULT_RAIL_THICKNESS := 28
+## Базовый отступ между рельсами/колонками, px (v1.10).
+const RAIL_SPACING_MIN := 0
+const RAIL_SPACING_MAX := 16
+const DEFAULT_RAIL_SPACING := 4
 ## Сила вибрации v1.9: 0–100 с шагом 5; 40 равно прежней силе 2.
 const VIBRATION_MIN := 0.0
 const VIBRATION_MAX := 100.0
@@ -32,6 +36,8 @@ var custom_items: Array = []
 var save_path: String = SAVE_PATH
 
 var rail_thickness: int = DEFAULT_RAIL_THICKNESS
+## Отступ между рельсами/колонками, px.
+var rail_spacing: int = DEFAULT_RAIL_SPACING
 ## Сила вибрации 0–100 с шагом 5; 0 — выключено.
 var vibration: float = DEFAULT_VIBRATION
 ## Первый запуск (нет сейва): открыть мастера персонажа (v1.8).
@@ -102,6 +108,7 @@ func save_to(path: String) -> bool:
 		"version": SAVE_VERSION,
 		"settings": {
 			"rail_thickness": rail_thickness,
+			"rail_spacing": rail_spacing,
 			"vibration": vibration,
 			"modifier_hint_done": modifier_hint_done,
 		},
@@ -180,12 +187,15 @@ func _migrate_item_weights() -> void:
 ## До v1.9 сила вибрации хранилась в диапазоне 0–5: умножаем на 20.
 func _apply_settings(raw: Variant, save_version: int = SAVE_VERSION) -> void:
 	rail_thickness = DEFAULT_RAIL_THICKNESS
+	rail_spacing = DEFAULT_RAIL_SPACING
 	vibration = DEFAULT_VIBRATION
 	modifier_hint_done = false
 	if not (raw is Dictionary):
 		return
 	rail_thickness = clampi(int(raw.get("rail_thickness", DEFAULT_RAIL_THICKNESS)),
 			RAIL_THICKNESS_MIN, RAIL_THICKNESS_MAX)
+	rail_spacing = clampi(int(raw.get("rail_spacing", DEFAULT_RAIL_SPACING)),
+			RAIL_SPACING_MIN, RAIL_SPACING_MAX)
 	if raw.has("vibration"):
 		var stored := float(raw.get("vibration", DEFAULT_VIBRATION))
 		if save_version < 4:
@@ -214,6 +224,15 @@ func set_rail_thickness(value: int) -> void:
 	if clamped == rail_thickness:
 		return
 	rail_thickness = clamped
+	settings_changed.emit()
+	notify_changed()
+
+
+func set_rail_spacing(value: int) -> void:
+	var clamped := clampi(value, RAIL_SPACING_MIN, RAIL_SPACING_MAX)
+	if clamped == rail_spacing:
+		return
+	rail_spacing = clamped
 	settings_changed.emit()
 	notify_changed()
 

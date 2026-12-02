@@ -36,6 +36,8 @@ var _edit_charges: LineEdit
 var _copy_box: VBoxContainer
 var _copy_search: LineEdit
 var _copy_results: VBoxContainer
+var _edit_magic_level: int = 0
+var _editor_magic_buttons: Dictionary = {}
 
 
 func _ready() -> void:
@@ -99,6 +101,8 @@ func open_edit(item: ItemInstance) -> void:
 	_is_new = false
 	_editor_effects = item.effects.duplicate(true)
 	_editor_category = item.category
+	item.sync_magic_bonus()
+	_edit_magic_level = item.magic_bonus
 	_rebuild()
 
 
@@ -113,6 +117,7 @@ func open_new(initial_name: String) -> void:
 	_is_new = true
 	_editor_effects = ItemInstance.default_effects()
 	_editor_category = "gear"
+	_edit_magic_level = 0
 	_rebuild()
 
 
@@ -173,10 +178,6 @@ func _build_view() -> void:
 	_body.add_child(_text_label(meta, 18, AppTheme.INK_SOFT))
 	if not _item.tags.is_empty():
 		_body.add_child(_tags_row(_item.tags))
-
-	## Вариант +N выбирается прямо в карточке базового предмета (v1.10).
-	if _can_show_magic_variant():
-		_body.add_child(_magic_bonus_row())
 
 	var description := _item.description.strip_edges()
 	if description.is_empty():
@@ -239,56 +240,11 @@ func _build_view() -> void:
 		charge_row.add_child(charge_plus)
 
 	_buttons.add_child(_wide_button("Снять" if _item.equipped else "Экипировать", _toggle_equip))
-	if _item.db_id.is_empty():
-		_buttons.add_child(_wide_button("Изменить", _start_edit))
+	_buttons.add_child(_wide_button("Изменить", _start_edit))
 	var delete_button := _wide_button("Удалить", _delete_item)
 	delete_button.theme_type_variation = "DangerButton"
 	_buttons.add_child(delete_button)
 	_buttons.add_child(_wide_button("Закрыть", _close))
-
-
-func _can_show_magic_variant() -> bool:
-	if not _item.can_select_magic_bonus():
-		return false
-	if _item.magic_bonus > 0 or not _item.base_name.is_empty():
-		return true
-	if _item.db_id.is_empty():
-		return true
-	## Старый сейв: показываем выбор только у базовой записи словаря,
-	## а не у уже собранного именованного предмета.
-	var entry := App.item_db.get_by_id(_item.db_id)
-	if entry.is_empty():
-		return true
-	return str(entry.get("name", "")) == _item.name
-
-
-func _magic_bonus_row() -> VBoxContainer:
-	var block := VBoxContainer.new()
-	block.add_theme_constant_override("separation", 4)
-	block.add_child(_text_label("Улучшение", 18, AppTheme.INK_SOFT))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 4)
-	block.add_child(row)
-	for level in [0, 1, 2, 3]:
-		var button := Button.new()
-		button.text = "—" if level == 0 else "+%d" % level
-		button.toggle_mode = true
-		button.button_pressed = _item.magic_bonus == level
-		button.custom_minimum_size = Vector2(0, 72)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.add_theme_font_size_override("font_size", 20)
-		button.pressed.connect(_set_magic_bonus.bind(level))
-		row.add_child(button)
-	return block
-
-
-func _set_magic_bonus(level: int) -> void:
-	var base_entry: Dictionary = {}
-	if not _item.db_id.is_empty():
-		base_entry = App.item_db.get_by_id(_item.db_id)
-	_item.set_magic_bonus(level, base_entry)
-	App.notify_changed()
-	_rebuild()
 
 
 func _toggle_equip() -> void:
@@ -363,6 +319,9 @@ func _delete_item() -> void:
 func _build_editor() -> void:
 	_scroll.custom_minimum_size = Vector2(0, 680)
 	_body.add_child(_heading("Свой предмет" if _is_new else "Изменить предмет", 26))
+	if not _is_new and not _item.db_id.is_empty():
+		_body.add_child(_text_label("Правки только для этого экземпляра инвентаря.",
+				16, AppTheme.INK_SOFT))
 
 	_edit_name = LineEdit.new()
 	_edit_name.text = _item.name
@@ -430,8 +389,41 @@ func _build_editor() -> void:
 	_copy_results.add_theme_constant_override("separation", 2)
 	_copy_box.add_child(_copy_results)
 
+	## Вариант +N — внизу редактора, перед сохранением.
+	if _item.supports_magic_bonus():
+		_body.add_child(_editor_magic_block())
+
 	_buttons.add_child(_wide_button("Сохранить", _save_editor))
 	_buttons.add_child(_wide_button("Отмена", _close))
+
+
+func _editor_magic_block() -> VBoxContainer:
+	var block := VBoxContainer.new()
+	block.add_theme_constant_override("separation", 4)
+	block.add_child(_field_label("Улучшение"))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	block.add_child(row)
+	_editor_magic_buttons.clear()
+	for level in [0, 1, 2, 3]:
+		var button := Button.new()
+		button.text = "—" if level == 0 else "+%d" % level
+		button.toggle_mode = true
+		button.button_pressed = _edit_magic_level == level
+		button.custom_minimum_size = Vector2(0, 72)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_font_size_override("font_size", 20)
+		button.pressed.connect(_set_editor_magic_level.bind(level))
+		row.add_child(button)
+		_editor_magic_buttons[level] = button
+	return block
+
+
+func _set_editor_magic_level(level: int) -> void:
+	_edit_magic_level = clampi(level, 0, ItemInstance.MAX_MAGIC_BONUS)
+	for key in _editor_magic_buttons.keys():
+		var button: Button = _editor_magic_buttons[key]
+		button.button_pressed = int(key) == _edit_magic_level
 
 
 func _toggle_copy_box() -> void:
@@ -522,10 +514,8 @@ func _save_editor() -> void:
 	_item.effects = effects
 	_item.weight_lb = _parse_number(_edit_weight.text)
 	_item.price_cp = _parse_price(_edit_price.text)
-	## Ручная правка фиксирует текущее состояние как базовое.
-	_item.magic_bonus = 0
-	_item.base_name = ""
-	_item.base_effects = {}
+	if _item.supports_magic_bonus():
+		_item.set_magic_bonus(_edit_magic_level)
 
 	if _is_new:
 		App.add_item(_item)

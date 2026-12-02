@@ -105,7 +105,7 @@ func test_every_modifier_applies_to_a_base() -> bool:
 func test_weapon_plus_applies_attack_and_damage() -> bool:
 	var db := _db()
 	var item := _base(db, "Рапира")
-	item.set_magic_bonus(2, db.find_exact("Рапира"))
+	item.set_magic_bonus(2)
 
 	assert_eq(item.name, "Рапира +2", "бонус вошёл в название")
 	assert_eq(int(item.effects.get("attack_bonus", 0)), 2, "бонус к атаке")
@@ -124,16 +124,15 @@ func test_weapon_plus_applies_attack_and_damage() -> bool:
 func test_higher_bonus_does_not_stack() -> bool:
 	var db := _db()
 	var item := _base(db, "Рапира")
-	var base := db.find_exact("Рапира")
-	item.set_magic_bonus(1, base)
-	item.set_magic_bonus(2, base)
+	item.set_magic_bonus(1)
+	item.set_magic_bonus(2)
 	assert_eq(item.name, "Рапира +2", "новый бонус заменяет, а не суммируется")
 	assert_eq(int(item.effects.get("damage_bonus", 0)), 2, "урон +2")
 
-	item.set_magic_bonus(1, base)
+	item.set_magic_bonus(1)
 	assert_eq(item.name, "Рапира +1", "можно понизить вариант до +1")
 	assert_eq(int(item.effects.get("damage_bonus", 0)), 1, "урон ровно +1")
-	item.set_magic_bonus(0, base)
+	item.set_magic_bonus(0)
 	assert_eq(item.name, "Рапира", "обычный вариант снимает бонус")
 	assert_eq(int(item.effects.get("damage_bonus", 0)), 0, "урон без бонуса")
 	return true
@@ -144,7 +143,7 @@ func test_vicious_prefix_and_stacking() -> bool:
 	var vicious := _modifier(db, "Жестокое оружие")
 
 	var rapier := _base(db, "Рапира")
-	rapier.set_magic_bonus(2, db.find_exact("Рапира"))
+	rapier.set_magic_bonus(2)
 	rapier.apply_modifier(ItemInstance.modifier_of(vicious), vicious)
 	assert_eq(rapier.name, "Жестокая рапира +2", "пример из задачи")
 
@@ -160,7 +159,7 @@ func test_vicious_prefix_and_stacking() -> bool:
 func test_armor_bonus_and_templates() -> bool:
 	var db := _db()
 	var armor := _base(db, "Кольчуга")
-	armor.set_magic_bonus(3, db.find_exact("Кольчуга"))
+	armor.set_magic_bonus(3)
 	assert_eq(armor.name, "Кольчуга +3", "доспех +3")
 	assert_eq(int(armor.effects.get("ac_bonus", 0)), 3, "бонус к КД")
 	assert_true(armor.effects.get("ac_base") != null, "база КД сохранена")
@@ -184,7 +183,7 @@ func test_armor_bonus_and_templates() -> bool:
 	assert_true(chain.attunement, "доспех сопротивления требует настройки")
 
 	var scale := _base(db, "Чешуйчатый")
-	scale.set_magic_bonus(3, db.find_exact("Чешуйчатый"))
+	scale.set_magic_bonus(3)
 	assert_eq(scale.name, "Чешуйчатый доспех +3", "пример из задачи: чешуйчатый доспех +3")
 	return true
 
@@ -193,7 +192,7 @@ func test_focus_bonus_goes_to_spell_attack() -> bool:
 	var db := _db()
 	var staff := _base(db, "Волшебная палочка")
 	assert_true(staff.is_focus(), "палочка — базовый фокус")
-	staff.set_magic_bonus(2, db.find_exact("Волшебная палочка"))
+	staff.set_magic_bonus(2)
 
 	assert_eq(staff.name, "Волшебная палочка +2", "название фокуса")
 	assert_eq(int(staff.effects.get("spell_attack_bonus", 0)), 2, "бонус к атаке заклинанием")
@@ -214,58 +213,82 @@ func test_magic_variants_for_shield_and_focus() -> bool:
 	var db := _db()
 	var shield := _base(db, "Щит")
 	assert_true(shield.can_select_magic_bonus(), "щиту доступен вариант +N")
-	shield.set_magic_bonus(2, db.find_exact("Щит"))
+	shield.set_magic_bonus(2)
 	assert_eq(shield.name, "Щит +2", "название щита")
 	assert_eq(int(shield.effects.get("ac_bonus", 0)), 4, "2 щита + 2 магических")
 
 	var focus := _base(db, "Волшебная палочка")
 	assert_true(focus.can_select_magic_bonus(), "фокусу доступен вариант +N")
-	focus.set_magic_bonus(3, db.find_exact("Волшебная палочка"))
+	focus.set_magic_bonus(3)
 	assert_eq(focus.name, "Волшебная палочка +3", "название фокуса")
 	assert_eq(int(focus.effects.get("spell_attack_bonus", 0)), 3, "атака заклинанием +3")
 
 	var ammo := _base(db, "Стрелы (20)")
 	assert_false(ammo.can_select_magic_bonus(), "боеприпасам вариант в карточке не нужен")
 	var standalone := _base(db, "Жестокое оружие +1")
-	assert_false(standalone.can_select_magic_bonus(),
-			"у самостоятельного предмета с +N нет выбора варианта")
+	assert_true(standalone.can_select_magic_bonus(),
+			"у оружия с «+N» в имени вариант тоже доступен в редакторе")
 	return true
 
 
-func test_item_card_offers_magic_bonus_choice() -> bool:
+func test_item_card_edits_local_copy_and_variant() -> bool:
 	var db := _db()
 	var tree := Engine.get_main_loop() as SceneTree
 	var card: Node = load("res://scenes/item_card.tscn").instantiate()
 	tree.root.add_child(card)
 	var item := _base(db, "Рапира")
 	card.call("open_view", item)
+	var view_buttons: Array = []
+	_collect_buttons(card, view_buttons)
+	var labels: Array = []
+	for button in view_buttons:
+		labels.append(str((button as Button).text))
+	assert_true(labels.has("Изменить"), "у стандартного предмета есть «Изменить»")
+
+	card.call("open_edit", item)
 	var buttons: Array = []
 	_collect_buttons(card, buttons)
 	var plus2: Button = null
-	var labels: Array = []
 	for button in buttons:
-		labels.append(str((button as Button).text))
 		if str((button as Button).text) == "+2":
 			plus2 = button
-	assert_true(labels.has("—"), "есть обычный вариант")
-	assert_true(labels.has("+1") and labels.has("+3"), "есть +1 и +3")
-	assert_not_null(plus2, "в карточке есть кнопка +2")
+	assert_not_null(plus2, "в редакторе есть кнопка +2")
 	if plus2 != null:
 		plus2.pressed.emit()
-		assert_eq(item.name, "Рапира +2", "вариант применён из карточки")
-		assert_eq(int(item.effects.get("attack_bonus", 0)), 2, "атака +2")
-	card.call("_set_magic_bonus", 3)
-	assert_eq(item.name, "Рапира +3", "цепочка +2 → +3 заменяет бонус")
+	card.call("_save_editor")
+	assert_eq(item.name, "Рапира +2", "вариант применён и сохранён")
+	assert_eq(int(item.effects.get("attack_bonus", 0)), 2, "атака +2")
+
+	card.call("open_edit", item)
+	buttons.clear()
+	_collect_buttons(card, buttons)
+	var plus3: Button = null
+	for button in buttons:
+		if str((button as Button).text) == "+3":
+			plus3 = button
+	if plus3 != null:
+		plus3.pressed.emit()
+	card.call("_save_editor")
+	assert_eq(item.name, "Рапира +3", "цепочка +2 → +3 работает из редактора")
 	assert_eq(int(item.effects.get("attack_bonus", 0)), 3, "атака ровно +3")
 
 	var restored := ItemInstance.from_dict(item.to_dict())
 	assert_eq(restored.name, "Рапира +3", "вариант сохраняется в сейве")
 	assert_eq(restored.magic_bonus, 3, "номер варианта сохранён")
-	restored.set_magic_bonus(1, db.find_exact("Рапира"))
+	restored.set_magic_bonus(1)
 	assert_eq(restored.name, "Рапира +1", "цепочка работает и после загрузки")
 	assert_eq(int(restored.effects.get("attack_bonus", 0)), 1, "атака ровно +1")
 
-	card.call("_set_magic_bonus", 0)
+	card.call("open_edit", item)
+	buttons.clear()
+	_collect_buttons(card, buttons)
+	var zero: Button = null
+	for button in buttons:
+		if str((button as Button).text) == "—":
+			zero = button
+	if zero != null:
+		zero.pressed.emit()
+	card.call("_save_editor")
 	assert_eq(item.name, "Рапира", "обычный вариант возвращает базовое имя")
 	assert_eq(int(item.effects.get("attack_bonus", 0)), 0, "атака без бонуса")
 	tree.root.remove_child(card)
@@ -529,6 +552,57 @@ func test_touch_focus_disables_auto_keyboard() -> bool:
 	edit.free()
 	tree.root.remove_child(text)
 	text.free()
+	return true
+
+
+func test_variant_survives_named_improvement() -> bool:
+	var db := _db()
+	var item := _base(db, "Рапира")
+	item.set_magic_bonus(2)
+	var vicious := _modifier(db, "Жестокое оружие")
+	item.apply_modifier(ItemInstance.modifier_of(vicious), vicious)
+	assert_true(item.can_select_magic_bonus(),
+			"после именованного улучшения выбор +N остаётся")
+	item.set_magic_bonus(3)
+	assert_true(item.name.contains("Жесток"), "именованное улучшение в имени сохранено")
+	assert_true(item.name.ends_with("+3"), "номер варианта обновлён")
+	assert_eq(int(item.effects.get("attack_bonus", 0)), 3, "числовой бонус ровно +3")
+
+	var tree := Engine.get_main_loop() as SceneTree
+	var card: Node = load("res://scenes/item_card.tscn").instantiate()
+	tree.root.add_child(card)
+	card.call("open_edit", item)
+	var buttons: Array = []
+	_collect_buttons(card, buttons)
+	var labels: Array = []
+	for button in buttons:
+		labels.append(str((button as Button).text))
+	assert_true(labels.has("+1") and labels.has("+2") and labels.has("+3"),
+			"кнопки +N видны в редакторе после улучшения")
+	tree.root.remove_child(card)
+	card.free()
+	return true
+
+
+func test_standard_item_edit_is_local() -> bool:
+	var db := _db()
+	var item := _base(db, "Рапира")
+	item.set_magic_bonus(2)
+	var tree := Engine.get_main_loop() as SceneTree
+	var card: Node = load("res://scenes/item_card.tscn").instantiate()
+	tree.root.add_child(card)
+	card.call("open_edit", item)
+	var name_edit: LineEdit = card.get("_edit_name")
+	name_edit.text = "Моя рапира"
+	card.call("_save_editor")
+	assert_eq(item.name, "Моя рапира +2", "правка имени сохраняет вариант")
+	assert_eq(int(item.effects.get("attack_bonus", 0)), 2, "бонус не удвоился")
+	assert_false(App.item_db.find_exact("Моя рапира +2").size() > 0,
+			"в словарь правка не попала")
+	assert_false(App.item_db.find_exact("Рапира").is_empty(),
+			"запись словаря не изменилась")
+	tree.root.remove_child(card)
+	card.free()
 	return true
 
 

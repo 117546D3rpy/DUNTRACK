@@ -442,7 +442,7 @@ func test_nine_spell_levels_fit_one_row() -> bool:
 			assert_true(first is Label, "подпись уровня — над рельсой")
 		total += float(grid.get_theme_constant("h_separation") * 8)
 		assert_true(total <= 688.0, "девять уровней ячеек помещаются в один ряд")
-		assert_eq(grid.get_theme_constant("h_separation"), 2, "зазор между ячейками уменьшен")
+		assert_eq(grid.get_theme_constant("h_separation"), 4, "зазор между ячейками из настроек")
 	var slots_panel: PanelContainer = page.get("_slots_panel")
 	var concentration: HorizontalRail = page.get("_concentration_bar")
 	assert_not_null(concentration, "шкала концентрации создана")
@@ -481,4 +481,37 @@ func test_hit_die_above_ten_uses_tens_and_units() -> bool:
 	tree.root.remove_child(page)
 	page.free()
 	App.character = saved_character
+	return true
+
+
+func test_rail_values_inside_and_spacing_setting() -> bool:
+	assert_true(is_equal_approx(TrackerRail.rail_width(28.0, true), 36.0),
+			"цифры внутри рельсы: отдельной колонки справа нет")
+	assert_true(TrackerRail.number_font_size(28.0) <= 18,
+			"цифры помещаются в лунку")
+
+	var app: Node = load("res://scripts/autoload/app.gd").new()
+	app.character = CharacterState.new()
+	app.inventory = InventoryState.new()
+	assert_eq(app.rail_spacing, 4, "отступ между рельсами по умолчанию")
+	app.set_rail_spacing(7)
+	assert_eq(app.rail_spacing, 7, "отступ применяется")
+	app.set_rail_spacing(99)
+	assert_eq(app.rail_spacing, 16, "отступ клампится сверху")
+	app.set_rail_spacing(-3)
+	assert_eq(app.rail_spacing, 0, "отступ клампится снизу")
+
+	var path := "user://test_v19_spacing.json"
+	app.rail_spacing = 9
+	assert_true(app.save_to(path), "настройка сохранена")
+	var loaded: Node = load("res://scripts/autoload/app.gd").new()
+	loaded.character = CharacterState.new()
+	loaded.inventory = InventoryState.new()
+	assert_true(loaded.load_game(path), "настройка прочитана")
+	assert_eq(loaded.rail_spacing, 9, "отступ восстановлен из сейва")
+	var directory := DirAccess.open("user://")
+	if directory != null and directory.file_exists("test_v19_spacing.json"):
+		directory.remove("test_v19_spacing.json")
+	app.free()
+	loaded.free()
 	return true

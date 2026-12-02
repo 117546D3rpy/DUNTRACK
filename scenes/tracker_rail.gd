@@ -13,7 +13,6 @@ const MIN_THICKNESS := 8.0
 const MAX_THICKNESS := 64.0
 ## Оставлено для чистой snap_value (совместимость с тапами старого вида).
 const PAD_VERTICAL := 20.0
-const NUMBER_GAP := 2.0
 const SIDE_PADDING := 4.0
 
 const TRACK_COLOR := Color(0.796, 0.718, 0.549)
@@ -101,15 +100,13 @@ static func ball_radius(thickness: float) -> float:
 
 
 static func number_font_size(thickness: float) -> int:
-	return clampi(roundi(maxf(MIN_THICKNESS, thickness) * 0.62), 11, 24)
+	return clampi(roundi(maxf(MIN_THICKNESS, thickness) * 0.5), 9, 18)
 
 
-static func rail_width(thickness: float, with_numbers: bool) -> float:
+## Цифры лунок рисуются внутри рельсы, отдельной колонки справа нет.
+static func rail_width(thickness: float, _with_numbers: bool) -> float:
 	var safe := maxf(MIN_THICKNESS, thickness)
-	if not with_numbers:
-		return safe + SIDE_PADDING * 2.0
-	var number_width := float(number_font_size(safe)) * 2.0
-	return SIDE_PADDING * 2.0 + safe + NUMBER_GAP + number_width
+	return safe + SIDE_PADDING * 2.0
 
 
 ## Значение, к которому прилипает шарик при координате local_y (тап).
@@ -232,11 +229,6 @@ func _draw() -> void:
 		if pocket == value:
 			draw_circle(center, pocket_radius + 1.0, POCKET_ACTIVE, true, -1.0, true)
 		draw_circle(center, pocket_radius, POCKET_COLOR, true, -1.0, true)
-		if show_numbers:
-			var text_position := Vector2(track_x + thickness * 0.5 + NUMBER_GAP,
-					center.y + number_size * 0.36)
-			draw_string(font, text_position, pocket_label(pocket, step),
-					HORIZONTAL_ALIGNMENT_LEFT, -1.0, number_size, NUMBER_COLOR)
 
 	var ball_center := Vector2(track_x, pocket_y(value, max_value, height, thickness))
 	draw_circle(ball_center, ball_radius, BALL_RIM, true, -1.0, true)
@@ -244,11 +236,20 @@ func _draw() -> void:
 	draw_circle(ball_center + Vector2(-ball_radius * 0.3, -ball_radius * 0.3),
 			ball_radius * 0.34, BALL_SHINE, true, -1.0, true)
 
+	## Значения — внутри лунок; текущее значение видно поверх шарика.
+	if show_numbers:
+		for pocket in max_value + 1:
+			var center := Vector2(track_x, pocket_y(pocket, max_value, height, thickness))
+			var text := pocket_label(pocket, step)
+			var text_width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT,
+					-1.0, number_size).x
+			draw_string(font,
+					Vector2(center.x - text_width * 0.5, center.y + number_size * 0.36),
+					text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, number_size, NUMBER_COLOR)
+
 
 func _track_center_x() -> float:
-	if show_numbers:
-		return SIDE_PADDING + float(rail_thickness) * 0.5
-	return size.x * 0.5
+	return SIDE_PADDING + float(rail_thickness) * 0.5
 
 
 func _apply_geometry() -> void:

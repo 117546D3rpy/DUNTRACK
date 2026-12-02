@@ -25,10 +25,7 @@ var focus: bool = false
 var tags: Array = []
 var effects: Dictionary = {}
 ## Магический вариант +N (v1.10): 0 — обычный, 1–3 — улучшенный.
-## base_* хранят исходные имя/эффекты, чтобы при смене варианта не суммировать.
 var magic_bonus: int = 0
-var base_name: String = ""
-var base_effects: Dictionary = {}
 
 const MAX_MAGIC_BONUS := 3
 
@@ -151,10 +148,7 @@ static func from_dict(data: Dictionary) -> ItemInstance:
 	item.equipped = bool(data.get("equipped", false))
 	item.effects = _merged_effects(data.get("effects", {}))
 	item.magic_bonus = clampi(int(data.get("magic_bonus", 0)), 0, MAX_MAGIC_BONUS)
-	item.base_name = str(data.get("base_name", ""))
-	var raw_base: Variant = data.get("base_effects")
-	if raw_base is Dictionary and not (raw_base as Dictionary).is_empty():
-		item.base_effects = _merged_effects(raw_base)
+	item.sync_magic_bonus()
 	## Миграция: предмет из словаря был добавлен старой версией как одна запись
 	## «Стрелы (20)». Разбираем упаковку так же, как при новом добавлении.
 	if item.count == 1 and not item.db_id.is_empty():
@@ -206,8 +200,6 @@ func to_dict() -> Dictionary:
 		"tags": tags.duplicate(),
 		"effects": effects.duplicate(true),
 		"magic_bonus": magic_bonus,
-		"base_name": base_name,
-		"base_effects": base_effects.duplicate(true),
 	}
 
 
@@ -275,86 +267,109 @@ func copy_params_from(db_item: Dictionary) -> void:
 	tags = _string_list(db_item.get("tags"))
 	effects = _merged_effects(db_item.get("effects", {}))
 	magic_bonus = 0
-	base_name = ""
-	base_effects = {}
 
 
 # --- Магический вариант +N (v1.10) -----------------------------------------
 
 ## Поддерживает ли предмет выбор «+1 / +2 / +3».
+func magic_bonus_target() -> String:
+	if category == "ammo":
+		return ""
+	if focus:
+		return "focus"
+	if category == "shield":
+		return "shield"
+	if category == "armor" or effects.get("ac_base") != null:
+		return "armor"
+	if category == "weapon" or is_weapon():
+		return "weapon"
+	return ""
+
+
 func supports_magic_bonus() -> bool:
-	if category in ["weapon", "armor", "shield"]:
-		return true
-	return focus
+	return not magic_bonus_target().is_empty()
 
 
-## Можно ли менять вариант: обычный предмет, свой предмет или уже выбранный +N.
-## Именованные улучшения/старые «+N»-предметы сюда не попадают.
+## Вариант +N доступен всем базовым категориям и фокусам, в том числе
+## после именованного улучшения.
 func can_select_magic_bonus() -> bool:
-	if not supports_magic_bonus():
-		return false
-	if magic_bonus > 0:
-		return not base_name.is_empty() and name == _variant_name(base_name, magic_bonus)
-	if bonus_from_name(name) > 0:
-		return false
-	return base_name.is_empty() or name == base_name
+	return supports_magic_bonus()
+
+
+## Привести magic_bonus к числу из имени (после загрузки/именованного улучшения).
+func sync_magic_bonus() -> void:
+	magic_bonus = numeric_bonus_in_name(name) if supports_magic_bonus() else 0
+
+
+static func numeric_bonus_in_name(value: String) -> int:
+	for part in value.split(" ", false):
+		var token := part.strip_edges().trim_prefix("(").trim_suffix(")")
+		if not token.begins_with("+"):
+			continue
+		var number_text := token.substr(1)
+		if number_text.is_valid_int():
+			var number := number_text.to_int()
+			if number >= 1 and number <= MAX_MAGIC_BONUS:
+				return number
+	return 0
 
 
 static func bonus_from_name(value: String) -> int:
-	var trimmed := value.strip_edges()
-	var plus := trimmed.rfind(" +")
-	if plus < 0:
-		return 0
-	var tail := trimmed.substr(plus + 2).strip_edges()
-	if not tail.is_valid_int():
-		return 0
-	return clampi(tail.to_int(), 0, MAX_MAGIC_BONUS)
+	return numeric_bonus_in_name(value)
+
+
+## Убрать существующий «+N» из имени, сохранив метку в скобках.
+static func _strip_numeric_variant(value: String) -> String:
+	var parts := value.split(" ", false)
+	var kept: Array = []
+	var removed := false
+	for part in parts:
+		if not removed and part.begins_with("+") and part.substr(1).is_valid_int():
+			removed = true
+			continue
+		kept.append(part)
+	return " ".join(kept)
 
 
 static func _variant_name(value: String, level: int) -> String:
-	var core := _strip_bonus_suffix(value)
+	var core := _strip_numeric_variant(value)
 	if level <= 0:
 		return core
-	return core + " +%d" % clampi(level, 0, MAX_MAGIC_BONUS)
+	var suffix := " +%d" % clampi(level, 0, MAX_MAGIC_BONUS)
+	if core.ends_with(")"):
+		var bracket := core.rfind(" (")
+		if bracket > 0:
+			return core.substr(0, bracket) + suffix + core.substr(bracket)
+	return core + suffix
 
 
-## Выбрать вариант +N. При смене варианта берётся исходное имя/эффекты,
-## поэтому +1 → +2 → +3 заменяет бонус, а не суммирует.
-func set_magic_bonus(level: int, base_entry: Dictionary = {}) -> void:
+## Выбрать вариант +N. Бонус накладывается слоем поверх текущих эффектов:
+## +1 → +2 прибавляет ровно 1, +2 → +1 снимает 1, «—» убирает бонус.
+## Именованные улучшения в имени и эффектах сохраняются.
+func set_magic_bonus(level: int) -> void:
 	var next := clampi(level, 0, MAX_MAGIC_BONUS)
-	if next == magic_bonus:
+	var delta := next - magic_bonus
+	var target := magic_bonus_target()
+	if delta == 0:
+		## Имя могли переписать вручную — возвращаем суффикс варианта.
+		if magic_bonus > 0:
+			var same_core := _strip_numeric_variant(name)
+			if target == "armor" and same_core.to_lower() in ARMOR_ADJECTIVES:
+				same_core += " доспех"
+			name = _variant_name(same_core, magic_bonus)
 		return
-	if base_name.is_empty():
-		if not base_entry.is_empty():
-			base_name = _normalized_base_name(str(base_entry.get("name", name)))
-			base_effects = _merged_effects(base_entry.get("effects", {}))
-		else:
-			base_name = _normalized_base_name(name)
-			base_effects = effects.duplicate(true)
-	var restore_name := base_name if not base_name.is_empty() else name
-	var restore_effects: Dictionary = base_effects.duplicate(true) \
-			if not base_effects.is_empty() else effects.duplicate(true)
 	magic_bonus = next
-	name = restore_name
-	effects = restore_effects
-	if next <= 0:
-		return
-	name = _variant_name(restore_name, next)
-	if category == "weapon":
-		effects["attack_bonus"] = int(effects.get("attack_bonus", 0)) + next
-		effects["damage_bonus"] = int(effects.get("damage_bonus", 0)) + next
-	elif category in ["armor", "shield"]:
-		effects["ac_bonus"] = int(effects.get("ac_bonus", 0)) + next
-	if focus:
-		effects["spell_attack_bonus"] = int(effects.get("spell_attack_bonus", 0)) + next
-
-
-## «Чешуйчатый» — прилагательное; в варианте пишем «Чешуйчатый доспех +N».
-func _normalized_base_name(value: String) -> String:
-	var base := value.strip_edges()
-	if category == "armor" and base.to_lower() in ARMOR_ADJECTIVES:
-		base += " доспех"
-	return base
+	var core := _strip_numeric_variant(name)
+	if target == "armor" and core.to_lower() in ARMOR_ADJECTIVES:
+		core += " доспех"
+	name = _variant_name(core, next)
+	if target == "weapon":
+		effects["attack_bonus"] = int(effects.get("attack_bonus", 0)) + delta
+		effects["damage_bonus"] = int(effects.get("damage_bonus", 0)) + delta
+	elif target == "armor" or target == "shield":
+		effects["ac_bonus"] = int(effects.get("ac_bonus", 0)) + delta
+	elif target == "focus":
+		effects["spell_attack_bonus"] = int(effects.get("spell_attack_bonus", 0)) + delta
 
 
 # --- Модификаторы «+N» и «жестокое оружие» (v1.5) ---------------------------
