@@ -731,7 +731,6 @@ func _on_row_input(event: InputEvent, item_id: String, row: Control) -> void:
 		else:
 			_finish_press()
 	elif event is InputEventScreenDrag:
-		_track_pointer(row.get_global_transform() * event.position)
 		_drag_motion(event.relative)
 		## Перетаскивание строки не должно одновременно листать список.
 		if _dragging:
@@ -749,6 +748,26 @@ func _on_row_input(event: InputEvent, item_id: String, row: Control) -> void:
 			_drag_motion(event.relative)
 		if _dragging:
 			row.accept_event()
+
+
+func _input(event: InputEvent) -> void:
+	## Пока тянем строку, позицию пальца ловим на уровне страницы:
+	## строка может перестать получать drag у края экрана.
+	if not _dragging:
+		return
+	if event is InputEventScreenDrag:
+		_track_pointer((event as InputEventScreenDrag).position)
+	elif event is InputEventMouseMotion:
+		_track_pointer(get_global_mouse_position())
+	elif event is InputEventScreenTouch:
+		if not (event as InputEventScreenTouch).pressed:
+			_track_pointer((event as InputEventScreenTouch).position)
+			_finish_press()
+	elif event is InputEventMouseButton:
+		var button := event as InputEventMouseButton
+		if button.button_index == MOUSE_BUTTON_LEFT and not button.pressed:
+			_track_pointer(get_global_mouse_position())
+			_finish_press()
 
 
 func _track_pointer(global_position: Vector2) -> void:
@@ -863,9 +882,11 @@ func _reset_press() -> void:
 
 
 func _is_delete_hover() -> bool:
-	## Призрак прижат к экрану, поэтому удаление — по пальцу у самого края.
+	## Призрак прижат к экрану, поэтому удаление — по пальцу в зоне у края.
+	## Зона в долях экрана, а не 8 «мёртвых» пикселей: на телефоне до самого
+	## края палец часто не достаёт из-за жестов системы и скруглений.
 	var rect := get_viewport_rect()
-	var edge := 8.0
+	var edge := maxf(32.0, rect.size.x * 0.09)
 	return _pointer_global.x <= rect.position.x + edge \
 			or _pointer_global.x >= rect.end.x - edge
 

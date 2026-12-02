@@ -319,3 +319,21 @@ func test_coin_weight_can_be_disabled() -> bool:
 			"без массы монеты ничего не весят")
 	inventory.money["cp"] = 0
 	return true
+
+
+func test_delete_edge_zone_is_forgiving() -> bool:
+	var saved_inventory := App.inventory
+	App.inventory = InventoryState.new()
+	var tree := Engine.get_main_loop() as SceneTree
+	var page: Node = load("res://scenes/inventory_page.tscn").instantiate()
+	tree.root.add_child(page)
+	page.set("_pointer_global", Vector2(40.0, 400.0))
+	assert_true(bool(page.call("_is_delete_hover")),
+			"палец в зоне у левого края — удаление")
+	page.set("_pointer_global", Vector2(220.0, 400.0))
+	assert_false(bool(page.call("_is_delete_hover")),
+			"середина экрана — не удаление")
+	tree.root.remove_child(page)
+	page.free()
+	App.inventory = saved_inventory
+	return true
