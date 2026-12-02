@@ -27,9 +27,22 @@ var _resource_name_edits: Dictionary = {}
 var _resource_max_labels: Dictionary = {}
 var _resource_recharge_buttons: Dictionary = {}
 var _reset_dialog: ConfirmationDialog
+var _profile_select: OptionButton
+var _profile_ids: Array = []
+var _profile_block: VBoxContainer
+var _profile_row: HBoxContainer
+var _create_profile_button: Button
+var _create_profile_row: HBoxContainer
+var _cancel_new_profile_button: Button
+var _add_profile_button: Button
+var _delete_profile_button: Button
+var _delete_profile_dialog: ConfirmationDialog
+var _creating_new := false
+var _new_profile_name := ""
 var _rail_thickness_label: Label
 var _rail_spacing_label: Label
 var _vibration_label: Label
+var _coins_weight_check: CheckButton
 var _updating := false
 
 const THIRD_CASTER_ROWS := [
@@ -67,11 +80,64 @@ func _build() -> void:
 	var character_column := _panel_column(character_panel)
 	character_column.add_child(_title("Персонаж"))
 	_name_edit = LineEdit.new()
-	_name_edit.placeholder_text = "Имя персонажа"
+	_name_edit.placeholder_text = "Имя"
 	_name_edit.custom_minimum_size = Vector2(0, 88)
 	_name_edit.add_theme_font_size_override("font_size", 20)
+	_profile_block = VBoxContainer.new()
+	_profile_block.add_theme_constant_override("separation", 6)
+	character_column.add_child(_profile_block)
 	_name_edit.text_changed.connect(_on_name_changed)
-	character_column.add_child(_name_edit)
+	_profile_block.add_child(_name_edit)
+
+	## Конфигурации персонажей: переключение и добавление (v1.11).
+	var profile_row := HBoxContainer.new()
+	_profile_row = profile_row
+	profile_row.add_theme_constant_override("separation", 6)
+	_profile_block.add_child(profile_row)
+	_profile_select = OptionButton.new()
+	_profile_select.custom_minimum_size = Vector2(0, 88)
+	_profile_select.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_profile_select.add_theme_font_size_override("font_size", 18)
+	_profile_select.item_selected.connect(_on_profile_selected)
+	profile_row.add_child(_profile_select)
+	var add_profile := Button.new()
+	add_profile.text = "+"
+	add_profile.tooltip_text = "Добавить персонажа"
+	add_profile.custom_minimum_size = Vector2(88, 88)
+	add_profile.add_theme_font_size_override("font_size", 26)
+	add_profile.pressed.connect(_start_new_profile)
+	profile_row.add_child(add_profile)
+	_add_profile_button = add_profile
+
+	_delete_profile_button = Button.new()
+	_delete_profile_button.text = "Удалить"
+	_delete_profile_button.tooltip_text = "Удалить выбранную конфигурацию"
+	_delete_profile_button.custom_minimum_size = Vector2(112, 88)
+	_delete_profile_button.add_theme_font_size_override("font_size", 16)
+	_delete_profile_button.theme_type_variation = "DangerButton"
+	_delete_profile_button.pressed.connect(_confirm_delete_profile)
+	profile_row.add_child(_delete_profile_button)
+
+	## Пока персонаж не создан или вводится имя нового — кнопки создания.
+	_create_profile_row = HBoxContainer.new()
+	_create_profile_row.add_theme_constant_override("separation", 6)
+	character_column.add_child(_create_profile_row)
+	_create_profile_button = Button.new()
+	_create_profile_button.text = "Создать персонажа"
+	_create_profile_button.custom_minimum_size = Vector2(0, 88)
+	_create_profile_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_create_profile_button.add_theme_font_size_override("font_size", 20)
+	_create_profile_button.visible = false
+	_create_profile_button.pressed.connect(_on_create_profile)
+	_create_profile_row.add_child(_create_profile_button)
+
+	_cancel_new_profile_button = Button.new()
+	_cancel_new_profile_button.text = "Отмена"
+	_cancel_new_profile_button.custom_minimum_size = Vector2(120, 88)
+	_cancel_new_profile_button.add_theme_font_size_override("font_size", 18)
+	_cancel_new_profile_button.visible = false
+	_cancel_new_profile_button.pressed.connect(_cancel_new_profile)
+	_create_profile_row.add_child(_cancel_new_profile_button)
 
 	## Здоровье — почти в самом начале, чтобы его не упустили (v1.9).
 	var hp_row := _stepper_row("Максимум HP", _bump_hp)
@@ -83,7 +149,6 @@ func _build() -> void:
 	column.add_child(classes_panel)
 	var classes_column := _panel_column(classes_panel)
 	classes_column.add_child(_title("Классы"))
-	classes_column.add_child(_hint("Уровень 0 — класс не взят."))
 	_total_level_label = _title("")
 	classes_column.add_child(_total_level_label)
 	for class_id in Rules.classes_order():
@@ -93,7 +158,7 @@ func _build() -> void:
 		classes_column.add_child(built["row"])
 
 	# Подклассы-кастеры (v1.2, §8.3): вклад floor(суммы / 3) в уровень заклинателя.
-	classes_column.add_child(_hint("Подклассы-кастеры: уровень заклинателя +1 за каждые 3 уровня."))
+	classes_column.add_child(_hint("Сначала возьмите уровни класса — только после этого можно брать уровни подкласса здесь."))
 	for entry in THIRD_CASTER_ROWS:
 		var subclass_id := str(entry["key"])
 		var built := _stepper_row(str(entry["label"]), func(delta: int) -> void:
@@ -196,7 +261,7 @@ func _build() -> void:
 	column.add_child(app_panel)
 	var app_column := _panel_column(app_panel)
 	app_column.add_child(_title("Настройки приложения"))
-	app_column.add_child(_hint("Толщина рельс 12–48 px; отступ между рельсами 0–16 px; сила вибрации 0–100 с шагом 5 (0 — выключено)."))
+	app_column.add_child(_hint("Толщина рельс 12–48 px; отступ между рельсами 0–48 px; сила вибрации 0–100 с шагом 5 (0 — выключено)."))
 	var thickness_row := _stepper_row("Толщина рельс", _bump_rail_thickness)
 	_rail_thickness_label = thickness_row["value"]
 	app_column.add_child(thickness_row["row"])
@@ -206,6 +271,13 @@ func _build() -> void:
 	var vibration_row := _stepper_row("Сила вибрации", _bump_vibration)
 	_vibration_label = vibration_row["value"]
 	app_column.add_child(vibration_row["row"])
+	_coins_weight_check = CheckButton.new()
+	_coins_weight_check.text = "У монет есть масса"
+	_coins_weight_check.custom_minimum_size = Vector2(0, 88)
+	_coins_weight_check.add_theme_font_size_override("font_size", 18)
+	_coins_weight_check.toggled.connect(func(value: bool) -> void:
+		App.set_coins_have_weight(value))
+	app_column.add_child(_coins_weight_check)
 
 	_reset_dialog = ConfirmationDialog.new()
 	_reset_dialog.title = "Сбросить всё"
@@ -217,14 +289,34 @@ func _build() -> void:
 	_reset_dialog.theme = get_theme()
 	DialogFit.configure(_reset_dialog)
 
+	_delete_profile_dialog = ConfirmationDialog.new()
+	_delete_profile_dialog.title = "Удалить персонажа"
+	_delete_profile_dialog.ok_button_text = "Удалить"
+	_delete_profile_dialog.cancel_button_text = "Отмена"
+	_delete_profile_dialog.confirmed.connect(func() -> void:
+		App.delete_profile(App.active_profile_id))
+	add_child(_delete_profile_dialog)
+	_delete_profile_dialog.theme = get_theme()
+	DialogFit.configure(_delete_profile_dialog)
+
 
 func _refresh() -> void:
 	if App.character == null:
 		return
 	_updating = true
+	## Поле имени — только при создании; после создания остаётся список.
+	var show_name := not App.character_started or _creating_new
+	_name_edit.visible = show_name
+	_profile_row.visible = App.character_started and not _creating_new
+	_create_profile_row.visible = show_name
+	_create_profile_button.visible = show_name
+	_cancel_new_profile_button.visible = _creating_new
+	_delete_profile_button.visible = App.character_started and not _creating_new
+	_refresh_profiles()
 	var character: CharacterState = App.character
-	if not _name_edit.has_focus():
+	if not _creating_new and not _name_edit.has_focus():
 		_name_edit.text = character.char_name
+	_create_profile_button.disabled = character_name_is_empty()
 	for class_id in _class_labels.keys():
 		var label: Label = _class_labels[class_id]
 		label.text = str(character.class_level(class_id))
@@ -258,6 +350,8 @@ func _refresh() -> void:
 		_rail_spacing_label.text = str(App.rail_spacing)
 	if _vibration_label != null:
 		_vibration_label.text = _vibration_text(App.vibration)
+	if _coins_weight_check != null:
+		_coins_weight_check.set_pressed_no_signal(App.coins_have_weight)
 	for key in _cast_buttons.keys():
 		var button: Button = _cast_buttons[key]
 		button.button_pressed = character.cast_stat == key
@@ -385,11 +479,86 @@ func _stepper_row(title: String, on_delta: Callable, with_suffix: bool = false) 
 	return {"row": row, "value": value, "suffix": suffix}
 
 
+func _refresh_profiles() -> void:
+	if _profile_select == null:
+		return
+	var items: Array = App.profile_list()
+	var ids: Array = []
+	for entry in items:
+		ids.append(str(entry.get("id", "")))
+	if ids != _profile_ids:
+		_profile_ids = ids
+		_profile_select.clear()
+		for entry in items:
+			_profile_select.add_item(str(entry.get("name", "")))
+	else:
+		for index in mini(items.size(), _profile_select.item_count):
+			var wanted := str(items[index].get("name", ""))
+			if _profile_select.get_item_text(index) != wanted:
+				_profile_select.set_item_text(index, wanted)
+	var active_index := _profile_ids.find(App.active_profile_id)
+	if active_index >= 0 and _profile_select.selected != active_index:
+		_profile_select.select(active_index)
+
+
+func _on_profile_selected(index: int) -> void:
+	if _updating or index < 0 or index >= _profile_ids.size():
+		return
+	_creating_new = false
+	App.switch_profile(str(_profile_ids[index]))
+
+
+## «+» не создаёт профиль сразу: сначала просим имя.
+func _start_new_profile() -> void:
+	_creating_new = true
+	_new_profile_name = ""
+	_name_edit.text = ""
+	_refresh()
+	if _name_edit.is_visible_in_tree():
+		_name_edit.grab_focus()
+
+
+func _cancel_new_profile() -> void:
+	_creating_new = false
+	_new_profile_name = ""
+	_name_edit.text = App.character.char_name
+	_refresh()
+
+
+func _confirm_delete_profile() -> void:
+	var profile_name := App.active_profile_name()
+	_delete_profile_dialog.dialog_text = \
+			"Удалить конфигурацию «%s»? Её персонаж, инвентарь и своя библиотека предметов будут удалены." % profile_name
+	DialogFit.popup(_delete_profile_dialog, self)
+
+
+func _on_create_profile() -> void:
+	var profile_name := _name_edit.text.strip_edges()
+	if profile_name.is_empty():
+		return
+	if _creating_new:
+		App.add_named_profile(profile_name)
+		_creating_new = false
+	else:
+		App.rename_active_profile(profile_name)
+		App.start_character()
+	_refresh()
+
+
+func character_name_is_empty() -> bool:
+	return _name_edit == null or _name_edit.text.strip_edges().is_empty()
+
+
 func _on_name_changed(text: String) -> void:
 	if _updating:
 		return
-	App.character.char_name = text
-	App.notify_changed()
+	if _creating_new:
+		## Имя новой конфигурации применится только по кнопке «Создать».
+		_new_profile_name = text
+		_create_profile_button.disabled = text.strip_edges().is_empty()
+		return
+	## Имя персонажа — это и название конфигурации-сохранения.
+	App.rename_active_profile(text)
 
 
 func _on_carry_changed(text: String) -> void:

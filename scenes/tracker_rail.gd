@@ -22,6 +22,10 @@ const NUMBER_COLOR := Color(0.353, 0.275, 0.196)
 const BALL_RIM := Color(0.494, 0.506, 0.514)
 const BALL_BODY := Color(0.769, 0.776, 0.780)
 const BALL_SHINE := Color(0.973, 0.976, 0.976)
+## Шарик из красной меди — для магии договора.
+const COPPER_RIM := Color(0.588, 0.271, 0.173)
+const COPPER_BODY := Color(0.804, 0.427, 0.290)
+const COPPER_SHINE := Color(0.949, 0.706, 0.549)
 
 var max_value: int = 9
 var value: int = 0
@@ -32,6 +36,8 @@ var step: int = 1
 var rail_thickness: int = DEFAULT_THICKNESS
 ## Сила вибрации 0–100 с шагом 5; 0 — выключено, на десктопе вызов и так no-op.
 var vibration_strength: float = 40.0
+## Шарик из красной меди (магия договора) вместо стального.
+var copper_ball := false
 
 var _dragging := false
 
@@ -230,15 +236,10 @@ func _draw() -> void:
 			draw_circle(center, pocket_radius + 1.0, POCKET_ACTIVE, true, -1.0, true)
 		draw_circle(center, pocket_radius, POCKET_COLOR, true, -1.0, true)
 
-	var ball_center := Vector2(track_x, pocket_y(value, max_value, height, thickness))
-	draw_circle(ball_center, ball_radius, BALL_RIM, true, -1.0, true)
-	draw_circle(ball_center, ball_radius - maxf(1.0, thickness * 0.06), BALL_BODY, true, -1.0, true)
-	draw_circle(ball_center + Vector2(-ball_radius * 0.3, -ball_radius * 0.3),
-			ball_radius * 0.34, BALL_SHINE, true, -1.0, true)
-
-	## Значения — внутри лунок; текущее значение видно поверх шарика.
+	## Значения — внутри лунок и ПОД шариком (рисуются раньше него).
+	## Нулевую лунку не подписываем.
 	if show_numbers:
-		for pocket in max_value + 1:
+		for pocket in range(1, max_value + 1):
 			var center := Vector2(track_x, pocket_y(pocket, max_value, height, thickness))
 			var text := pocket_label(pocket, step)
 			var text_width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT,
@@ -246,6 +247,15 @@ func _draw() -> void:
 			draw_string(font,
 					Vector2(center.x - text_width * 0.5, center.y + number_size * 0.36),
 					text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, number_size, NUMBER_COLOR)
+
+	var ball_center := Vector2(track_x, pocket_y(value, max_value, height, thickness))
+	var rim_color := COPPER_RIM if copper_ball else BALL_RIM
+	var body_color := COPPER_BODY if copper_ball else BALL_BODY
+	var shine_color := COPPER_SHINE if copper_ball else BALL_SHINE
+	draw_circle(ball_center, ball_radius, rim_color, true, -1.0, true)
+	draw_circle(ball_center, ball_radius - maxf(1.0, thickness * 0.06), body_color, true, -1.0, true)
+	draw_circle(ball_center + Vector2(-ball_radius * 0.3, -ball_radius * 0.3),
+			ball_radius * 0.34, shine_color, true, -1.0, true)
 
 
 func _track_center_x() -> float:

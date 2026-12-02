@@ -32,6 +32,7 @@ var _long_rest_dialog: ConfirmationDialog
 
 var _slots_panel: PanelContainer
 var _slots_grid: HFlowContainer
+var _slots_row: HBoxContainer
 var _slots_signature: Array = []
 var _slot_rails: Dictionary = {}
 var _pact_rail: TrackerRail = null
@@ -81,13 +82,6 @@ func _build() -> void:
 	_build_slots(column)
 	_build_stats(column)
 	_build_resources(column)
-
-	_empty_label = Label.new()
-	_empty_label.text = "Выберите класс во вкладке Настройки"
-	_empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_empty_label.add_theme_font_size_override("font_size", 20)
-	column.add_child(_empty_label)
 
 	_long_rest_dialog = ConfirmationDialog.new()
 	_long_rest_dialog.title = "Долгий отдых"
@@ -285,10 +279,18 @@ func _refresh_hit_dice(character: CharacterState) -> void:
 		_hit_dice_signature = maxima.duplicate()
 		_clear(_hit_dice_box)
 		_hit_dice_rails.clear()
+		## Порядок: больше костей — левее; при равенстве — крупнее кость.
+		var order: Array = []
 		for key in HIT_DIE_ORDER:
+			if int(maxima[key]) > 0:
+				order.append(key)
+		order.sort_custom(func(a, b):
+			var count_diff := int(maxima[b]) - int(maxima[a])
+			if count_diff != 0:
+				return count_diff < 0
+			return HIT_DIE_ORDER.find(str(b)) < HIT_DIE_ORDER.find(str(a)))
+		for key in order:
 			var maximum := int(maxima[key])
-			if maximum <= 0:
-				continue
 			## Один ряд: подпись сверху, рельса под ней. Все кости остаются
 			## на одной линии и не переносятся вниз.
 			var block := VBoxContainer.new()
@@ -427,22 +429,34 @@ func _build_slots(parent: VBoxContainer) -> void:
 	parent.add_child(_slots_panel)
 	var column := _panel_column(_slots_panel, 8, 4)
 	## Перенос строк: при крупных рельсах ячейки не помещаются в один ряд.
+	## Рельсы идут слева направо, концентрация — в той же строке справа внизу:
+	## у ячеек высших уровней рельсы короче, место справа свободно.
+	var slots_row := HBoxContainer.new()
+	_slots_row = slots_row
+	column.add_child(slots_row)
 	_slots_grid = HFlowContainer.new()
 	_slots_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_slots_grid.alignment = FlowContainer.ALIGNMENT_CENTER
+	_slots_grid.alignment = FlowContainer.ALIGNMENT_BEGIN
 	_slots_grid.add_theme_constant_override("h_separation", App.rail_spacing)
 	_slots_grid.add_theme_constant_override("v_separation", 6)
-	column.add_child(_slots_grid)
+	slots_row.add_child(_slots_grid)
 
-	## Концентрация — в нижней правой части блока ячеек.
-	var concentration_row := HBoxContainer.new()
-	concentration_row.alignment = BoxContainer.ALIGNMENT_END
-	column.add_child(concentration_row)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	concentration_row.add_child(spacer)
-	_concentration_bar = _stat_bar_block(concentration_row, "Концентрация", 1)
+	## Концентрация — вплотную к правой границе, прижата к низу строки рельс.
+	var concentration_block := VBoxContainer.new()
+	concentration_block.size_flags_vertical = Control.SIZE_SHRINK_END
+	concentration_block.add_theme_constant_override("separation", 0)
+	slots_row.add_child(concentration_block)
+	_concentration_bar = _stat_bar_block(concentration_block, "Концентрация", 1)
 	_concentration_bar.value_changed.connect(App.set_concentration)
+
+	## Пустой блок: без классов показываем сообщение вместо рельс.
+	_empty_label = Label.new()
+	_empty_label.text = "Выберите класс во вкладке Настройки"
+	_empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_empty_label.add_theme_font_size_override("font_size", 20)
+	_empty_label.visible = false
+	column.add_child(_empty_label)
 
 
 func _refresh_slots(character: CharacterState) -> void:
@@ -453,9 +467,10 @@ func _refresh_slots(character: CharacterState) -> void:
 	for value in maximums:
 		if int(value) > 0:
 			has_slots = true
-	_slots_panel.visible = has_slots or pact_count > 0
-	if not _slots_panel.visible:
-		return
+	var empty := not has_slots and pact_count == 0
+	_slots_panel.visible = true
+	_slots_row.visible = not empty
+	_empty_label.visible = empty
 
 	var signature: Array = []
 	for value in maximums:
@@ -502,27 +517,23 @@ func _rebuild_slots(maximums: Array, pact: Dictionary) -> void:
 
 	var pact_count := int(pact["count"])
 	if pact_count > 0:
-		## Магия договора выделена: «Договор» сверху латунным, уровень снизу.
+		## Магия договора: подпись «Договор N ур.» одной строкой латунным,
+		## шарик на рельсе — красная медь.
 		var pact_cell := VBoxContainer.new()
 		pact_cell.add_theme_constant_override("separation", 2)
 		_slots_grid.add_child(pact_cell)
 		var pact_letter := Label.new()
-		pact_letter.text = "Договор"
+		pact_letter.text = "Договор %d ур." % int(pact["level"])
 		pact_letter.theme_type_variation = "HeaderLabel"
 		pact_letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		pact_letter.add_theme_font_size_override("font_size", 17)
+		pact_letter.add_theme_font_size_override("font_size", 24)
 		pact_letter.add_theme_color_override("font_color", AppTheme.BRASS)
 		pact_cell.add_child(pact_letter)
 		var pact_rail := _make_rail(pact_count, character.pact_remaining(pact_count), 1)
+		pact_rail.copper_ball = true
 		pact_rail.value_changed.connect(_on_pact_changed.bind(pact_count))
 		pact_cell.add_child(pact_rail)
 		_pact_rail = pact_rail
-		var pact_level_label := Label.new()
-		pact_level_label.text = "%d ур." % int(pact["level"])
-		pact_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		pact_level_label.add_theme_font_size_override("font_size", 14)
-		pact_level_label.add_theme_color_override("font_color", AppTheme.INK_SOFT)
-		pact_cell.add_child(pact_level_label)
 
 
 func _on_slot_changed(value: int, level: int, maximum: int) -> void:
@@ -539,8 +550,8 @@ func _build_stats(parent: VBoxContainer) -> void:
 	_stats_panel = _make_panel()
 	parent.add_child(_stats_panel)
 	var column := _panel_column(_stats_panel, 8, 4)
-	## Три шкалы в один ряд при дефолтной толщине: подпись сверху,
-	## шкала под ней.
+	## Истощение — отдельный блок; успех и провал — в общей колонке,
+	## поэтому провал стоит ровно под успехом на любом экране.
 	_stats_flow = HFlowContainer.new()
 	_stats_flow.add_theme_constant_override("h_separation", App.rail_spacing)
 	_stats_flow.add_theme_constant_override("v_separation", 6)
@@ -549,9 +560,12 @@ func _build_stats(parent: VBoxContainer) -> void:
 
 	_exhaustion_bar = _stat_bar_block(_stats_flow, "Истощение", 5)
 	_exhaustion_bar.value_changed.connect(App.set_exhaustion)
-	_death_success_bar = _stat_bar_block(_stats_flow, "Успех", 3)
+	var saves := VBoxContainer.new()
+	saves.add_theme_constant_override("separation", 6)
+	_stats_flow.add_child(saves)
+	_death_success_bar = _stat_bar_block(saves, "Успех", 3)
 	_death_success_bar.value_changed.connect(App.set_death_success)
-	_death_fail_bar = _stat_bar_block(_stats_flow, "Провал", 3)
+	_death_fail_bar = _stat_bar_block(saves, "Провал", 3)
 	_death_fail_bar.value_changed.connect(App.set_death_fail)
 
 
@@ -573,9 +587,8 @@ func _stat_bar_block(parent: Container, title: String,
 
 
 func _refresh_stats(character: CharacterState) -> void:
-	_stats_panel.visible = not character.classes.is_empty()
-	if not _stats_panel.visible:
-		return
+	## Истощение и спасброски видны всегда, даже без уровней (v1.11).
+	_stats_panel.visible = true
 	_exhaustion_bar.set_value(character.exhaustion)
 	_death_success_bar.set_value(character.death_success)
 	_death_fail_bar.set_value(character.death_fail)
@@ -723,7 +736,6 @@ func _refresh() -> void:
 	_refresh_resources(character)
 	if _concentration_bar != null:
 		_concentration_bar.set_value(character.concentration)
-	_empty_label.visible = character.classes.is_empty()
 
 
 # --- Кнопки отдыха и иконки -------------------------------------------------

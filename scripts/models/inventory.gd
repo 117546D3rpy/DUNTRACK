@@ -109,8 +109,8 @@ func item_weight() -> float:
 	return total
 
 
-func total_weight() -> float:
-	return item_weight() + money_weight()
+func total_weight(include_money: bool = true) -> float:
+	return item_weight() + (money_weight() if include_money else 0.0)
 
 
 func adjust_charge(item_id: String, delta: int) -> void:

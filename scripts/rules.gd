@@ -59,6 +59,40 @@ const CURRENCY_NAMES := {
 	"sp": "см",
 	"cp": "мм",
 }
+## Курс в медяках (SRD): 1 пм = 10 зм, 1 зм = 10 см, 1 эм = 5 см, 1 см = 10 мм.
+const CURRENCY_RATES := {
+	"pp": 1000,
+	"gp": 100,
+	"ep": 50,
+	"sp": 10,
+	"cp": 1,
+}
+
+
+## Сколько целевых монет даст amount исходных. Только целые целевые монеты:
+## 15 зм в платину дают 0 (1,5 пм не существует), а не 1 и не 2.
+static func exchange_amount(amount: int, from_currency: String,
+		to_currency: String) -> int:
+	var from_rate := int(CURRENCY_RATES.get(from_currency, 0))
+	var to_rate := int(CURRENCY_RATES.get(to_currency, 0))
+	if amount <= 0 or from_rate <= 0 or to_rate <= 0:
+		return 0
+	var total := amount * from_rate
+	if total % to_rate != 0:
+		return 0
+	return total / to_rate
+
+
+## Сколько исходных монет нужно списать за produced целевых.
+static func exchange_cost(produced: int, from_currency: String,
+		to_currency: String) -> int:
+	return exchange_amount(produced, to_currency, from_currency)
+
+
+## Шаг кнопок «−/+» в поле результата: сколько даёт одна единица исходной
+## валюты, но не меньше единицы.
+static func exchange_step(from_currency: String, to_currency: String) -> int:
+	return maxi(1, exchange_amount(1, from_currency, to_currency))
 
 static var _classes_cache: Dictionary = {}
 static var _slots_cache: Array = []

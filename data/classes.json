@@ -26,7 +26,7 @@
       "cast_stat": "int",
       "hit_die": 6,
       "resources": [
-        {"key": "arcane_recovery", "name": "Восстановление", "base": 1, "recharge": "long"}
+        {"key": "arcane_recovery", "name": "Магическое восстановление", "base": 1, "recharge": "long"}
       ]
     },
     "cleric": {

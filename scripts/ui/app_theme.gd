@@ -121,6 +121,33 @@ static func build() -> Theme:
 	theme.set_color("font_color", "AcceptDialog", INK)
 	theme.set_color("font_color", "ConfirmationDialog", INK)
 
+	# Выпадающий список конфигураций персонажей (единственное исключение).
+	theme.set_font("font", "OptionButton", regular)
+	theme.set_font_size("font_size", "OptionButton", 18)
+	theme.set_color("font_color", "OptionButton", INK)
+	theme.set_color("font_hover_color", "OptionButton", INK)
+	theme.set_color("font_pressed_color", "OptionButton", INK)
+	theme.set_color("font_hover_pressed_color", "OptionButton", INK)
+	theme.set_color("font_disabled_color", "OptionButton", INK_SOFT)
+	theme.set_stylebox("normal", "OptionButton", field_style())
+	theme.set_stylebox("hover", "OptionButton", field_style())
+	theme.set_stylebox("pressed", "OptionButton", field_style(true))
+	theme.set_stylebox("hover_pressed", "OptionButton", field_style(true))
+	theme.set_stylebox("disabled", "OptionButton", field_style())
+
+	theme.set_font("font", "PopupMenu", regular)
+	theme.set_font_size("font_size", "PopupMenu", 18)
+	theme.set_color("font_color", "PopupMenu", INK)
+	theme.set_color("font_hover_color", "PopupMenu", INK)
+	theme.set_color("font_pressed_color", "PopupMenu", INK)
+	theme.set_color("font_accelerator_color", "PopupMenu", INK_SOFT)
+	theme.set_color("font_disabled_color", "PopupMenu", INK_SOFT)
+	theme.set_stylebox("panel", "PopupMenu", parchment_style(8))
+	var menu_hover := StyleBoxFlat.new()
+	menu_hover.bg_color = Color(0.541, 0.427, 0.231, 0.22)
+	menu_hover.set_corner_radius_all(4)
+	theme.set_stylebox("hover", "PopupMenu", menu_hover)
+
 	return theme
 
 

@@ -529,6 +529,21 @@ def is_generic_bonus_template(name):
     return bool(re.match(r"^(?:оружие|боеприпас(?:ы)?|доспех|щит) \+\d+$", low))
 
 
+def derive_implicit_modifier(name, tags, effects, formula):
+    """Магическое оружие без кости урона и доспех без своей базы КД —
+    это улучшение поверх выбранной основы (v1.11)."""
+    formula = formula or ""
+    has_damage_dice = bool(effects.get("damage_dice")) or bool(re.search(r"к\s*\d+", formula, re.I))
+    if "Оружие" in tags and not has_damage_dice:
+        bonus = max(int(effects.get("attack_bonus") or 0),
+                    int(effects.get("damage_bonus") or 0))
+        return {"target": "weapon", "label": name, "bonus": bonus}
+    if "Доспех" in tags and effects.get("ac_base") is None:
+        bonus = int(effects.get("ac_bonus") or 0)
+        return {"target": "armor", "label": name, "bonus": bonus}
+    return {}
+
+
 def derive_modifier(name):
     low = name.strip().lower()
     if is_generic_bonus_template(name):
@@ -537,10 +552,8 @@ def derive_modifier(name):
     # это самостоятельный предмет, а не улучшение любого оружия.
     if low == "жестокое оружие":
         return {"target": "weapon", "vicious": True}
-    match = re.match(r"^волшебная палочка боевого мага \+(\d+)$", low)
-    if match:
-        return {"target": "focus", "bonus": int(match.group(1)),
-                "suffix": "боевого мага"}
+    # «Волшебная палочка боевого мага +N» — конкретный предмет, не улучшение:
+    # правило не нужно, запись остаётся самостоятельной.
     if low == "адамантиновый доспех":
         return {"target": "armor", "prefix_forms": {
             "m": "Адамантиновый", "f": "Адамантиновая",
@@ -768,6 +781,9 @@ def make_record(section, slug, card, legacy, base_weapons, base_armors, alias_ta
     modifier = derive_modifier(name)
     if not modifier and legacy_entry.get("modifier"):
         modifier = dict(legacy_entry["modifier"])
+    formula_text = formula_of(section, card, category, effects)
+    if not modifier and section == "magic":
+        modifier = derive_implicit_modifier(name, tags, effects, formula_text)
 
     old_id = legacy_entry.get("id") if legacy_entry else None
     item_id = str(old_id or slug)
@@ -791,7 +807,7 @@ def make_record(section, slug, card, legacy, base_weapons, base_armors, alias_ta
         "consumable": bool(consumable),
         "charges_max": charges_max,
         "description": text,
-        "formula": formula_of(section, card, category, effects),
+        "formula": formula_text,
         "effects": compact_effects,
         "tags": tags,
         "focus": bool(focus_of(section, card) or legacy_entry.get("focus")),

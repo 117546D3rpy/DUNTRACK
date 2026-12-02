@@ -57,9 +57,8 @@ func rail_length() -> float:
 
 
 func _apply_geometry() -> void:
-	var number_size := float(TrackerRail.number_font_size(float(rail_thickness)))
-	var height := float(rail_thickness) + number_size + 14.0
-	custom_minimum_size = Vector2(rail_length(), height)
+	## Подписи внутри лунок — высота чуть больше толщины канавки.
+	custom_minimum_size = Vector2(rail_length(), float(rail_thickness) + 12.0)
 	update_minimum_size()
 
 
@@ -143,18 +142,21 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	if font == null:
 		font = ThemeDB.fallback_font
-	var font_size := TrackerRail.number_font_size(thickness)
 
 	for index in max_value + 1:
 		var center := Vector2(_pocket_x(index), track_y)
 		if index == value:
 			draw_circle(center, pocket_radius + 1.0, POCKET_ACTIVE, true, -1.0, true)
 		draw_circle(center, pocket_radius, POCKET_COLOR, true, -1.0, true)
-		## Подписи 1..max; нулевой уровень — пустая левая лунка.
-		if index > 0:
-			draw_string(font, Vector2(center.x - font_size * 0.35,
-					track_y + thickness * 0.5 + font_size + 2.0), str(index),
-					HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, NUMBER_COLOR)
+		## Подписи 1..max — внутри лунок; ноль — пустая левая лунка.
+		if index > 0 and not is_zero_approx(pocket_radius):
+			var label := str(index)
+			var label_size := clampi(roundi(pocket_radius * 0.9), 8, 14)
+			var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT,
+					-1.0, label_size).x
+			draw_string(font, Vector2(center.x - width * 0.5,
+					center.y + label_size * 0.36), label,
+					HORIZONTAL_ALIGNMENT_LEFT, -1.0, label_size, NUMBER_COLOR)
 
 	var ball_center := Vector2(_pocket_x(value), track_y)
 	draw_circle(ball_center, ball_radius, BALL_RIM, true, -1.0, true)

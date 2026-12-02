@@ -406,12 +406,22 @@ func test_stats_bars_fill_one_row() -> bool:
 	var flow: HFlowContainer = page.get("_stats_flow")
 	assert_not_null(flow, "блок статуса создан")
 	if flow != null:
-		assert_eq(flow.get_child_count(), 3, "три шкалы: истощение, успех, провал")
+		assert_eq(flow.get_child_count(), 2, "истощение и общая колонка спасбросков")
+		var success: HorizontalRail = page.get("_death_success_bar")
+		var fail: HorizontalRail = page.get("_death_fail_bar")
+		assert_not_null(success, "шкала успеха создана")
+		assert_not_null(fail, "шкала провала создана")
+		if success != null and fail != null:
+			var shared: Node = success.get_parent().get_parent()
+			assert_eq(shared, fail.get_parent().get_parent(),
+					"провал стоит ровно под успехом")
+			assert_true(shared is VBoxContainer,
+					"успех и провал сложены вертикальной колонкой")
 		var total := 0.0
 		for child in flow.get_children():
 			total += (child as Control).get_combined_minimum_size().x
-		total += float(flow.get_theme_constant("h_separation") * 3)
-		assert_true(total <= 688.0, "три шкалы помещаются в один ряд")
+		total += float(flow.get_theme_constant("h_separation") * 1)
+		assert_true(total <= 688.0, "шкалы помещаются в один ряд при дефолтной толщине")
 	tree.root.remove_child(page)
 	page.free()
 	App.character = saved_character
@@ -443,6 +453,8 @@ func test_nine_spell_levels_fit_one_row() -> bool:
 		total += float(grid.get_theme_constant("h_separation") * 8)
 		assert_true(total <= 688.0, "девять уровней ячеек помещаются в один ряд")
 		assert_eq(grid.get_theme_constant("h_separation"), 4, "зазор между ячейками из настроек")
+		assert_eq(grid.alignment, FlowContainer.ALIGNMENT_BEGIN,
+				"рельсы ячеек идут слева направо, без центрирования")
 	var slots_panel: PanelContainer = page.get("_slots_panel")
 	var concentration: HorizontalRail = page.get("_concentration_bar")
 	assert_not_null(concentration, "шкала концентрации создана")
@@ -497,7 +509,7 @@ func test_rail_values_inside_and_spacing_setting() -> bool:
 	app.set_rail_spacing(7)
 	assert_eq(app.rail_spacing, 7, "отступ применяется")
 	app.set_rail_spacing(99)
-	assert_eq(app.rail_spacing, 16, "отступ клампится сверху")
+	assert_eq(app.rail_spacing, 48, "отступ клампится сверху")
 	app.set_rail_spacing(-3)
 	assert_eq(app.rail_spacing, 0, "отступ клампится снизу")
 

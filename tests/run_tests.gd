@@ -22,6 +22,11 @@ func _run_all() -> void:
 		app_node.set("save_path", TEST_RUNNER_SAVE)
 		## Мастер первого запуска (v1.8) в тестах не открываем.
 		app_node.set("is_first_launch", false)
+		## Настройки приложения — дефолты, не зависим от сейва пользователя.
+		app_node.set("rail_thickness", 28)
+		app_node.set("rail_spacing", 4)
+		app_node.set("vibration", 40.0)
+		app_node.set("coins_have_weight", true)
 	var directory := DirAccess.open("user://")
 	if directory != null and directory.file_exists("test_runner_autosave.json"):
 		directory.remove("test_runner_autosave.json")

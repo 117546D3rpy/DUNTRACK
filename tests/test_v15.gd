@@ -22,13 +22,21 @@ func _modifier(db: ItemDB, name: String) -> Dictionary:
 
 func test_modifier_entries_are_marked() -> bool:
 	var db := _db()
-	for name in ["Жестокое оружие", "Волшебная палочка боевого мага +1",
-			"Адамантовое оружие", "Адамантиновый доспех", "Мифрильный доспех",
+	for name in ["Жестокое оружие", "Адамантовое оружие",
+			"Адамантиновый доспех", "Мифрильный доспех",
 			"Доспех сопротивления", "Доспех уязвимости"]:
 		var entry := db.find_exact(name)
 		assert_false(entry.is_empty(), "в словаре есть «%s»" % name)
 		assert_false(ItemInstance.modifier_of(entry).is_empty(),
 				"«%s» помечен модификатором" % name)
+	## «Волшебная палочка боевого мага» — конкретный предмет, не улучшение.
+	for name in ["Волшебная палочка боевого мага +1",
+			"Волшебная палочка боевого мага +2",
+			"Волшебная палочка боевого мага +3"]:
+		var wand := db.find_exact(name)
+		assert_false(wand.is_empty(), "в словаре есть «%s»" % name)
+		assert_true(ItemInstance.modifier_of(wand).is_empty(),
+				"«%s» — самостоятельный предмет" % name)
 	## Родовые шаблоны +N больше не существуют: вариант выбирается в карточке.
 	for name in ["Оружие +1", "Оружие +2", "Оружие +3", "Доспех +1", "Доспех +2",
 			"Доспех +3", "Щит +1", "Щит +2", "Щит +3", "Боеприпасы +1",
@@ -97,7 +105,7 @@ func test_every_modifier_applies_to_a_base() -> bool:
 					assert_eq(int(item.effects.get("spell_attack_bonus", 0)), bonus,
 							"«%s»: бонус к атаке заклинаний" % entry.get("name", ""))
 		checked += 1
-	assert_true(total >= 40, "в словаре достаточно улучшений: %d" % total)
+	assert_true(total >= 35, "в словаре достаточно улучшений: %d" % total)
 	assert_eq(checked, total, "проверены все улучшения")
 	return true
 
@@ -199,6 +207,13 @@ func test_focus_bonus_goes_to_spell_attack() -> bool:
 	assert_eq(int(staff.effects.get("attack_bonus", 0)), 0, "оружие не затронуто")
 	assert_eq(int(staff.effects.get("damage_bonus", 0)), 0, "урон оружия не затронут")
 
+	## Палочка боевого мага — самостоятельный предмет со своим бонусом.
+	var wand := _base(db, "Волшебная палочка боевого мага +2")
+	assert_eq(int(wand.effects.get("spell_attack_bonus", 0)), 2,
+			"бонус палочки боевого мага в её эффектах")
+	assert_true(wand.db_id.begins_with("volshebnaya"),
+			"палочка добавляется как запись словаря, не как улучшение")
+
 	var hero := CharacterState.new()
 	hero.cast_stat = "int"
 	hero.stats["int"] = 17
@@ -206,6 +221,12 @@ func test_focus_bonus_goes_to_spell_attack() -> bool:
 	focus_item.equipped = true
 	assert_eq(Rules.spell_attack(hero, [focus_item]),
 			Rules.proficiency(0) + 3 + 2, "атака заклинанием с фокусом")
+	var wand_hero := CharacterState.new()
+	wand_hero.cast_stat = "int"
+	wand_hero.stats["int"] = 17
+	wand.equipped = true
+	assert_eq(Rules.spell_attack(wand_hero, [wand]),
+			Rules.proficiency(0) + 3 + 2, "атака заклинанием с палочкой боевого мага")
 	return true
 
 

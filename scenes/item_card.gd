@@ -261,6 +261,12 @@ func _toggle_equip() -> void:
 func _adjust_count(delta: int) -> void:
 	var minimum := 0 if _item.is_counted() else 1
 	_item.count = maxi(minimum, _item.count + delta)
+	if _item.count == 0 and _item.is_counted():
+		## Расходник кончился — предмет удаляется (v1.11).
+		App.delete_item(_item.id)
+		App.show_message("«%s» закончился" % _item.name)
+		_close()
+		return
 	App.notify_changed()
 	_rebuild()
 
@@ -276,6 +282,12 @@ func _open_count_entry() -> void:
 	_open_number_entry("Количество", _item.count, 0, 999,
 			func(value: int) -> void:
 				_item.count = value
+				if _item.count == 0 and _item.is_counted():
+					## Расходник кончился — предмет удаляется (v1.11).
+					App.delete_item(_item.id)
+					App.show_message("«%s» закончился" % _item.name)
+					_close()
+					return
 				App.notify_changed()
 				_rebuild())
 

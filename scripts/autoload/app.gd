@@ -3,7 +3,7 @@ extends Node
 ## Любое изменение уведомляет UI и ставит отложенный автосейв (0.5 с).
 
 const SAVE_PATH := "user://save.json"
-const SAVE_VERSION := 4
+const SAVE_VERSION := 5
 const SAVE_DELAY := 0.5
 
 ## Настройки приложения (v1.3, §6/§7): хранятся в том же файле, ключ «settings».
@@ -12,7 +12,7 @@ const RAIL_THICKNESS_MAX := 48
 const DEFAULT_RAIL_THICKNESS := 28
 ## Базовый отступ между рельсами/колонками, px (v1.10).
 const RAIL_SPACING_MIN := 0
-const RAIL_SPACING_MAX := 16
+const RAIL_SPACING_MAX := 48
 const DEFAULT_RAIL_SPACING := 4
 ## Сила вибрации v1.9: 0–100 с шагом 5; 40 равно прежней силе 2.
 const VIBRATION_MIN := 0.0
@@ -35,11 +35,20 @@ var custom_items: Array = []
 ## перенаправляет путь, чтобы не затронуть сейв пользователя.
 var save_path: String = SAVE_PATH
 
+## Конфигурации персонажей (v1.11): каждая хранит character, inventory и
+## локальную библиотеку. Настройки приложения — общие, вне профилей.
+var profiles: Array = []
+var active_profile_id := ""
+## Персонаж создан (нажата «Создать персонажа» в настройках).
+var character_started := true
+
 var rail_thickness: int = DEFAULT_RAIL_THICKNESS
 ## Отступ между рельсами/колонками, px.
 var rail_spacing: int = DEFAULT_RAIL_SPACING
 ## Сила вибрации 0–100 с шагом 5; 0 — выключено.
 var vibration: float = DEFAULT_VIBRATION
+## У монет есть масса (50 монет = 1 фнт). Выключено — деньги не весят.
+var coins_have_weight := true
 ## Первый запуск (нет сейва): открыть мастера персонажа (v1.8).
 var is_first_launch := false
 ## Подсказка про улучшения показана (v1.8); хранится в настройках.
@@ -64,6 +73,7 @@ func _ready() -> void:
 	is_first_launch = not load_game()
 	if is_first_launch:
 		Rules.sync_character(character)
+		ensure_profile()
 	changed.emit()
 
 
@@ -99,22 +109,223 @@ func show_message(text: String) -> void:
 	message.emit(text)
 
 
+# --- Конфигурации персонажей (v1.11) ---------------------------------------
+
+func ensure_profile() -> void:
+	if not profiles.is_empty():
+		if active_profile_id.is_empty():
+			active_profile_id = str(profiles[0].get("id", ""))
+		return
+	var profile := _make_profile("", false)
+	profiles = [profile]
+	active_profile_id = str(profile["id"])
+	character_started = bool(profile.get("started", false))
+
+
+func profile_list() -> Array:
+	var result: Array = []
+	for profile in profiles:
+		result.append({
+			"id": str(profile.get("id", "")),
+			"name": profile_display_name(str(profile.get("id", ""))),
+		})
+	return result
+
+
+func profile_display_name(profile_id: String) -> String:
+	var profile := _find_profile(profile_id)
+	var name := str(profile.get("name", "")).strip_edges()
+	if name.is_empty() and profile_id == active_profile_id and character != null:
+		name = character.char_name.strip_edges()
+	return name if not name.is_empty() else "Новый персонаж"
+
+
+func active_profile_name() -> String:
+	return profile_display_name(active_profile_id)
+
+
+## Переименовать конфигурацию: имя персонажа и есть имя сохранения.
+func rename_active_profile(new_name: String) -> void:
+	if character == null:
+		return
+	character.char_name = new_name
+	var profile := _find_profile(active_profile_id)
+	if not profile.is_empty():
+		profile["name"] = new_name.strip_edges()
+	notify_changed()
+
+
+func add_profile() -> String:
+	return add_named_profile("")
+
+
+## Создать новую конфигурацию с именем (кнопка «+» → имя → создать).
+func add_named_profile(profile_name: String) -> String:
+	ensure_profile()
+	_store_active_profile()
+	var clean_name := profile_name.strip_edges()
+	var profile := _make_profile(clean_name, true)
+	profiles.append(profile)
+	active_profile_id = str(profile["id"])
+	_load_profile(profile)
+	character.char_name = clean_name
+	notify_changed()
+	return active_profile_id
+
+
+## Создать персонажа в выбранной конфигурации: показывает редактор.
+func start_character() -> void:
+	ensure_profile()
+	character_started = true
+	var profile := _active_profile()
+	if not profile.is_empty():
+		profile["started"] = true
+		## Не подставляем «Персонаж 1»: поле имени должно быть пустым.
+		if character.classes.is_empty() and character.char_name.begins_with("Персонаж "):
+			character.char_name = ""
+	notify_changed()
+
+
+func switch_profile(profile_id: String) -> bool:
+	if profile_id == active_profile_id:
+		return false
+	var profile := _find_profile(profile_id)
+	if profile.is_empty():
+		return false
+	_store_active_profile()
+	active_profile_id = profile_id
+	_load_profile(profile)
+	notify_changed()
+	return true
+
+
+## Удалить конфигурацию вместе с инвентарём и локальной библиотекой.
+## Если это была последняя — остаётся пустой несозданный профиль.
+func delete_profile(profile_id: String) -> bool:
+	ensure_profile()
+	var index := -1
+	for i in profiles.size():
+		if str(profiles[i].get("id", "")) == profile_id:
+			index = i
+			break
+	if index < 0:
+		return false
+	var was_active := profile_id == active_profile_id
+	profiles.remove_at(index)
+	if was_active:
+		if profiles.is_empty():
+			var fresh := _make_profile("", false)
+			profiles = [fresh]
+			active_profile_id = str(fresh["id"])
+			_load_profile(fresh)
+		else:
+			var next_index := clampi(index - 1, 0, profiles.size() - 1)
+			active_profile_id = str(profiles[next_index].get("id", ""))
+			_load_profile(_active_profile())
+	notify_changed()
+	return true
+
+
+func _make_profile(name: String, started: bool = true) -> Dictionary:
+	var fresh := CharacterState.new()
+	var profile := {
+		"id": "p%d_%d" % [Time.get_ticks_usec(), profiles.size()],
+		"name": name,
+		"started": started,
+		"character": fresh.to_dict(),
+		"inventory": InventoryState.new().to_dict(),
+		"custom_items": [],
+	}
+	return profile
+
+
+func _find_profile(profile_id: String) -> Dictionary:
+	for profile in profiles:
+		if str(profile.get("id", "")) == profile_id:
+			return profile
+	return {}
+
+
+func _active_profile() -> Dictionary:
+	return _find_profile(active_profile_id)
+
+
+## Сохранить текущие объекты в активный профиль (перед сменой/записью).
+func _store_active_profile() -> void:
+	if character == null or inventory == null or active_profile_id.is_empty():
+		return
+	var profile := _active_profile()
+	if profile.is_empty():
+		return
+	profile["name"] = character.char_name.strip_edges()
+	profile["started"] = character_started
+	profile["character"] = character.to_dict()
+	profile["inventory"] = inventory.to_dict()
+	profile["custom_items"] = custom_items.duplicate(true)
+
+
+func _load_profile(profile: Dictionary) -> void:
+	if profile.is_empty():
+		return
+	character = CharacterState.from_dict(profile.get("character", {}))
+	inventory = InventoryState.from_dict(profile.get("inventory", {}))
+	custom_items = _sanitize_custom_items(profile.get("custom_items"))
+	character_started = bool(profile.get("started", true))
+	Rules.sync_character(character)
+
+
+func _is_blank_character(profile: Dictionary) -> bool:
+	if not character.classes.is_empty() or not inventory.items.is_empty():
+		return false
+	if inventory.total_coins() > 0:
+		return false
+	var profile_name := str(profile.get("name", "")).strip_edges()
+	var char_name := character.char_name.strip_edges()
+	return char_name.is_empty() or char_name == profile_name \
+			or char_name.begins_with("Персонаж ")
+
+
+func _sanitize_profiles(raw: Variant) -> Array:
+	var result: Array = []
+	if not (raw is Array):
+		return result
+	for value in raw:
+		if not (value is Dictionary):
+			continue
+		var profile: Dictionary = (value as Dictionary).duplicate(true)
+		var profile_id := str(profile.get("id", "")).strip_edges()
+		if profile_id.is_empty():
+			continue
+		profile["id"] = profile_id
+		profile["name"] = str(profile.get("name", "")).strip_edges()
+		profile["started"] = bool(profile.get("started", true))
+		if not (profile.get("character") is Dictionary):
+			profile["character"] = CharacterState.new().to_dict()
+		if not (profile.get("inventory") is Dictionary):
+			profile["inventory"] = InventoryState.new().to_dict()
+		profile["custom_items"] = _sanitize_custom_items(profile.get("custom_items"))
+		result.append(profile)
+	return result
+
+
 # --- Сохранение -------------------------------------------------------------
 
 func save_to(path: String) -> bool:
 	if character == null or inventory == null:
 		return false
+	ensure_profile()
+	_store_active_profile()
 	var payload := {
 		"version": SAVE_VERSION,
 		"settings": {
 			"rail_thickness": rail_thickness,
 			"rail_spacing": rail_spacing,
 			"vibration": vibration,
+			"coins_have_weight": coins_have_weight,
 			"modifier_hint_done": modifier_hint_done,
 		},
-		"character": character.to_dict(),
-		"inventory": inventory.to_dict(),
-		"custom_items": custom_items.duplicate(true),
+		"active_profile": active_profile_id,
+		"profiles": profiles,
 	}
 	var tmp_path := path + ".tmp"
 	var file := FileAccess.open(tmp_path, FileAccess.WRITE)
@@ -152,15 +363,46 @@ func load_game(path: String = SAVE_PATH) -> bool:
 	if not (parsed is Dictionary):
 		push_error("App: сейв повреждён, взяты значения по умолчанию")
 		return false
-	var raw_character: Variant = parsed.get("character")
-	var raw_inventory: Variant = parsed.get("inventory")
-	if not (raw_character is Dictionary) or not (raw_inventory is Dictionary):
-		push_error("App: в сейве нет character/inventory, взяты значения по умолчанию")
-		return false
-	character = CharacterState.from_dict(raw_character)
-	inventory = InventoryState.from_dict(raw_inventory)
-	custom_items = _sanitize_custom_items(parsed.get("custom_items"))
-	_apply_settings(parsed.get("settings"), int(parsed.get("version", 1)))
+	var version := int(parsed.get("version", 1))
+	if version >= 5 and parsed.get("profiles") is Array:
+		profiles = _sanitize_profiles(parsed.get("profiles"))
+		if profiles.is_empty():
+			push_error("App: в сейве нет профилей, взяты значения по умолчанию")
+			return false
+		active_profile_id = str(parsed.get("active_profile", ""))
+		var active := _active_profile()
+		if active.is_empty():
+			active = profiles[0]
+			active_profile_id = str(active.get("id", ""))
+		_load_profile(active)
+	else:
+		## Миграция v1–v4: один персонаж становится первой конфигурацией.
+		var raw_character: Variant = parsed.get("character")
+		var raw_inventory: Variant = parsed.get("inventory")
+		if not (raw_character is Dictionary) or not (raw_inventory is Dictionary):
+			push_error("App: в сейве нет character/inventory, взяты значения по умолчанию")
+			return false
+		character = CharacterState.from_dict(raw_character)
+		inventory = InventoryState.from_dict(raw_inventory)
+		custom_items = _sanitize_custom_items(parsed.get("custom_items"))
+		var migrated_name := character.char_name.strip_edges()
+		if migrated_name.is_empty():
+			migrated_name = "Новый персонаж"
+		active_profile_id = "p_migrated"
+		profiles = [{
+			"id": active_profile_id,
+			"name": migrated_name,
+			"started": true,
+			"character": character.to_dict(),
+			"inventory": inventory.to_dict(),
+			"custom_items": custom_items.duplicate(true),
+		}]
+	_apply_settings(parsed.get("settings"), version)
+	## Старые/битые сейвы: профиль помечен созданным, но персонаж пуст.
+	var active_saved := _active_profile()
+	if character_started and not active_saved.is_empty() and _is_blank_character(active_saved):
+		character_started = false
+		active_saved["started"] = false
 	_migrate_item_weights()
 	_migrate_custom_items()
 	Rules.sync_character(character)
@@ -189,6 +431,7 @@ func _apply_settings(raw: Variant, save_version: int = SAVE_VERSION) -> void:
 	rail_thickness = DEFAULT_RAIL_THICKNESS
 	rail_spacing = DEFAULT_RAIL_SPACING
 	vibration = DEFAULT_VIBRATION
+	coins_have_weight = true
 	modifier_hint_done = false
 	if not (raw is Dictionary):
 		return
@@ -201,6 +444,7 @@ func _apply_settings(raw: Variant, save_version: int = SAVE_VERSION) -> void:
 		if save_version < 4:
 			stored *= 20.0
 		vibration = _snap_vibration(stored)
+	coins_have_weight = bool(raw.get("coins_have_weight", true))
 	modifier_hint_done = bool(raw.get("modifier_hint_done", false))
 
 
@@ -242,6 +486,14 @@ func set_vibration(value: float) -> void:
 	if is_equal_approx(clamped, vibration):
 		return
 	vibration = clamped
+	settings_changed.emit()
+	notify_changed()
+
+
+func set_coins_have_weight(value: bool) -> void:
+	if coins_have_weight == value:
+		return
+	coins_have_weight = value
 	settings_changed.emit()
 	notify_changed()
 
@@ -502,9 +754,14 @@ func set_pact_remaining(pact_count: int, remaining: int) -> void:
 
 
 func reset_all() -> void:
+	ensure_profile()
+	var kept_name := active_profile_name()
 	character = CharacterState.new()
+	if kept_name != "Без имени":
+		character.char_name = kept_name
 	inventory = InventoryState.new()
 	custom_items.clear()
 	Rules.sync_character(character)
+	_store_active_profile()
 	notify_changed()
 	save_to(save_path)

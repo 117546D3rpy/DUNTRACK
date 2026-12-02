@@ -104,7 +104,7 @@ func test_app_saves_and_loads_file() -> bool:
 	var raw_save: Variant = JSON.parse_string(FileAccess.get_file_as_string(TEMP_SAVE))
 	assert_true(raw_save is Dictionary, "сейв читается как JSON")
 	if raw_save is Dictionary:
-		assert_eq(int(raw_save.get("version", 0)), 4, "версия сейва — 4")
+		assert_eq(int(raw_save.get("version", 0)), 5, "версия сейва — 5")
 
 	app.character = CharacterState.new()
 	app.inventory = InventoryState.new()
@@ -127,8 +127,8 @@ func test_app_saves_and_loads_file() -> bool:
 	return true
 
 
-func test_v1_save_migrates_to_v4() -> bool:
-	## Старый файл без полей v1.1/v1.2 загружается цепочкой v1→v4.
+func test_v1_save_migrates_to_v5() -> bool:
+	## Старый файл без полей v1.1/v1.2 загружается цепочкой v1→v5.
 	var path := "user://test_v1_save.json"
 	var payload := {
 		"version": 1,
@@ -182,7 +182,7 @@ func test_v1_save_migrates_to_v4() -> bool:
 	return true
 
 
-func test_v2_save_migrates_to_v4() -> bool:
+func test_v2_save_migrates_to_v5() -> bool:
 	var path := "user://test_v2_save.json"
 	var payload := {
 		"version": 2,
@@ -251,7 +251,7 @@ func test_save_now_on_close_notification() -> bool:
 	assert_true(FileAccess.file_exists(TEMP_SAVE), "сейв записан при закрытии окна")
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(TEMP_SAVE))
 	if parsed is Dictionary:
-		assert_eq(int(parsed.get("version", 0)), 4, "сейв при закрытии — v4")
+		assert_eq(int(parsed.get("version", 0)), 5, "сейв при закрытии — v5")
 
 	var directory := DirAccess.open("user://")
 	if directory != null and directory.file_exists("test_dungeon_tracker_save.json"):

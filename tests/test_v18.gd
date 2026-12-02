@@ -164,8 +164,11 @@ func test_pact_magic_highlighted_block() -> bool:
 	App.character = _fresh_character({"warlock": 3})
 	var page: Node = load("res://scenes/tracker_page.tscn").instantiate()
 	tree.root.add_child(page)
-	assert_true(_find_label(page, "Договор"), "ячейки договора подписаны словом")
-	assert_true(_find_label(page, "2 ур."), "уровень ячеек договора подписан")
+	assert_true(_find_label(page, "Договор 2 ур."),
+			"уровень договора в той же строке, сразу после слова")
+	var pact_rail: TrackerRail = page.get("_pact_rail")
+	if pact_rail != null:
+		assert_true(pact_rail.copper_ball, "шарик договора — красная медь")
 	tree.root.remove_child(page)
 	page.free()
 	_restore_app()

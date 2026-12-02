@@ -13,11 +13,29 @@ const CURRENCY_TITLES := {
 	"cp": "Медные (мм)",
 }
 
+## Курс валют берётся из Rules (SRD); отдельные константы не нужны.
+
 var _summary_box: VBoxContainer
 var _money_bar: HBoxContainer
 var _money_bar_buttons: Dictionary = {}
 var _money_overlay: Control
 var _money_values: Dictionary = {}
+## Обменник: исходная и целевая валюты, количество (v1.11).
+var _exchange_panel: Control
+var _exchange_box: VBoxContainer
+var _exchange_from_zone: Button
+var _exchange_to_zone: Button
+var _exchange_amount_edit: LineEdit
+var _exchange_target_edit: LineEdit
+var _exchange_target_amount := 0
+var _exchange_currencies: Array = ["gp", "sp"]
+var _exchange_amount := 1
+var _exchange_chips: Dictionary = {}
+var _currency_ghost: Label
+var _chip_currency := ""
+var _chip_active := false
+var _chip_dragging := false
+var _chip_last_global := Vector2.ZERO
 var _search_edit: LineEdit
 var _suggest_grid: GridContainer
 var _pending_box: HBoxContainer
@@ -35,6 +53,8 @@ var _rows: Dictionary = {}
 var _hold_timer: Timer
 var _pressed_id: String = ""
 var _press_global := Vector2.ZERO
+## Текущая позиция пальца в координатах канвы — призрак ходит ровно по ней.
+var _pointer_global := Vector2.ZERO
 var _drag_id: String = ""
 var _dragging := false
 var _drag_axis := ""
@@ -45,23 +65,36 @@ var _card: Control = null
 func _ready() -> void:
 	_build()
 	App.changed.connect(_refresh)
+	visibility_changed.connect(_on_visibility_changed)
 	_refresh()
 
 
+func _on_visibility_changed() -> void:
+	if not visible:
+		_hide_suggestions()
+
+
+func _hide_suggestions() -> void:
+	if _suggest_grid != null:
+		_clear(_suggest_grid)
+		_suggest_grid.visible = false
+
+
 func _build() -> void:
-	var column := VBoxContainer.new()
-	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	column.add_theme_constant_override("separation", 6)
-	add_child(column)
+	## «Вывод» и деньги закреплены сверху; добавление и список листаются.
+	var page_column := VBoxContainer.new()
+	page_column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	page_column.add_theme_constant_override("separation", 6)
+	add_child(page_column)
 
 	# 1. Вывод
 	var summary_panel := PanelContainer.new()
-	column.add_child(summary_panel)
+	page_column.add_child(summary_panel)
 	_summary_box = _panel_column(summary_panel)
 
 	# 2. Деньги
 	var money_panel := PanelContainer.new()
-	column.add_child(money_panel)
+	page_column.add_child(money_panel)
 	var money_margin := _margin()
 	money_panel.add_child(money_margin)
 	_money_bar = HBoxContainer.new()
@@ -76,6 +109,16 @@ func _build() -> void:
 		LongPress.attach(button, _open_money, _open_money_entry.bind(currency))
 		_money_bar.add_child(button)
 		_money_bar_buttons[currency] = button
+
+	## Листаемая часть страницы: добавление и список.
+	_scroll = AutoScrollContainer.new()
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page_column.add_child(_scroll)
+	var column := ScrollSwipe.new()
+	column.scroll = _scroll
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_theme_constant_override("separation", 6)
+	_scroll.add_child(column)
 
 	# 3. Добавление
 	var add_panel := PanelContainer.new()
@@ -135,16 +178,11 @@ func _build() -> void:
 	add_button.pressed.connect(_on_add_pressed)
 	add_column.add_child(add_button)
 
-	# 4. Список
-	_scroll = AutoScrollContainer.new()
-	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_scroll.custom_minimum_size = Vector2(0, 160)
-	column.add_child(_scroll)
-	_list_box = ScrollSwipe.new()
-	_list_box.scroll = _scroll
+	# 4. Список — просто продолжение листаемой страницы.
+	_list_box = VBoxContainer.new()
 	_list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list_box.add_theme_constant_override("separation", 2)
-	_scroll.add_child(_list_box)
+	column.add_child(_list_box)
 
 	# Призрак строки при перетаскивании
 	_ghost = PanelContainer.new()
@@ -222,11 +260,352 @@ func _build_money_overlay() -> void:
 		HoldRepeat.attach(plus, _change_money.bind(currency, 1), _change_money.bind(currency, 10), 0.5, 0.15, 0.05)
 		row.add_child(plus)
 
+	var close_row := HBoxContainer.new()
+	close_row.add_theme_constant_override("separation", 6)
+	panel_column.add_child(close_row)
+	var exchange := Button.new()
+	exchange.text = "Обменник"
+	exchange.custom_minimum_size = Vector2(0, 88)
+	exchange.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	exchange.add_theme_font_size_override("font_size", 20)
+	exchange.pressed.connect(_open_exchange)
+	close_row.add_child(exchange)
 	var close := Button.new()
 	close.text = "Готово"
 	close.custom_minimum_size = Vector2(0, 88)
+	close.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	close.add_theme_font_size_override("font_size", 20)
 	close.pressed.connect(func() -> void: _money_overlay.visible = false)
-	panel_column.add_child(close)
+	close_row.add_child(close)
+
+	_build_exchange_panel(panel)
+
+
+## Обменник (v1.11): конвертация по SRD — 1 зм = 10 см, 1 см = 10 мм,
+## 1 эм = 5 см, 1 пм = 10 зм. Курс в медяках: мм 1, см 10, эм 50, зм 100, пм 1000.
+func _build_exchange_panel(parent: PanelContainer) -> void:
+	_exchange_panel = Control.new()
+	_exchange_panel.visible = false
+	_exchange_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	parent.add_child(_exchange_panel)
+
+	## Непрозрачный фон: обменник полностью перекрывает список валют.
+	var background := ColorRect.new()
+	background.color = AppTheme.PARCHMENT
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	background.mouse_filter = Control.MOUSE_FILTER_STOP
+	_exchange_panel.add_child(background)
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "top", "right", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 12)
+	_exchange_panel.add_child(margin)
+	_exchange_box = VBoxContainer.new()
+	_exchange_box.add_theme_constant_override("separation", 8)
+	margin.add_child(_exchange_box)
+
+	var title := Label.new()
+	title.text = "Обменник"
+	title.theme_type_variation = "HeaderLabel"
+	title.add_theme_font_size_override("font_size", 22)
+	_exchange_box.add_child(title)
+
+	## Счётчики валют сверху: их перетаскивают в поля «Из» и «В».
+	var chips := HBoxContainer.new()
+	chips.add_theme_constant_override("separation", 4)
+	_exchange_box.add_child(chips)
+	_exchange_chips.clear()
+	for currency in ["pp", "gp", "ep", "sp", "cp"]:
+		var chip := Button.new()
+		chip.custom_minimum_size = Vector2(0, 64)
+		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		chip.add_theme_font_size_override("font_size", 15)
+		chip.gui_input.connect(_on_currency_chip_input.bind(currency))
+		chips.add_child(chip)
+		_exchange_chips[currency] = chip
+
+	_exchange_pair_row("Из", 0)
+	_exchange_pair_row("В", 1)
+
+	_currency_ghost = Label.new()
+	_currency_ghost.visible = false
+	_currency_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_currency_ghost.add_theme_font_size_override("font_size", 20)
+	_currency_ghost.add_theme_color_override("font_color", AppTheme.INK)
+	_exchange_panel.add_child(_currency_ghost)
+
+	var do_exchange := Button.new()
+	do_exchange.text = "Обменять"
+	do_exchange.custom_minimum_size = Vector2(0, 88)
+	do_exchange.add_theme_font_size_override("font_size", 20)
+	do_exchange.pressed.connect(_apply_exchange)
+	_exchange_box.add_child(do_exchange)
+
+	var back := Button.new()
+	back.text = "Назад"
+	back.custom_minimum_size = Vector2(0, 72)
+	back.add_theme_font_size_override("font_size", 18)
+	back.pressed.connect(func() -> void:
+		_exchange_panel.visible = false)
+	_exchange_box.add_child(back)
+
+
+func _exchange_pair_row(title: String, slot: int) -> Button:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	_exchange_box.add_child(row)
+	var caption := Label.new()
+	caption.text = title
+	caption.custom_minimum_size = Vector2(36, 0)
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(caption)
+	## Поле — копия блока валюты сверху, того же размера.
+	var zone := Button.new()
+	zone.custom_minimum_size = Vector2(110, 64)
+	zone.add_theme_font_size_override("font_size", 15)
+	zone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(zone)
+	if slot == 0:
+		_exchange_from_zone = zone
+	else:
+		_exchange_to_zone = zone
+	var amount := LineEdit.new()
+	amount.custom_minimum_size = Vector2(90, 64)
+	amount.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	amount.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	amount.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
+	amount.add_theme_font_size_override("font_size", 20)
+	amount.text = "1"
+	TouchFocus.attach(amount)
+	var minus := _mini_button("−")
+	HoldRepeat.attach(minus,
+			_bump_exchange_delta.bind(slot, -1),
+			_bump_exchange_delta.bind(slot, -10), 0.5, 0.15, 0.05)
+	row.add_child(minus)
+	row.add_child(amount)
+	var plus := _mini_button("+")
+	HoldRepeat.attach(plus,
+			_bump_exchange_delta.bind(slot, 1),
+			_bump_exchange_delta.bind(slot, 10), 0.5, 0.15, 0.05)
+	row.add_child(plus)
+	if slot == 0:
+		_exchange_amount_edit = amount
+		amount.text_changed.connect(_on_exchange_amount_changed)
+		amount.text_submitted.connect(func(_text: String) -> void:
+			_commit_exchange_amount())
+		amount.focus_exited.connect(_commit_exchange_amount)
+	else:
+		_exchange_target_edit = amount
+		amount.text_changed.connect(_on_exchange_target_changed)
+		amount.text_submitted.connect(func(_text: String) -> void:
+			_commit_exchange_target())
+		amount.focus_exited.connect(_refresh_exchange)
+	return zone
+
+
+## Перетаскивание валютного счётчика в поле «Из» или «В».
+func _on_currency_chip_input(event: InputEvent, currency: String) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			_chip_currency = currency
+			_chip_active = true
+			_chip_dragging = false
+			_chip_last_global = (event as InputEventScreenTouch).position
+			var chip: Control = _exchange_chips.get(currency)
+			if chip != null:
+				_chip_last_global = chip.get_global_transform() * event.position
+		elif _chip_active:
+			_chip_active = false
+			if _chip_dragging:
+				_drop_currency_chip()
+			_chip_dragging = false
+			_currency_ghost.visible = false
+		accept_event()
+	elif event is InputEventScreenDrag and _chip_active:
+		var chip: Control = _exchange_chips.get(currency)
+		if chip != null:
+			_chip_last_global = chip.get_global_transform() * event.position
+			if not _chip_dragging and (event as InputEventScreenDrag).position.distance_to(Vector2.ZERO) >= 0:
+				_chip_dragging = true
+				_currency_ghost.text = Rules.CURRENCY_NAMES.get(currency, currency)
+				_currency_ghost.visible = true
+			_position_currency_ghost()
+		accept_event()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_chip_currency = currency
+			_chip_active = true
+			_chip_dragging = true
+			_chip_last_global = get_global_mouse_position()
+			_currency_ghost.text = Rules.CURRENCY_NAMES.get(currency, currency)
+			_currency_ghost.visible = true
+			_position_currency_ghost()
+		elif _chip_active:
+			_chip_active = false
+			_chip_dragging = false
+			_drop_currency_chip()
+			_currency_ghost.visible = false
+		accept_event()
+	elif event is InputEventMouseMotion and _chip_active:
+		_chip_last_global = get_global_mouse_position()
+		_position_currency_ghost()
+		accept_event()
+
+
+func _position_currency_ghost() -> void:
+	if _currency_ghost == null or _exchange_panel == null:
+		return
+	_currency_ghost.position = _chip_last_global - _exchange_panel.global_position \
+			- Vector2(28, 28)
+
+
+func _drop_currency_chip() -> void:
+	if _chip_currency.is_empty():
+		return
+	var slot := -1
+	if _exchange_from_zone != null and _exchange_from_zone.get_global_rect().has_point(_chip_last_global):
+		slot = 0
+	elif _exchange_to_zone != null and _exchange_to_zone.get_global_rect().has_point(_chip_last_global):
+		slot = 1
+	if slot < 0:
+		return
+	var other := 1 - slot
+	if _exchange_currencies[other] == _chip_currency:
+		App.show_message("Эта валюта уже выбрана во втором поле")
+		return
+	_exchange_currencies[slot] = _chip_currency
+	_snap_exchange_amount()
+	_refresh_exchange()
+
+
+func _bump_exchange_delta(slot: int, delta: int) -> void:
+	if slot == 0:
+		## Верхнее поле шагает по стоимости одной единицы нижней валюты.
+		var step := maxi(1, Rules.exchange_cost(1,
+				str(_exchange_currencies[0]), str(_exchange_currencies[1])))
+		var next := 0
+		if delta > 0:
+			next = (floori(float(_exchange_amount) / float(step)) + 1) * step
+		else:
+			next = (ceili(float(_exchange_amount) / float(step)) - 1) * step
+		_exchange_amount = maxi(0, next)
+		_refresh_exchange()
+	else:
+		var step := Rules.exchange_step(str(_exchange_currencies[0]),
+				str(_exchange_currencies[1]))
+		var desired := maxi(0, _exchange_target_amount + delta * step)
+		_on_exchange_target_changed(str(desired))
+		_exchange_target_edit.text = str(_exchange_target_amount)
+
+
+func _exchange_source_step() -> int:
+	return maxi(1, Rules.exchange_cost(1,
+			str(_exchange_currencies[0]), str(_exchange_currencies[1])))
+
+
+func _snap_exchange_amount() -> void:
+	_exchange_amount = _floor_exchange_amount(_exchange_amount)
+
+
+func _floor_exchange_amount(value: int) -> int:
+	var step := _exchange_source_step()
+	return (maxi(0, value) / step) * step
+
+
+func _commit_exchange_amount() -> void:
+	_snap_exchange_amount()
+	if _exchange_amount_edit != null:
+		_exchange_amount_edit.text = str(_exchange_amount)
+	_on_exchange_amount_changed(str(_exchange_amount))
+
+
+func _refresh_exchange() -> void:
+	if not _exchange_amount_edit.has_focus():
+		_snap_exchange_amount()
+	var from_text := "%s %d" % [Rules.CURRENCY_NAMES.get(_exchange_currencies[0], ""),
+			int(App.inventory.money.get(_exchange_currencies[0], 0))]
+	var to_text := "%s %d" % [Rules.CURRENCY_NAMES.get(_exchange_currencies[1], ""),
+			int(App.inventory.money.get(_exchange_currencies[1], 0))]
+	_exchange_from_zone.text = from_text
+	_exchange_to_zone.text = to_text
+	for currency in _exchange_chips.keys():
+		var chip: Button = _exchange_chips[currency]
+		chip.text = "%s %d" % [Rules.CURRENCY_NAMES.get(currency, currency),
+				int(App.inventory.money.get(currency, 0))]
+	var produced := _exchange_result()
+	_exchange_target_amount = produced
+	if not _exchange_amount_edit.has_focus():
+		_exchange_amount_edit.text = str(_exchange_amount)
+	if not _exchange_target_edit.has_focus():
+		_exchange_target_edit.text = str(produced)
+
+
+func _on_exchange_amount_changed(text: String) -> void:
+	var value := Rules.normalize_count(text, 0, 999999)
+	_exchange_amount = _floor_exchange_amount(value)
+	if _exchange_target_edit != null:
+		_exchange_target_amount = _exchange_result()
+		if not _exchange_target_edit.has_focus():
+			_exchange_target_edit.text = str(_exchange_target_amount)
+
+
+func _on_exchange_target_changed(text: String) -> void:
+	var requested := maxi(0, Rules.normalize_count(text, 0, 999999))
+	var step := Rules.exchange_step(str(_exchange_currencies[0]),
+			str(_exchange_currencies[1]))
+	requested = (requested / step) * step
+	var available := int(App.inventory.money.get(_exchange_currencies[0], 0))
+	var maximum := Rules.exchange_amount(available,
+			str(_exchange_currencies[0]), str(_exchange_currencies[1]))
+	var produced := mini(requested, maximum)
+	_exchange_target_amount = produced
+	_exchange_amount = Rules.exchange_cost(produced,
+			str(_exchange_currencies[0]), str(_exchange_currencies[1]))
+	if _exchange_amount_edit != null and not _exchange_amount_edit.has_focus():
+		_exchange_amount_edit.text = str(_exchange_amount)
+	if _exchange_target_edit != null and not _exchange_target_edit.has_focus():
+		_exchange_target_edit.text = str(produced)
+
+
+func _commit_exchange_target() -> void:
+	_on_exchange_target_changed(_exchange_target_edit.text)
+	_exchange_target_edit.text = str(_exchange_target_amount)
+
+
+func _exchange_result() -> int:
+	var available := int(App.inventory.money.get(_exchange_currencies[0], 0))
+	return Rules.exchange_amount(mini(_exchange_amount, available),
+			str(_exchange_currencies[0]), str(_exchange_currencies[1]))
+
+
+func _apply_exchange() -> void:
+	var from_key: String = str(_exchange_currencies[0])
+	var to_key: String = str(_exchange_currencies[1])
+	if _exchange_amount <= 0:
+		App.show_message("Сумма слишком мала для обмена")
+		return
+	var produced := _exchange_result()
+	if produced <= 0:
+		App.show_message("Не хватает монет для обмена")
+		return
+	## Без потерь: тратим ровно столько, сколько уходит в целевые монеты.
+	var spent := Rules.exchange_cost(produced, from_key, to_key)
+	var available := int(App.inventory.money.get(from_key, 0))
+	spent = mini(spent, available)
+	App.inventory.money[from_key] = available - spent
+	App.inventory.money[to_key] = int(App.inventory.money.get(to_key, 0)) + produced
+	App.show_message("Обменяно: %d %s → %d %s" % [
+			spent, CURRENCY_TITLES[from_key], produced, CURRENCY_TITLES[to_key]])
+	_refresh_money()
+	_refresh_exchange()
+	App.notify_changed()
+
+
+func _open_exchange() -> void:
+	_exchange_panel.visible = true
+	_snap_exchange_amount()
+	_refresh_exchange()
 
 
 func _refresh() -> void:
@@ -261,8 +640,12 @@ func _refresh_summary() -> void:
 
 	_summary_box.add_child(_label("Настройки: %d/%d" % [
 		App.inventory.attunement_count(), character.attunement_limit], 18))
-	_summary_box.add_child(_label("Вес: %s / %s фнт" % [
-		number_text(App.inventory.total_weight()), number_text(Rules.carry_capacity(character))], 18))
+	var total_weight := App.inventory.total_weight(App.coins_have_weight)
+	var capacity := Rules.carry_capacity(character)
+	var weight_text := "Вес: %s / %s фнт" % [number_text(total_weight), number_text(capacity)]
+	if total_weight > capacity:
+		weight_text += " · перегружен"
+	_summary_box.add_child(_label(weight_text, 18))
 
 
 func _refresh_money() -> void:
@@ -307,14 +690,17 @@ func _make_row(item: ItemInstance) -> Control:
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(title)
 
-	var weight := Label.new()
-	weight.text = _row_weight_text(item)
-	weight.custom_minimum_size = Vector2(110, 0)
-	weight.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	weight.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	weight.add_theme_font_size_override("font_size", 16)
-	weight.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(weight)
+	## Вес в списке — только у одиночных предметов; у товаров с количеством
+	## он виден в карточке (v1.11).
+	if item.count <= 1:
+		var weight := Label.new()
+		weight.text = _row_weight_text(item)
+		weight.custom_minimum_size = Vector2(110, 0)
+		weight.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		weight.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		weight.add_theme_font_size_override("font_size", 16)
+		weight.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(weight)
 
 	if item.has_charges():
 		# Заряды: жезлы, палочки, предметы с явным максимумом применений.
@@ -345,25 +731,39 @@ func _on_row_input(event: InputEvent, item_id: String, row: Control) -> void:
 		else:
 			_finish_press()
 	elif event is InputEventScreenDrag:
+		_track_pointer(row.get_global_transform() * event.position)
 		_drag_motion(event.relative)
 		## Перетаскивание строки не должно одновременно листать список.
 		if _dragging:
 			row.accept_event()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
-			_begin_press(item_id, get_global_mouse_position())
+			var mouse_global := get_global_mouse_position()
+			_begin_press(item_id, mouse_global)
+			_pointer_global = mouse_global
 		else:
 			_finish_press()
 	elif event is InputEventMouseMotion:
 		if not _pressed_id.is_empty():
+			_pointer_global = get_global_mouse_position()
 			_drag_motion(event.relative)
 		if _dragging:
 			row.accept_event()
 
 
+func _track_pointer(global_position: Vector2) -> void:
+	_pointer_global = global_position
+	if _dragging:
+		## Абсолютное позиционирование: призрак всегда под пальцем, 1:1.
+		_ghost_center = _clamp_to_screen(global_position)
+		_update_ghost_position()
+		_reorder_dragged_row()
+
+
 func _begin_press(item_id: String, global_position: Vector2) -> void:
 	_pressed_id = item_id
 	_press_global = global_position
+	_pointer_global = global_position
 	_drag_delta = Vector2.ZERO
 	_drag_axis = ""
 	_dragging = false
@@ -385,7 +785,8 @@ func _start_drag() -> void:
 	_drag_id = _pressed_id
 	_drag_axis = ""
 	_drag_delta = Vector2.ZERO
-	_ghost_center = _press_global
+	## Призрак стартует под текущим положением пальца, а не в точке нажатия.
+	_ghost_center = _clamp_to_screen(_pointer_global)
 	_ghost_label.text = item.name
 	_ghost.modulate = Color.WHITE
 	_ghost.visible = true
@@ -398,7 +799,6 @@ func _drag_motion(relative: Vector2) -> void:
 	_drag_delta += relative
 	if not _dragging:
 		return
-	_ghost_center += relative
 	if _drag_axis.is_empty():
 		if absf(_drag_delta.x) > 12.0 or absf(_drag_delta.y) > 12.0:
 			_drag_axis = "x" if absf(_drag_delta.x) > absf(_drag_delta.y) else "y"
@@ -406,13 +806,28 @@ func _drag_motion(relative: Vector2) -> void:
 	var deleting := _is_delete_hover()
 	_ghost.modulate = Color(1.0, 0.45, 0.45) if (_drag_axis == "x" and deleting) else Color.WHITE
 	if _drag_axis == "y":
-		var target := _target_index(_ghost_center.y)
-		var current: int = App.inventory.index_of(_drag_id)
-		if target >= 0 and target != current:
-			if App.inventory.move_item(_drag_id, target):
-				var row: Control = _rows.get(_drag_id)
-				if row != null and row.get_parent() == _list_box:
-					_list_box.move_child(row, target)
+		_reorder_dragged_row()
+
+
+func _reorder_dragged_row() -> void:
+	var target := _target_index(_ghost_center.y)
+	var current: int = App.inventory.index_of(_drag_id)
+	if target >= 0 and target != current:
+		if App.inventory.move_item(_drag_id, target):
+			var row: Control = _rows.get(_drag_id)
+			if row != null and row.get_parent() == _list_box:
+				_list_box.move_child(row, target)
+
+
+## Призрак не уходит за край экрана — предмет всегда в поле зрения.
+func _clamp_to_screen(global_position: Vector2) -> Vector2:
+	var rect := get_viewport_rect()
+	var half := _ghost.size * 0.5
+	if half == Vector2.ZERO:
+		half = Vector2(170, 32)
+	return Vector2(
+			clampf(global_position.x, rect.position.x + half.x, rect.end.x - half.x),
+			clampf(global_position.y, rect.position.y + half.y, rect.end.y - half.y))
 
 
 func _finish_press() -> void:
@@ -448,8 +863,11 @@ func _reset_press() -> void:
 
 
 func _is_delete_hover() -> bool:
-	var rect := _scroll.get_global_rect()
-	return _ghost_center.x < rect.position.x - 40.0 or _ghost_center.x > rect.position.x + rect.size.x + 40.0
+	## Призрак прижат к экрану, поэтому удаление — по пальцу у самого края.
+	var rect := get_viewport_rect()
+	var edge := 8.0
+	return _pointer_global.x <= rect.position.x + edge \
+			or _pointer_global.x >= rect.end.x - edge
 
 
 func _target_index(global_y: float) -> int:
@@ -494,14 +912,17 @@ func _update_suggestions(text: String) -> void:
 func _use_suggestion(item_name: String) -> void:
 	_search_edit.text = item_name
 	_search_edit.caret_column = item_name.length()
+	_hide_suggestions()
 
 
 func _on_add_pressed() -> void:
 	var query := _search_edit.text.strip_edges()
 	if query.is_empty():
+		_hide_suggestions()
 		return
 	if not _pending_modifier.is_empty():
 		_apply_modifier_from_query(query)
+		_hide_suggestions()
 		return
 	var db_item: Dictionary = App.item_db.find_exact(query)
 	if not db_item.is_empty():
@@ -511,7 +932,9 @@ func _on_add_pressed() -> void:
 			return
 		App.add_item_from_db(db_item)
 		_search_edit.text = ""
+		_hide_suggestions()
 		return
+	_hide_suggestions()
 	_open_card_new(query)
 
 
@@ -699,6 +1122,11 @@ func _change_count(item_id: String, delta: int) -> void:
 	if item == null:
 		return
 	item.count = maxi(0, item.count + delta)
+	if item.count == 0:
+		## Ноль штук — предмет закончился и удаляется (v1.11).
+		App.delete_item(item_id)
+		App.show_message("«%s» закончился" % item.name)
+		return
 	App.notify_changed()
 
 
@@ -742,6 +1170,9 @@ func _open_count_entry(item_id: String) -> void:
 	_open_number_entry("Количество: " + item.name, item.count, 0, 999,
 			func(value: int) -> void:
 				item.count = value
+				if item.count == 0:
+					App.delete_item(item_id)
+					App.show_message("«%s» закончился" % item.name)
 				App.notify_changed())
 
 
