@@ -410,8 +410,52 @@ static func _name_has_word(value: String, word: String) -> bool:
 	return false
 
 
+## Виды баз, на которые можно накладывать улучшение с base_filter.
+static func _base_kinds(base_name: String, tags: Array) -> Array:
+	var low := base_name.to_lower().replace("ё", "е")
+	var kinds: Array = []
+	var words := {
+		"sword": ["меч", "клинок", "рапир", "шпаг", "сабл", "скимитар", "катан",
+				"палаш", "тесак", "ятаган"],
+		"axe": ["топор", "секир"],
+		"fist": ["кастет", "катар", "когт"],
+		"club": ["дубин", "палиц", "булав", "молот", "посох", "цеп"],
+		"bow": ["лук"],
+		"crossbow": ["арбалет"],
+	}
+	for kind in words.keys():
+		for word in words[kind]:
+			if low.contains(str(word)):
+				kinds.append(kind)
+				break
+	if tags.has("Тяжёлый доспех"):
+		kinds.append("heavy_armor")
+	if tags.has("Священный символ"):
+		kinds.append("cleric_focus")
+	return kinds
+
+
+static func _base_filter_allows(modifier: Dictionary, base_name: String,
+		tags: Array) -> bool:
+	var raw: Variant = modifier.get("base_filter")
+	if raw == null:
+		return true
+	var filters: Array = raw if raw is Array else [raw]
+	if filters.is_empty():
+		return true
+	var kinds := _base_kinds(base_name, tags)
+	for kind in filters:
+		if kinds.has(str(kind)):
+			return true
+	return false
+
+
 ## Подходит ли базовый предмет под модификатор (оружие/доспех/фокус/боеприпасы).
 static func modifier_accepts(modifier: Dictionary, base: ItemInstance) -> bool:
+	if base == null or base.category == "magic":
+		return false
+	if not _base_filter_allows(modifier, base.name, base.tags):
+		return false
 	match str(modifier.get("target", "")):
 		"weapon":
 			return base.category == "weapon" or base.is_weapon() \
@@ -433,6 +477,12 @@ static func modifier_accepts(modifier: Dictionary, base: ItemInstance) -> bool:
 ## То же для записи словаря — без создания экземпляра предмета.
 static func modifier_accepts_db(modifier: Dictionary, entry: Dictionary) -> bool:
 	var category := str(entry.get("category", ""))
+	## Основой может быть только немагическая база, не другой артефакт.
+	if category == "magic":
+		return false
+	var tags: Array = entry.get("tags") if entry.get("tags") is Array else []
+	if not _base_filter_allows(modifier, str(entry.get("name", "")), tags):
+		return false
 	match str(modifier.get("target", "")):
 		"weapon":
 			return category == "weapon"
@@ -513,6 +563,9 @@ static func _vicious_prefix(base_name: String) -> String:
 func apply_modifier(modifier: Dictionary, source: Dictionary = {}) -> void:
 	if not modifier_accepts(modifier, self):
 		return
+	## Масса собранного предмета: улучшение не добавляет вес — берётся
+	## наибольшая из масс базы и улучшения (v1.12).
+	_merge_weight_from(source)
 	if not source.is_empty() and bool(source.get("attunement", false)):
 		attunement = true
 	if bool(modifier.get("vicious", false)):
@@ -573,6 +626,7 @@ func apply_modifier(modifier: Dictionary, source: Dictionary = {}) -> void:
 
 
 func _apply_vicious(source: Dictionary) -> void:
+	_merge_weight_from(source)
 	var core := _strip_bonus_suffix(name)
 	if not core.to_lower().begins_with("жесток"):
 		var suffix := name.substr(core.length())
@@ -582,6 +636,16 @@ func _apply_vicious(source: Dictionary) -> void:
 		rarity = source.get("rarity")
 	_append_description(str(source.get("description", "")))
 	_append_formula(str(source.get("formula", "")))
+
+
+## Масса улучшения не прибавляется к базе: собранный предмет весит
+## столько, сколько тяжелее — база или улучшение.
+func _merge_weight_from(source: Dictionary) -> void:
+	var source_weight: Variant = source.get("weight_lb")
+	if source_weight == null:
+		return
+	if weight_lb == null or float(source_weight) > float(weight_lb):
+		weight_lb = source_weight
 
 
 func _append_description(text: String) -> void:

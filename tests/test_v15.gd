@@ -24,11 +24,19 @@ func test_modifier_entries_are_marked() -> bool:
 	var db := _db()
 	for name in ["Жестокое оружие", "Адамантовое оружие",
 			"Адамантиновый доспех", "Мифрильный доспех",
-			"Доспех сопротивления", "Доспех уязвимости"]:
+			"Доспех сопротивления"]:
 		var entry := db.find_exact(name)
 		assert_false(entry.is_empty(), "в словаре есть «%s»" % name)
 		assert_false(ItemInstance.modifier_of(entry).is_empty(),
 				"«%s» помечен модификатором" % name)
+	## Конкретная база в названии — самостоятельный предмет.
+	for name in ["Топор дровосека", "Булава кары", "Молот грома",
+			"Танцующий меч", "Дварфский метатель",
+			"Доспех неуязвимости", "Доспех уязвимости", "Посох магов"]:
+		var standalone := db.find_exact(name)
+		assert_false(standalone.is_empty(), "в словаре есть «%s»" % name)
+		assert_true(ItemInstance.modifier_of(standalone).is_empty(),
+				"«%s» — самостоятельный предмет" % name)
 	## «Волшебная палочка боевого мага» — конкретный предмет, не улучшение.
 	for name in ["Волшебная палочка боевого мага +1",
 			"Волшебная палочка боевого мага +2",
@@ -48,11 +56,11 @@ func test_modifier_entries_are_marked() -> bool:
 func test_every_modifier_applies_to_a_base() -> bool:
 	var db := _db()
 	var bases := {
-		"weapon": "Рапира",
-		"armor": "Кольчуга",
-		"shield": "Щит",
-		"ammo": "Стрелы (20)",
-		"focus": "Волшебная палочка",
+		"weapon": ["Рапира", "Дубинка", "Кастет", "Длинный лук", "Боевой топор"],
+		"armor": ["Кольчуга", "Латы"],
+		"shield": ["Щит"],
+		"ammo": ["Стрелы (20)"],
+		"focus": ["Волшебная палочка", "Священный символ"],
 	}
 	var total := 0
 	var checked := 0
@@ -68,11 +76,21 @@ func test_every_modifier_applies_to_a_base() -> bool:
 				"у «%s» известная цель улучшения: %s" % [entry.get("name", ""), target])
 		if not bases.has(target):
 			continue
-		var base_entry: Dictionary = db.find_exact(str(bases[target]))
-		assert_false(base_entry.is_empty(), "есть база для цели " + target)
-		if base_entry.is_empty():
+		var base_entry: Dictionary = {}
+		var item: ItemInstance = null
+		for candidate in bases[target]:
+			var found: Dictionary = db.find_exact(str(candidate))
+			if found.is_empty():
+				continue
+			var probe := ItemInstance.from_db(found)
+			if ItemInstance.modifier_accepts(modifier, probe):
+				base_entry = found
+				item = probe
+				break
+		assert_false(item == null,
+				"для «%s» есть подходящая база" % entry.get("name", ""))
+		if item == null:
 			continue
-		var item := ItemInstance.from_db(base_entry)
 		var before_name := item.name
 		var before_attack := int(item.effects.get("attack_bonus", 0))
 		var before_damage := int(item.effects.get("damage_bonus", 0))
@@ -494,10 +512,9 @@ func test_item_browser_filters_and_chooses() -> bool:
 
 func test_named_enhancements_are_modifiers() -> bool:
 	var db := _db()
-	for name in ["Демонический доспех", "Танцующий меч", "Защитник",
-			"Дварфский метатель", "Язык пламени", "Морозный клинок",
-			"Молот грома", "Убийца великанов", "Святой мститель",
-			"Живой щит", "Доспех неуязвимости"]:
+	for name in ["Демонический доспех", "Защитник",
+			"Язык пламени", "Морозный клинок",
+			"Святой мститель", "Живой щит"]:
 		var entry := db.find_exact(name)
 		assert_false(entry.is_empty(), "в словаре есть «%s»" % name)
 		assert_false(ItemInstance.modifier_of(entry).is_empty(),
@@ -509,9 +526,9 @@ func test_named_enhancements_merge_with_base() -> bool:
 	var db := _db()
 
 	var rapier := _base(db, "Рапира")
-	var dancing := _modifier(db, "Танцующий меч")
-	rapier.apply_modifier(ItemInstance.modifier_of(dancing), dancing)
-	assert_eq(rapier.name, "Танцующая рапира", "прилагательное согласовано")
+	var adamant := _modifier(db, "Адамантовое оружие")
+	rapier.apply_modifier(ItemInstance.modifier_of(adamant), adamant)
+	assert_eq(rapier.name, "Адамантовая рапира", "прилагательное согласовано")
 	assert_eq(str(rapier.effects.get("damage_dice", "")), "1к8", "кость базового оружия")
 
 	var defender := _modifier(db, "Защитник")
@@ -524,7 +541,7 @@ func test_named_enhancements_merge_with_base() -> bool:
 	var mail := _base(db, "Кольчуга")
 	var demon := _modifier(db, "Демонический доспех")
 	mail.apply_modifier(ItemInstance.modifier_of(demon), demon)
-	assert_eq(mail.name, "Демоническая кольчуга +1", "демонический доспех")
+	assert_eq(mail.name, "Кольчуга +1 (Демонический доспех)", "демонический доспех")
 	assert_eq(int(mail.effects.get("ac_bonus", 0)), 1, "КД +1")
 	assert_true(mail.effects.get("ac_base") != null, "база КД доспеха сохранена")
 
@@ -539,11 +556,11 @@ func test_named_enhancements_merge_with_base() -> bool:
 	sword.apply_modifier(ItemInstance.modifier_of(flame), flame)
 	assert_eq(sword.name, "Рапира (Язык пламени)", "именованное улучшение")
 
-	var hammer := _modifier(db, "Молот грома")
+	var lucky := _modifier(db, "Клинок удачи")
 	var charged := _base(db, "Рапира")
-	charged.apply_modifier(ItemInstance.modifier_of(hammer), hammer)
-	assert_eq(charged.name, "Рапира +1 (Молот грома)", "бонус и название")
-	assert_eq(int(charged.charges.get("max", 0)), 5, "заряды улучшения перешли предмету")
+	charged.apply_modifier(ItemInstance.modifier_of(lucky), lucky)
+	assert_eq(charged.name, "Рапира +1 (Клинок удачи)", "бонус и название")
+	assert_eq(int(charged.charges.get("max", 0)), 3, "заряды улучшения перешли предмету")
 	return true
 
 
@@ -631,3 +648,106 @@ func _remove(path: String) -> void:
 	var directory := DirAccess.open("user://")
 	if directory != null and directory.file_exists(path.get_file()):
 		directory.remove(path.get_file())
+
+
+func _modifier_accepts_name(db: ItemDB, mod_name: String, base_name: String) -> bool:
+	var mod_entry := db.find_exact(mod_name)
+	var base_entry := db.find_exact(base_name)
+	if mod_entry.is_empty() or base_entry.is_empty():
+		return false
+	return ItemInstance.modifier_accepts_db(ItemInstance.modifier_of(mod_entry),
+			base_entry)
+
+
+func test_concrete_base_filters_and_formulas() -> bool:
+	var db := _db()
+	assert_true(_modifier_accepts_name(db, "Защитник", "Рапира"), "защитник — меч")
+	assert_false(_modifier_accepts_name(db, "Защитник", "Дубинка"),
+			"защитник не дубинка")
+	assert_true(_modifier_accepts_name(db, "Колотушки кающегося", "Кастет"),
+			"колотушки — кастет")
+	assert_false(_modifier_accepts_name(db, "Колотушки кающегося", "Рапира"),
+			"колотушки не меч")
+	assert_true(_modifier_accepts_name(db, "Крыло дракона", "Длинный лук"),
+			"крыло — лук")
+	assert_false(_modifier_accepts_name(db, "Крыло дракона", "Рапира"),
+			"крыло не меч")
+	assert_true(_modifier_accepts_name(db, "Панцирный доспех разума", "Латы"),
+			"панцирный — тяжёлый доспех")
+	assert_false(_modifier_accepts_name(db, "Панцирный доспех разума",
+			"Кожаный доспех"), "панцирный не лёгкий доспех")
+	var giant := db.find_exact("Убийца великанов")
+	assert_true(ItemInstance.modifier_of(giant).is_empty(),
+			"убийца великанов — самостоятельный двуручный меч")
+	assert_true(str(giant.get("formula", "")).begins_with("2к6"),
+			"убийца великанов использует кость двуручного меча")
+	assert_true(_modifier_accepts_name(db, "Клинок удачи", "Рапира"),
+			"клинок — меч")
+	assert_false(_modifier_accepts_name(db, "Клинок удачи", "Дубинка"),
+			"клинок не дубинка")
+
+	for entry_name in ["Зловещий Коготь", "Осудитель", "Тинкертоп Болтбластер 1000",
+			"Топазовый аннигилятор", "Укус зимы", "Бедренная кость святой Марковии"]:
+		var entry := db.find_exact(entry_name)
+		assert_false(entry.is_empty(), "есть «%s»" % entry_name)
+		assert_true(ItemInstance.modifier_of(entry).is_empty(),
+				"«%s» — самостоятельный предмет" % entry_name)
+		assert_true(str(entry.get("formula", "")).begins_with("1к"),
+				"«%s»: формула базы в формуле" % entry_name)
+
+	var solar := db.find_exact("Солнечный клинок")
+	assert_true(str(solar.get("formula", "")).contains("+2 к атаке и урону"),
+			"базовая кость не съела бонус +2")
+	assert_eq(int(solar.get("effects", {}).get("attack_bonus", 0)), 2,
+			"бонус атаки в эффектах сохранён")
+	assert_eq(int(solar.get("effects", {}).get("damage_bonus", 0)), 2,
+			"бонус урона в эффектах сохранён")
+	var claw := db.find_exact("Зловещий Коготь")
+	assert_true(str(claw.get("formula", "")).contains("+1 к атаке и урону"),
+			"у кинжала сохранился +1")
+
+	var oil := db.find_exact("Масло остроты")
+	assert_eq(str(oil.get("category", "")), "consumable", "масло — расходник")
+	assert_true(bool(oil.get("consumable")), "масло расходуется")
+	assert_true(ItemInstance.modifier_of(oil).is_empty(), "масло не улучшение")
+
+	var ammo := db.find_exact("Боеприпасы кровавого искателя")
+	assert_eq(str(ammo.get("category", "")), "ammo", "кровавый искатель — боеприпас")
+	assert_true(ItemInstance.modifier_of(ammo).is_empty(),
+			"кровавый искатель — самостоятельный боеприпас")
+
+	assert_true(_modifier_accepts_name(db, "Лук скрещенных звезд", "Длинный лук"),
+			"лук скрещенных звезд — лук")
+	assert_true(_modifier_accepts_name(db, "Лук скрещенных звезд",
+			"Арбалет, лёгкий"), "лук скрещенных звезд — арбалет")
+	assert_false(_modifier_accepts_name(db, "Лук скрещенных звезд", "Рапира"),
+			"лук скрещенных звезд не меч")
+	var demon := db.find_exact("Демонический доспех")
+	assert_eq(str(ItemInstance.modifier_of(demon).get("target", "")), "armor",
+			"демонический доспех — улучшение брони")
+	assert_eq(int(demon.get("effects", {}).get("ac_bonus", 0)), 1,
+			"демонический доспех даёт +1 КД")
+	assert_eq(int(demon.get("effects", {}).get("attack_bonus", 0)), 0,
+			"демонический доспех не даёт атаку")
+	var agony := db.find_exact("Агония")
+	assert_true(ItemInstance.modifier_of(agony).is_empty(), "Агония — цеп")
+	assert_true(str(agony.get("formula", "")).begins_with("1к8"),
+			"Агония использует кость цепа")
+	var dart := db.find_exact("Дротик")
+	assert_true(str(dart.get("formula", "")).begins_with("1 (колющий)"),
+			"дротик наносит 1, а не к4")
+	var shard_rapier := db.find_exact("Осколок истинного льда (рапира)")
+	var shard_dagger := db.find_exact("Осколок истинного льда (кинжал)")
+	assert_false(shard_rapier.is_empty() and shard_dagger.is_empty(),
+			"Осколки Истинного льда разделены на два предмета")
+	if not shard_rapier.is_empty() and not shard_dagger.is_empty():
+		assert_true(str(shard_rapier.get("formula", "")).contains("+3 к атаке"),
+				"рапира-осколок +3")
+		assert_true(str(shard_dagger.get("formula", "")).contains("+3 к атаке"),
+				"кинжал-осколок +3")
+
+	var talisman := db.find_exact("Талисман чистого добра")
+	assert_true(bool(talisman.get("focus")), "талисман — фокусировка")
+	assert_true(ItemInstance.modifier_of(talisman).is_empty(),
+			"талисман — самостоятельный предмет")
+	return true

@@ -28,11 +28,13 @@ var _editor_category := "gear"
 var _edit_name: LineEdit
 var _edit_description: TextEdit
 var _edit_formula: LineEdit
-var _edit_attune: CheckButton
+var _edit_attune: RailToggle
 var _edit_price: LineEdit
 var _edit_weight: LineEdit
-var _edit_consumable: CheckButton
+var _edit_consumable: RailToggle
 var _edit_charges: LineEdit
+var _edit_charges_row: HBoxContainer
+var _edit_has_charges: RailToggle
 var _copy_box: VBoxContainer
 var _copy_search: LineEdit
 var _copy_results: VBoxContainer
@@ -329,63 +331,60 @@ func _delete_item() -> void:
 # --- Редактор ---------------------------------------------------------------
 
 func _build_editor() -> void:
-	_scroll.custom_minimum_size = Vector2(0, 680)
+	_scroll.custom_minimum_size = Vector2(0, 600)
 	_body.add_child(_heading("Свой предмет" if _is_new else "Изменить предмет", 26))
 	if not _is_new and not _item.db_id.is_empty():
 		_body.add_child(_text_label("Правки только для этого экземпляра инвентаря.",
 				16, AppTheme.INK_SOFT))
 
-	_edit_name = LineEdit.new()
-	_edit_name.text = _item.name
-	_edit_name.custom_minimum_size = Vector2(0, 88)
-	_edit_name.add_theme_font_size_override("font_size", 20)
-	_body.add_child(_field_row("Название", _edit_name))
+	_edit_name = _make_edit(_item.name, "Название")
+	_body.add_child(_inline_field_row("Название", _edit_name))
 
 	_edit_description = TextEdit.new()
 	_edit_description.text = _item.description
-	_edit_description.custom_minimum_size = Vector2(0, 140)
+	_edit_description.custom_minimum_size = Vector2(0, 96)
 	_edit_description.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 	_edit_description.add_theme_font_size_override("font_size", 18)
+	TouchFocus.attach(_edit_description)
 	_body.add_child(_field_label("Описание"))
 	_body.add_child(_edit_description)
 
-	_edit_formula = LineEdit.new()
-	_edit_formula.text = _item.formula
-	_edit_formula.custom_minimum_size = Vector2(0, 88)
+	_edit_formula = _make_edit(_item.formula, "Формула")
 	_edit_formula.placeholder_text = "Например: 1к8 (рубящий), +1 к атаке"
-	_body.add_child(_field_row("Формула", _edit_formula))
+	_body.add_child(_inline_field_row("Формула", _edit_formula))
 
-	_edit_attune = CheckButton.new()
-	_edit_attune.text = "Требует настройки"
-	_edit_attune.button_pressed = _item.attunement
-	_edit_attune.custom_minimum_size = Vector2(0, 88)
+	_edit_attune = RailToggle.new()
+	_edit_attune.setup("Требует настройки", _item.attunement, App.rail_thickness)
 	_body.add_child(_edit_attune)
 
-	_edit_price = LineEdit.new()
-	_edit_price.text = _money_number(_item.price_cp)
-	_edit_price.custom_minimum_size = Vector2(0, 88)
+	_edit_price = _make_edit(_money_number(_item.price_cp), "Цена (зм)")
 	_edit_price.placeholder_text = "Цена в золотых"
-	_body.add_child(_field_row("Цена (зм)", _edit_price))
+	_body.add_child(_inline_field_row("Цена (зм)", _edit_price))
 
-	_edit_weight = LineEdit.new()
-	_edit_weight.text = _weight_number(_item.weight_lb)
-	_edit_weight.custom_minimum_size = Vector2(0, 88)
+	_edit_weight = _make_edit(_weight_number(_item.weight_lb), "Вес (фнт)")
 	_edit_weight.placeholder_text = "Вес в фунтах"
-	_body.add_child(_field_row("Вес (фнт)", _edit_weight))
+	_body.add_child(_inline_field_row("Вес (фнт)", _edit_weight))
 
-	_edit_consumable = CheckButton.new()
-	_edit_consumable.text = "Расходуемый (заряды)"
-	_edit_consumable.button_pressed = _item.consumable
-	_edit_consumable.custom_minimum_size = Vector2(0, 88)
+	_edit_consumable = RailToggle.new()
+	_edit_consumable.setup("Расходуемый", _item.consumable, App.rail_thickness)
 	_body.add_child(_edit_consumable)
 
-	_edit_charges = LineEdit.new()
-	_edit_charges.text = str(int(_item.charges.get("max", 0))) if _item.charges is Dictionary else ""
-	_edit_charges.custom_minimum_size = Vector2(0, 88)
-	_edit_charges.placeholder_text = "Максимум зарядов"
-	_body.add_child(_field_row("Заряды", _edit_charges))
+	_edit_has_charges = RailToggle.new()
+	_edit_has_charges.setup("Есть заряды", _item.has_charges(), App.rail_thickness)
+	_edit_has_charges.toggled.connect(func(_value: bool) -> void:
+		_update_charges_visibility())
+	_body.add_child(_edit_has_charges)
 
-	var copy_button := _wide_button("Взять параметры из", _toggle_copy_box)
+	_edit_charges = _make_edit(
+			str(int(_item.charges.get("max", 0))) if _item.charges is Dictionary else "",
+			"Заряды")
+	_edit_charges.placeholder_text = "Максимум зарядов"
+	_edit_charges_row = _inline_field_row("Заряды", _edit_charges)
+	_body.add_child(_edit_charges_row)
+	_update_charges_visibility()
+
+	var copy_button := _wide_button("Взять параметры из базы", _toggle_copy_box)
+	copy_button.custom_minimum_size = Vector2(0, 72)
 	_body.add_child(copy_button)
 
 	_copy_box = VBoxContainer.new()
@@ -393,8 +392,10 @@ func _build_editor() -> void:
 	_copy_box.add_theme_constant_override("separation", 4)
 	_body.add_child(_copy_box)
 	_copy_search = LineEdit.new()
-	_copy_search.placeholder_text = "Поиск по словарю"
-	_copy_search.custom_minimum_size = Vector2(0, 88)
+	_copy_search.placeholder_text = "Поиск по словарю (только немагические базы)"
+	_copy_search.custom_minimum_size = Vector2(0, 64)
+	_copy_search.select_all_on_focus = true
+	TouchFocus.attach(_copy_search)
 	_copy_search.text_changed.connect(_update_copy_results)
 	_copy_box.add_child(_copy_search)
 	_copy_results = VBoxContainer.new()
@@ -407,6 +408,35 @@ func _build_editor() -> void:
 
 	_buttons.add_child(_wide_button("Сохранить", _save_editor))
 	_buttons.add_child(_wide_button("Отмена", _close))
+
+
+func _make_edit(value: String, _title: String) -> LineEdit:
+	var field := LineEdit.new()
+	field.text = value
+	field.custom_minimum_size = Vector2(0, 64)
+	field.add_theme_font_size_override("font_size", 20)
+	field.select_all_on_focus = true
+	TouchFocus.attach(field)
+	return field
+
+
+func _inline_field_row(title: String, field: Control) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var label := _field_label(title)
+	label.custom_minimum_size = Vector2(118, 0)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(label)
+	field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(field)
+	return row
+
+
+func _update_charges_visibility() -> void:
+	if _edit_charges_row == null:
+		return
+	_edit_charges_row.visible = _edit_has_charges != null 			and _edit_has_charges.button_pressed
 
 
 func _editor_magic_block() -> VBoxContainer:
@@ -451,7 +481,12 @@ func _update_copy_results(text: String) -> void:
 		return
 	## Улучшения тоже можно взять за основу: например, для «именного кинжала +1»
 	## копируем бонусы прямо из «Оружие +1» (v1.8).
+	## База — только немагический предмет, не другой артефакт/улучшение.
 	for entry in App.item_db.search(query, 8):
+		if str(entry.get("category", "")) == "magic":
+			continue
+		if not ItemInstance.modifier_of(entry).is_empty():
+			continue
 		var button := Button.new()
 		button.text = str(entry.get("name", ""))
 		button.custom_minimum_size = Vector2(0, 88)
@@ -469,9 +504,11 @@ func _copy_from_dictionary(entry: Dictionary) -> void:
 	_edit_attune.button_pressed = bool(entry.get("attunement", false))
 	_edit_weight.text = _weight_number(entry.get("weight_lb"))
 	_edit_price.text = _money_number(entry.get("price_cp"))
-	_edit_consumable.button_pressed = bool(entry.get("consumable", false))
+	_edit_consumable.set_pressed_no_signal(bool(entry.get("consumable", false)))
 	var charges_max: Variant = entry.get("charges_max")
 	_edit_charges.text = "" if charges_max == null else str(int(charges_max))
+	_edit_has_charges.set_pressed_no_signal(charges_max != null and int(charges_max) > 0)
+	_update_charges_visibility()
 	_copy_box.visible = false
 	_show_message("Параметры взяты из «%s»" % str(entry.get("name", "")))
 
@@ -504,23 +541,23 @@ func _save_editor() -> void:
 	if effects.get("ac_base") != null and category in ["", "gear"]:
 		category = "armor"
 
-	var consumable := _edit_consumable.button_pressed
 	var charges_text_value := _edit_charges.text.strip_edges()
 	var charges: Variant = null
-	if consumable:
+	if _edit_has_charges.button_pressed:
 		var maximum := 1
 		if charges_text_value.is_valid_int():
 			maximum = maxi(0, int(charges_text_value))
-		var current := maximum
-		if _item.charges is Dictionary:
-			current = mini(int(_item.charges.get("cur", maximum)), maximum)
-		charges = {"cur": current, "max": maximum}
+		if maximum > 0:
+			var current := maximum
+			if _item.charges is Dictionary:
+				current = mini(int(_item.charges.get("cur", maximum)), maximum)
+			charges = {"cur": current, "max": maximum}
 
 	_item.name = new_name
 	_item.description = _edit_description.text
 	_item.formula = _edit_formula.text.strip_edges()
 	_item.attunement = _edit_attune.button_pressed
-	_item.consumable = consumable
+	_item.consumable = _edit_consumable.button_pressed
 	_item.charges = charges
 	_item.category = category
 	_item.effects = effects

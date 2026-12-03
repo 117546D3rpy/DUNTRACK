@@ -33,6 +33,7 @@ var _exchange_amount := 1
 var _exchange_chips: Dictionary = {}
 var _currency_ghost: Label
 var _chip_currency := ""
+var _chip_from_slot := -1
 var _chip_active := false
 var _chip_dragging := false
 var _chip_last_global := Vector2.ZERO
@@ -364,7 +365,8 @@ func _exchange_pair_row(title: String, slot: int) -> Button:
 	var zone := Button.new()
 	zone.custom_minimum_size = Vector2(110, 64)
 	zone.add_theme_font_size_override("font_size", 15)
-	zone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	zone.mouse_filter = Control.MOUSE_FILTER_STOP
+	zone.gui_input.connect(_on_exchange_zone_input.bind(slot))
 	row.add_child(zone)
 	if slot == 0:
 		_exchange_from_zone = zone
@@ -409,6 +411,7 @@ func _on_currency_chip_input(event: InputEvent, currency: String) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			_chip_currency = currency
+			_chip_from_slot = -1
 			_chip_active = true
 			_chip_dragging = false
 			_chip_last_global = (event as InputEventScreenTouch).position
@@ -435,6 +438,7 @@ func _on_currency_chip_input(event: InputEvent, currency: String) -> void:
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			_chip_currency = currency
+			_chip_from_slot = -1
 			_chip_active = true
 			_chip_dragging = true
 			_chip_last_global = get_global_mouse_position()
@@ -448,6 +452,64 @@ func _on_currency_chip_input(event: InputEvent, currency: String) -> void:
 			_currency_ghost.visible = false
 		accept_event()
 	elif event is InputEventMouseMotion and _chip_active:
+		_chip_last_global = get_global_mouse_position()
+		_position_currency_ghost()
+		accept_event()
+
+
+func _exchange_zone(slot: int) -> Button:
+	return _exchange_from_zone if slot == 0 else _exchange_to_zone
+
+
+## Перетаскивание блока из поля «Из»/«В»: обмен полей местами.
+func _on_exchange_zone_input(event: InputEvent, slot: int) -> void:
+	var currency := str(_exchange_currencies[slot])
+	if currency.is_empty():
+		return
+	var zone := _exchange_zone(slot)
+	if zone == null:
+		return
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			_chip_currency = currency
+			_chip_from_slot = slot
+			_chip_active = true
+			_chip_dragging = false
+			_chip_last_global = zone.get_global_transform() * event.position
+		elif _chip_active and _chip_from_slot == slot:
+			_chip_active = false
+			if _chip_dragging:
+				_drop_currency_chip()
+			_chip_from_slot = -1
+			_chip_dragging = false
+			_currency_ghost.visible = false
+		accept_event()
+	elif event is InputEventScreenDrag and _chip_active and _chip_from_slot == slot:
+		_chip_last_global = zone.get_global_transform() * event.position
+		if not _chip_dragging:
+			_chip_dragging = true
+			_currency_ghost.text = Rules.CURRENCY_NAMES.get(currency, currency)
+			_currency_ghost.visible = true
+		_position_currency_ghost()
+		accept_event()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_chip_currency = currency
+			_chip_from_slot = slot
+			_chip_active = true
+			_chip_dragging = true
+			_chip_last_global = get_global_mouse_position()
+			_currency_ghost.text = Rules.CURRENCY_NAMES.get(currency, currency)
+			_currency_ghost.visible = true
+			_position_currency_ghost()
+		elif _chip_active and _chip_from_slot == slot:
+			_chip_active = false
+			_chip_dragging = false
+			_drop_currency_chip()
+			_chip_from_slot = -1
+			_currency_ghost.visible = false
+		accept_event()
+	elif event is InputEventMouseMotion and _chip_active and _chip_from_slot == slot:
 		_chip_last_global = get_global_mouse_position()
 		_position_currency_ghost()
 		accept_event()
@@ -469,11 +531,27 @@ func _drop_currency_chip() -> void:
 	elif _exchange_to_zone != null and _exchange_to_zone.get_global_rect().has_point(_chip_last_global):
 		slot = 1
 	if slot < 0:
+		_chip_from_slot = -1
+		return
+	_apply_currency_slot(slot)
+
+
+## Применить перенос валюты в поле slot: обмен из поля или очистка дубля.
+func _apply_currency_slot(slot: int) -> void:
+	if _chip_from_slot >= 0:
+		## Перетащили блок из другого поля — меняем поля местами.
+		if slot != _chip_from_slot:
+			var moved: String = str(_exchange_currencies[_chip_from_slot])
+			_exchange_currencies[_chip_from_slot] = str(_exchange_currencies[slot])
+			_exchange_currencies[slot] = moved
+		_chip_from_slot = -1
+		_snap_exchange_amount()
+		_refresh_exchange()
 		return
 	var other := 1 - slot
 	if _exchange_currencies[other] == _chip_currency:
-		App.show_message("Эта валюта уже выбрана во втором поле")
-		return
+		## Не ругаемся: просто освобождаем старое поле.
+		_exchange_currencies[other] = ""
 	_exchange_currencies[slot] = _chip_currency
 	_snap_exchange_amount()
 	_refresh_exchange()
@@ -500,8 +578,11 @@ func _bump_exchange_delta(slot: int, delta: int) -> void:
 
 
 func _exchange_source_step() -> int:
-	return maxi(1, Rules.exchange_cost(1,
-			str(_exchange_currencies[0]), str(_exchange_currencies[1])))
+	var from_cur := str(_exchange_currencies[0])
+	var to_cur := str(_exchange_currencies[1])
+	if from_cur.is_empty() or to_cur.is_empty():
+		return 1
+	return maxi(1, Rules.exchange_cost(1, from_cur, to_cur))
 
 
 func _snap_exchange_amount() -> void:
@@ -523,12 +604,20 @@ func _commit_exchange_amount() -> void:
 func _refresh_exchange() -> void:
 	if not _exchange_amount_edit.has_focus():
 		_snap_exchange_amount()
-	var from_text := "%s %d" % [Rules.CURRENCY_NAMES.get(_exchange_currencies[0], ""),
-			int(App.inventory.money.get(_exchange_currencies[0], 0))]
-	var to_text := "%s %d" % [Rules.CURRENCY_NAMES.get(_exchange_currencies[1], ""),
-			int(App.inventory.money.get(_exchange_currencies[1], 0))]
+	var from_cur := str(_exchange_currencies[0])
+	var to_cur := str(_exchange_currencies[1])
+	var from_text := "Перетащите"
+	if not from_cur.is_empty():
+		from_text = "%s %d" % [Rules.CURRENCY_NAMES.get(from_cur, ""),
+				int(App.inventory.money.get(from_cur, 0))]
+	var to_text := "Перетащите"
+	if not to_cur.is_empty():
+		to_text = "%s %d" % [Rules.CURRENCY_NAMES.get(to_cur, ""),
+				int(App.inventory.money.get(to_cur, 0))]
 	_exchange_from_zone.text = from_text
 	_exchange_to_zone.text = to_text
+	_exchange_amount_edit.editable = not from_cur.is_empty()
+	_exchange_target_edit.editable = not to_cur.is_empty()
 	for currency in _exchange_chips.keys():
 		var chip: Button = _exchange_chips[currency]
 		chip.text = "%s %d" % [Rules.CURRENCY_NAMES.get(currency, currency),
@@ -536,12 +625,15 @@ func _refresh_exchange() -> void:
 	var produced := _exchange_result()
 	_exchange_target_amount = produced
 	if not _exchange_amount_edit.has_focus():
-		_exchange_amount_edit.text = str(_exchange_amount)
+		_exchange_amount_edit.text = str(_exchange_amount) if not from_cur.is_empty() else ""
 	if not _exchange_target_edit.has_focus():
-		_exchange_target_edit.text = str(produced)
+		_exchange_target_edit.text = str(produced) if not to_cur.is_empty() else ""
 
 
 func _on_exchange_amount_changed(text: String) -> void:
+	if str(_exchange_currencies[0]).is_empty() or str(_exchange_currencies[1]).is_empty():
+		_exchange_amount = 0
+		return
 	var value := Rules.normalize_count(text, 0, 999999)
 	_exchange_amount = _floor_exchange_amount(value)
 	if _exchange_target_edit != null:
@@ -551,6 +643,9 @@ func _on_exchange_amount_changed(text: String) -> void:
 
 
 func _on_exchange_target_changed(text: String) -> void:
+	if str(_exchange_currencies[0]).is_empty() or str(_exchange_currencies[1]).is_empty():
+		_exchange_target_amount = 0
+		return
 	var requested := maxi(0, Rules.normalize_count(text, 0, 999999))
 	var step := Rules.exchange_step(str(_exchange_currencies[0]),
 			str(_exchange_currencies[1]))
@@ -574,7 +669,11 @@ func _commit_exchange_target() -> void:
 
 
 func _exchange_result() -> int:
-	var available := int(App.inventory.money.get(_exchange_currencies[0], 0))
+	var from_cur := str(_exchange_currencies[0])
+	var to_cur := str(_exchange_currencies[1])
+	if from_cur.is_empty() or to_cur.is_empty() or from_cur == to_cur:
+		return 0
+	var available := int(App.inventory.money.get(from_cur, 0))
 	return Rules.exchange_amount(mini(_exchange_amount, available),
 			str(_exchange_currencies[0]), str(_exchange_currencies[1]))
 
@@ -582,6 +681,9 @@ func _exchange_result() -> int:
 func _apply_exchange() -> void:
 	var from_key: String = str(_exchange_currencies[0])
 	var to_key: String = str(_exchange_currencies[1])
+	if from_key.is_empty() or to_key.is_empty():
+		App.show_message("Перетащите валюту в оба поля")
+		return
 	if _exchange_amount <= 0:
 		App.show_message("Сумма слишком мала для обмена")
 		return

@@ -170,13 +170,10 @@ func test_empty_character_keeps_slots_and_stats() -> bool:
 	var page: Node = load("res://scenes/tracker_page.tscn").instantiate()
 	tree.root.add_child(page)
 	var slots: PanelContainer = page.get("_slots_panel")
-	var empty: Label = page.get("_empty_label")
 	var stats: PanelContainer = page.get("_stats_panel")
 	var exhaustion: HorizontalRail = page.get("_exhaustion_bar")
 	assert_true(slots != null and slots.visible, "блок ячеек виден без уровней")
-	assert_true(empty != null and empty.visible, "в пустом блоке есть подсказка")
-	if empty != null:
-		assert_true(empty.text.contains("Выберите класс"), "текст подсказки на месте")
+	assert_true(page.get("_empty_label") == null, "подсказки про класс больше нет")
 	assert_true(stats != null and stats.visible, "истощение и спасброски видны без уровней")
 	assert_not_null(exhaustion, "шкала истощения создана без уровней")
 	tree.root.remove_child(page)
@@ -333,6 +330,85 @@ func test_delete_edge_zone_is_forgiving() -> bool:
 	page.set("_pointer_global", Vector2(220.0, 400.0))
 	assert_false(bool(page.call("_is_delete_hover")),
 			"середина экрана — не удаление")
+	tree.root.remove_child(page)
+	page.free()
+	App.inventory = saved_inventory
+	return true
+
+
+func test_editor_has_charge_toggle_and_clearable_fields() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var card: Node = load("res://scenes/item_card.tscn").instantiate()
+	tree.root.add_child(card)
+	card.call("open_new", "Проверка")
+	var name_edit: LineEdit = card.get("_edit_name")
+	var charge_toggle: RailToggle = card.get("_edit_has_charges")
+	var charges_row: Control = card.get("_edit_charges_row")
+	assert_not_null(name_edit, "поле названия создано")
+	assert_true(name_edit.select_all_on_focus,
+			"при фокусе текст можно сразу удалить")
+	assert_not_null(charge_toggle, "тумблер зарядов создан")
+	assert_true(charges_row != null and not charges_row.visible,
+			"без зарядов поле скрыто")
+	if charge_toggle != null:
+		charge_toggle.set_pressed_no_signal(true)
+		card.call("_update_charges_visibility")
+	assert_true(charges_row.visible, "тумблер показывает поле зарядов")
+	tree.root.remove_child(card)
+	card.free()
+	return true
+
+
+func test_settings_coin_toggle_uses_rail_style() -> bool:
+	var saved_started := App.character_started
+	App.character_started = false
+	var tree := Engine.get_main_loop() as SceneTree
+	var page: Node = load("res://scenes/settings_page.tscn").instantiate()
+	tree.root.add_child(page)
+	var toggle: RailToggle = page.get("_coins_weight_check")
+	assert_not_null(toggle, "тумблер массы монет создан")
+	if toggle != null:
+		assert_true(toggle.custom_minimum_size.y <= 60.0,
+				"тумблер компактный, в масштабе рельс")
+	tree.root.remove_child(page)
+	page.free()
+	App.character_started = saved_started
+	return true
+
+
+func test_exchange_duplicate_clears_field_and_zones_swap() -> bool:
+	var saved_inventory := App.inventory
+	App.inventory = InventoryState.new()
+	var tree := Engine.get_main_loop() as SceneTree
+	var page: Node = load("res://scenes/inventory_page.tscn").instantiate()
+	tree.root.add_child(page)
+	page.call("_open_exchange")
+	var from_zone: Button = page.get("_exchange_from_zone")
+	var to_zone: Button = page.get("_exchange_to_zone")
+
+	# Верхний счётчик «зм» кинули в «В», где уже «зм» в «Из» — «Из» пустеет.
+	page.set("_exchange_currencies", ["gp", "sp"])
+	page.set("_chip_currency", "gp")
+	page.set("_chip_from_slot", -1)
+	page.call("_apply_currency_slot", 1)
+	var currencies: Array = page.get("_exchange_currencies")
+	assert_eq(currencies[0], "", "дубль очищает старое поле «Из»")
+	assert_eq(currencies[1], "gp", "новая валюта встала в «В»")
+
+	# Перетаскивание блока из «Из» в «В» меняет их местами.
+	page.set("_exchange_currencies", ["gp", "sp"])
+	page.set("_chip_currency", "gp")
+	page.set("_chip_from_slot", 0)
+	page.call("_apply_currency_slot", 1)
+	currencies = page.get("_exchange_currencies")
+	assert_eq(currencies[0], "sp", "после обмена в «Из» серебро")
+	assert_eq(currencies[1], "gp", "после обмена в «В» золото")
+
+	# Пустое поле показывает приглашение и блокирует обмен.
+	page.set("_exchange_currencies", ["", "gp"])
+	page.call("_refresh_exchange")
+	assert_true(from_zone.text.contains("Перетащите"),
+			"пустое поле показывает приглашение перетащить валюту")
 	tree.root.remove_child(page)
 	page.free()
 	App.inventory = saved_inventory

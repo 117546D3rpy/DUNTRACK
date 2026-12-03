@@ -42,7 +42,7 @@ var _new_profile_name := ""
 var _rail_thickness_label: Label
 var _rail_spacing_label: Label
 var _vibration_label: Label
-var _coins_weight_check: CheckButton
+var _coins_weight_check: RailToggle
 var _updating := false
 
 const THIRD_CASTER_ROWS := [
@@ -271,10 +271,9 @@ func _build() -> void:
 	var vibration_row := _stepper_row("Сила вибрации", _bump_vibration)
 	_vibration_label = vibration_row["value"]
 	app_column.add_child(vibration_row["row"])
-	_coins_weight_check = CheckButton.new()
-	_coins_weight_check.text = "У монет есть масса"
-	_coins_weight_check.custom_minimum_size = Vector2(0, 88)
-	_coins_weight_check.add_theme_font_size_override("font_size", 18)
+	_coins_weight_check = RailToggle.new()
+	_coins_weight_check.setup("У монет есть масса", App.coins_have_weight,
+			App.rail_thickness)
 	_coins_weight_check.toggled.connect(func(value: bool) -> void:
 		App.set_coins_have_weight(value))
 	app_column.add_child(_coins_weight_check)
@@ -351,6 +350,7 @@ func _refresh() -> void:
 	if _vibration_label != null:
 		_vibration_label.text = _vibration_text(App.vibration)
 	if _coins_weight_check != null:
+		_coins_weight_check.set_thickness(App.rail_thickness)
 		_coins_weight_check.set_pressed_no_signal(App.coins_have_weight)
 	for key in _cast_buttons.keys():
 		var button: Button = _cast_buttons[key]

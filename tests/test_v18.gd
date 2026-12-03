@@ -401,24 +401,26 @@ func test_modifier_hint_shown_once() -> bool:
 
 # --- Свой предмет на основе улучшения --------------------------------------
 
-func test_custom_item_can_copy_modifier() -> bool:
+func test_custom_item_can_copy_base() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
 	var card: Node = load("res://scenes/item_card.tscn").instantiate()
 	tree.root.add_child(card)
 	card.call("open_new", "Именной кинжал +1")
 	card.call("_toggle_copy_box")
-	card.call("_update_copy_results", "Булава кары")
+	card.call("_update_copy_results", "Рапира")
 	var results: Node = card.get("_copy_results")
 	assert_not_null(results, "список основ есть")
 	if results != null:
-		assert_true(results.get_child_count() > 0, "улучшение можно взять за основу")
+		assert_true(results.get_child_count() > 0, "немагическую базу можно взять за основу")
 		if results.get_child_count() > 0:
 			var pick: Button = results.get_child(0)
-			assert_true(str(pick.text).contains("Булава"), "в подсказке улучшение")
+			assert_true(str(pick.text).contains("Рапира"), "в подсказке база")
 			pick.pressed.emit()
 			var effects: Dictionary = card.get("_editor_effects")
-			assert_eq(int(effects.get("attack_bonus", 0)), 1, "бонус улучшения скопирован")
-			assert_eq(int(effects.get("damage_bonus", 0)), 1, "бонус урона скопирован")
+			assert_eq(str(effects.get("damage_dice", "")), "1к8", "кость базы скопирована")
+		card.call("_update_copy_results", "Булава кары")
+		assert_eq(results.get_child_count(), 0,
+				"артефакт/улучшение нельзя взять за основу")
 	tree.root.remove_child(card)
 	card.free()
 	return true

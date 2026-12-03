@@ -48,7 +48,6 @@ var _exhaustion_bar: HorizontalRail
 
 var _resources_panel: PanelContainer
 var _resources_box: GridContainer
-var _empty_label: Label
 
 var _resource_ids: Array = []
 var _resource_rows: Dictionary = {}
@@ -449,14 +448,6 @@ func _build_slots(parent: VBoxContainer) -> void:
 	_concentration_bar = _stat_bar_block(concentration_block, "Концентрация", 1)
 	_concentration_bar.value_changed.connect(App.set_concentration)
 
-	## Пустой блок: без классов показываем сообщение вместо рельс.
-	_empty_label = Label.new()
-	_empty_label.text = "Выберите класс во вкладке Настройки"
-	_empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_empty_label.add_theme_font_size_override("font_size", 20)
-	_empty_label.visible = false
-	column.add_child(_empty_label)
 
 
 func _refresh_slots(character: CharacterState) -> void:
@@ -470,7 +461,6 @@ func _refresh_slots(character: CharacterState) -> void:
 	var empty := not has_slots and pact_count == 0
 	_slots_panel.visible = true
 	_slots_row.visible = not empty
-	_empty_label.visible = empty
 
 	var signature: Array = []
 	for value in maximums:

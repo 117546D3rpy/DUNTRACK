@@ -219,15 +219,19 @@ static func armor_class(character: CharacterState, items: Array) -> int:
 			continue
 		if item.category == "shield":
 			has_shield = true
+			## Базовые +2 щита учтены отдельной строкой; здесь только
+			## магический бонус поверх них (2 + N → extra = N).
+			extra += maxi(0, int(item.effects.get("ac_bonus", 0)) - 2)
 			continue
-		if item.category == "armor":
+		if item.category == "armor" or item.has_tag("Доспех"):
 			var base: Variant = item.effects.get("ac_base")
 			if base == null:
 				continue
 			has_armor = true
 			var cap: Variant = item.effects.get("dex_cap")
 			var dex_part := dex if cap == null else mini(dex, int(cap))
-			best_armor = maxi(best_armor, int(base) + dex_part)
+			best_armor = maxi(best_armor, int(base) + dex_part
+					+ int(item.effects.get("ac_bonus", 0)))
 			continue
 		extra += int(item.effects.get("ac_bonus", 0))
 

@@ -82,6 +82,12 @@ NAME_ALIASES = {
     "Яд, базовый (флакон)": "Яд, простой (флакон)",
     "Двуручный топор": "Секира",
     "Пилум": "Метательное копьё",
+    "Колотушка Сокрушитель": "Комета Сокрушитель",
+    "Дварфийский метатель": "Дварфский метатель",
+    "Гразчар": "Граз'чар, конец упадка",
+    "Фенрас": "Фентрас",
+    "Эфикус": "Эфиксис, лук Нилеи",
+    "Темный укус зимы": "Тёмный укус зимы",
 }
 for _n in range(1, 10):
     NAME_ALIASES["Свиток заклинания %d уровня" % _n] = "Свиток заклинания (%d уровень)" % _n
@@ -529,6 +535,100 @@ def is_generic_bonus_template(name):
     return bool(re.match(r"^(?:оружие|боеприпас(?:ы)?|доспех|щит) \+\d+$", low))
 
 
+_NOUN_ENDINGS = r"(?:а|я|у|ю|ом|ем|е|ы|и|ов|ев|ам|ям|ами|ями|ах|ях|ой|ей|ью|ия|ию|ии|ий|ье|ья)?"
+
+# Конкретные базы: если они названы в имени, это самостоятельный предмет,
+# а не улучшение. Родовые «оружие», «доспех», «щит», «клинок» сюда не входят:
+# «Клинок удачи» и «Доспех Зефира» остаются улучшениями.
+CONCRETE_BASES = [
+    ("Топор", r"топор" + _NOUN_ENDINGS),
+    ("Секира", r"секир" + _NOUN_ENDINGS),
+    ("Меч", r"меч" + _NOUN_ENDINGS),
+    ("Рапира", r"рапир" + _NOUN_ENDINGS),
+    ("Кинжал", r"кинжал" + _NOUN_ENDINGS),
+    ("Копьё", r"коп(?:ь[её]|ья|ью|ий|иям|иями|иях)" + _NOUN_ENDINGS),
+    ("Молот", r"молот" + _NOUN_ENDINGS),
+    ("Булава", r"булав" + _NOUN_ENDINGS),
+    ("Палица", r"палиц" + _NOUN_ENDINGS),
+    ("Дубина", r"дубин" + _NOUN_ENDINGS),
+    ("Посох", r"посох" + _NOUN_ENDINGS),
+    ("Лук", r"лук" + _NOUN_ENDINGS),
+    ("Арбалет", r"арбалет" + _NOUN_ENDINGS),
+    ("Кнут", r"кнут" + _NOUN_ENDINGS),
+    ("Кастет", r"кастет" + _NOUN_ENDINGS),
+    ("Катар", r"катар" + _NOUN_ENDINGS),
+    ("Гарпун", r"гарпун" + _NOUN_ENDINGS),
+    ("Глефа", r"глеф" + _NOUN_ENDINGS),
+    ("Алебарда", r"алебард" + _NOUN_ENDINGS),
+    ("Коса", r"кос[аыуеой]" ),
+    ("Кирка", r"кирк" + _NOUN_ENDINGS),
+    ("Весло", r"весл" + _NOUN_ENDINGS),
+    ("Бумеранг", r"бумеранг" + _NOUN_ENDINGS),
+    ("Бола", r"бол(?:а|ы|е|у|ой|ам|ами|ах)"),
+    ("Дротик", r"дротик" + _NOUN_ENDINGS),
+    ("Духовая трубка", r"трубк" + _NOUN_ENDINGS),
+    ("Катана", r"катан" + _NOUN_ENDINGS),
+    ("Джитте", r"джитте"),
+    ("Дикама", r"дикама"),
+    ("Когти", r"когт" + _NOUN_ENDINGS),
+    ("Перчатка", r"перчатк" + _NOUN_ENDINGS),
+    ("Аркебуза", r"аркебуз" + _NOUN_ENDINGS),
+    ("Мушкет", r"мушкет" + _NOUN_ENDINGS),
+    ("Пистолет", r"пистолет" + _NOUN_ENDINGS),
+    ("Ружьё", r"руж(?:ь[её]|ья|ью|ей)"),
+    ("Трезубец", r"трезуб" + _NOUN_ENDINGS),
+    ("Цеп", r"цеп" + _NOUN_ENDINGS),
+    ("Клевец", r"клевец" + _NOUN_ENDINGS),
+    ("Серп", r"серп" + _NOUN_ENDINGS),
+    ("Нож", r"нож" + _NOUN_ENDINGS),
+    ("Шпага", r"шпаг" + _NOUN_ENDINGS),
+    ("Сабля", r"сабл" + _NOUN_ENDINGS),
+    ("Тесак", r"тесак" + _NOUN_ENDINGS),
+    ("Палаш", r"палаш" + _NOUN_ENDINGS),
+    ("Ятаган", r"ятаган" + _NOUN_ENDINGS),
+    ("Скимитар", r"скимитар" + _NOUN_ENDINGS),
+    ("Кольчуга", r"кольчуг" + _NOUN_ENDINGS),
+    ("Латы", r"лат(?:ы|ам|ами|ах)"),
+    ("Латный доспех", r"латн[а-я]*"),
+    ("Кираса", r"кирас" + _NOUN_ENDINGS),
+    ("Бригантина", r"бригантин" + _NOUN_ENDINGS),
+    ("Полулаты", r"полулат" + _NOUN_ENDINGS),
+    ("Маника", r"маник" + _NOUN_ENDINGS),
+    ("Кольчужная рубаха", r"рубах" + _NOUN_ENDINGS),
+    ("Панцирь", r"панцир" + _NOUN_ENDINGS),
+    ("Чешуйчатый доспех", r"чешуй[а-я]*"),
+    ("Кольчатый доспех", r"кольчат[а-я]*"),
+    ("Шипованный доспех", r"шипован[а-я]*"),
+    ("Наборный доспех", r"наборн[а-я]*"),
+    ("Шкурный доспех", r"шкурн[а-я]*"),
+    ("Стёганный доспех", r"ст[её]ган[а-я]*"),
+    ("Проклёпанная кожа", r"прокл[её]пан[а-я]*"),
+    ("Каплевидный щит", r"каплевидн[а-я]*"),
+    ("Башенный щит", r"башенн[а-я]*"),
+    ("Жезл", r"жезл" + _NOUN_ENDINGS),
+    ("Палочка", r"палочк" + _NOUN_ENDINGS),
+    ("Омела", r"омел" + _NOUN_ENDINGS),
+    ("Тотем", r"тотем" + _NOUN_ENDINGS),
+]
+
+
+def concrete_base(name):
+    low = name.strip().lower().replace("ё", "е")
+    for label, pattern in CONCRETE_BASES:
+        if re.search(r"(?<![а-я])" + pattern + r"(?![а-я])", low):
+            return label
+    return ""
+
+
+def has_own_base_stats(tags, effects):
+    """У предмета уже есть своя боевая база: кость урона или собственный КД."""
+    if "Оружие" in tags and effects.get("damage_dice"):
+        return True
+    if "Доспех" in tags and effects.get("ac_base") is not None:
+        return True
+    return False
+
+
 def derive_implicit_modifier(name, tags, effects, formula):
     """Магическое оружие без кости урона и доспех без своей базы КД —
     это улучшение поверх выбранной основы (v1.11)."""
@@ -708,6 +808,28 @@ def formula_of(section, card, category, effects):
     return ""
 
 
+def append_effect_bonuses(formula, effects):
+    """Формула базы + бонусы артефакта: +N к атаке/урону, КД, заклинаниям."""
+    parts = [part.strip() for part in str(formula).split(",") if part.strip()]
+    bonus = max(int(effects.get("attack_bonus") or 0),
+                int(effects.get("damage_bonus") or 0))
+    if bonus > 0:
+        text = "+%d к атаке и урону" % bonus
+        if text not in parts:
+            parts.append(text)
+    ac_bonus = int(effects.get("ac_bonus") or 0)
+    if ac_bonus > 0:
+        text = "+%d к КД" % ac_bonus
+        if text not in parts:
+            parts.append(text)
+    spell_bonus = int(effects.get("spell_attack_bonus") or 0)
+    if spell_bonus > 0:
+        text = "+%d к атаке заклинаний" % spell_bonus
+        if text not in parts:
+            parts.append(text)
+    return ", ".join(parts)
+
+
 def pack_name(name, text, category):
     if category != "ammo":
         return name
@@ -717,6 +839,171 @@ def pack_name(name, text, category):
         if count > 1 and not name.endswith("(%d)" % count):
             return "%s (%d)" % (name, count)
     return name
+
+
+# Ручные уточнения баз для конкретных артефактов (v1.12).
+# base_filter проверяется в ItemInstance.modifier_accepts; base_note идёт в Excel.
+ITEM_OVERRIDES = {
+    "агония": {"standalone": True},
+    "бедренная кость святой марковии": {
+        "standalone": True, "base_note": "булава",
+        "effects": {"damage_dice": "1к6", "damage_type": "дробящий",
+                    "weapon_stat": "str"},
+        "formula": "1к6 (дробящий)",
+    },
+    "вор девяти жизней": {
+        "modifier": {"target": "weapon", "label": "Вор девяти жизней", "bonus": 2,
+                     "base_filter": ["sword"], "base_label": "только мечи"}},
+    "защитник": {
+        "modifier": {"target": "weapon", "label": "Защитник", "bonus": 3,
+                     "base_filter": ["sword"], "base_label": "только мечи"}},
+    "боеприпасы кровавого искателя": {
+        "standalone": True, "category": "ammo", "tags": ["Боеприпасы"],
+        "replace_effects": True, "effects": {}, "formula": "",
+        "base_note": "боеприпасы",
+    },
+    "железная сеть": {
+        "standalone": True, "base_note": "сеть",
+        "replace_effects": True,
+        "effects": {"damage_type": "без урона", "weapon_stat": "dex"},
+        "formula": "сеть",
+    },
+    "зловещий коготь": {
+        "standalone": True, "base_note": "кинжал",
+        "effects": {"damage_dice": "1к4", "damage_type": "колющий",
+                    "weapon_stat": "finesse"},
+        "formula": "1к4 (колющий)",
+    },
+    "колотушки кающегося": {
+        "modifier": {"target": "weapon", "label": "Колотушки кающегося", "bonus": 1,
+                     "base_filter": ["fist"],
+                     "base_label": "кастеты, нож-кастеты, катар"}},
+    "комета сокрушитель": {
+        "modifier": {"target": "weapon", "label": "Комета Сокрушитель", "bonus": 0,
+                     "base_filter": ["club"],
+                     "base_label": "дубинка, цеп, палица, молот, булава, боевой посох"}},
+    "костоломы": {
+        "standalone": True, "base_note": "кастет",
+        "effects": {"damage_dice": "1к4", "damage_type": "дробящий",
+                    "weapon_stat": "str"},
+        "formula": "1к4 (дробящий)",
+    },
+    "крушители магов": {
+        "standalone": True, "base_note": "кастет",
+        "effects": {"damage_dice": "1к4", "damage_type": "дробящий",
+                    "weapon_stat": "str"},
+        "formula": "1к4 (дробящий)",
+    },
+    "крыло дракона": {
+        "modifier": {"target": "weapon", "label": "Крыло дракона", "bonus": 0,
+                     "base_filter": ["bow"], "base_label": "любой лук"}},
+    "крысиный укус": {
+        "standalone": True, "base_note": "нож-кастет",
+        "effects": {"damage_dice": "1к4", "damage_type": "колющий",
+                    "weapon_stat": "finesse"},
+        "formula": "1к4 (колющий)",
+    },
+    "масло остроты": {
+        "standalone": True, "category": "consumable", "tags": ["Еда и напитки"],
+        "replace_effects": True, "effects": {}, "formula": "", "consumable": True,
+        "base_note": "зелье-расходник",
+    },
+    "осудитель": {
+        "standalone": True, "base_note": "ручной арбалет",
+        "effects": {"damage_dice": "1к6", "damage_type": "колющий",
+                    "weapon_stat": "dex"},
+        "formula": "1к6 (колющий)",
+    },
+    "панцирный доспех разума": {
+        "modifier": {"target": "armor", "label": "Панцирный доспех разума",
+                     "bonus": 0, "base_filter": ["heavy_armor"],
+                     "base_label": "только тяжёлый доспех"}},
+    "погибель вампиров": {
+        "standalone": True, "base_note": "боевой хлыст",
+        "effects": {"damage_dice": "1к4", "damage_type": "рубящий",
+                    "weapon_stat": "finesse"},
+        "formula": "1к4 (рубящий)",
+    },
+    "рука-клинок": {
+        "standalone": True, "base_note": "кастет",
+        "effects": {"damage_dice": "1к4", "damage_type": "дробящий",
+                    "weapon_stat": "str"},
+        "formula": "1к4 (дробящий)",
+    },
+    "святой мститель": {
+        "modifier": {"target": "weapon", "label": "Святой мститель", "bonus": 3,
+                     "base_filter": ["sword"], "base_label": "любой меч"}},
+    "талисман чистого добра": {
+        "standalone": True, "base_note": "фокусировка жреца (священный символ)",
+        "tags": ["Магическая фокусировка", "Священный символ"],
+        "replace_effects": True, "effects": {"spell_attack_bonus": 2},
+        "formula": "+2 к атаке заклинаний", "focus": True,
+    },
+    "тинкертоп болтбластер 1000": {
+        "standalone": True, "base_note": "тяжёлый арбалет",
+        "effects": {"damage_dice": "1к10", "damage_type": "колющий",
+                    "weapon_stat": "dex"},
+        "formula": "1к10 (колющий)",
+    },
+    "топазовый аннигилятор": {
+        "standalone": True, "base_note": "мушкет",
+        "effects": {"damage_dice": "1к12", "damage_type": "колющий",
+                    "weapon_stat": "dex"},
+        "formula": "1к12 (колющий)",
+    },
+    "убийца великанов": {
+        "modifier": {"target": "weapon", "label": "Убийца великанов", "bonus": 1,
+                     "base_filter": ["sword", "axe"],
+                     "base_label": "меч или топор"}},
+    "убийца драконов": {
+        "modifier": {"target": "weapon", "label": "Убийца драконов", "bonus": 1,
+                     "base_filter": ["sword"], "base_label": "любой меч"}},
+    "укус зимы": {
+        "standalone": True, "base_note": "катар",
+        "effects": {"damage_dice": "1к4", "damage_type": "колющий",
+                    "weapon_stat": "finesse"},
+        "formula": "1к4 (колющий)",
+    },
+    "язык пламени": {
+        "modifier": {"target": "weapon", "label": "Язык пламени",
+                     "base_filter": ["sword"], "base_label": "любой меч"}},
+}
+
+
+def apply_item_override(name, category, tags, effects, formula_text, modifier,
+                        consumable):
+    low = name.strip().lower().replace("ё", "е")
+    override = ITEM_OVERRIDES.get(low)
+    base_note = ""
+    focus_override = None
+    if override:
+        if "category" in override:
+            category = override["category"]
+        if "tags" in override:
+            tags = list(override["tags"])
+        if override.get("replace_effects"):
+            effects = dict(override.get("effects") or {})
+        else:
+            effects.update(override.get("effects") or {})
+        if "formula" in override:
+            formula_text = override["formula"]
+        if override.get("standalone"):
+            modifier = {}
+        elif "modifier" in override:
+            modifier = dict(override["modifier"])
+        if "consumable" in override:
+            consumable = override["consumable"]
+        base_note = override.get("base_note", "")
+        if "focus" in override:
+            focus_override = bool(override["focus"])
+    # Все предметы со словом «клинок» имеют в базе мечи.
+    if "клинок" in low and not base_note:
+        if modifier:
+            modifier["base_filter"] = ["sword"]
+            modifier["base_label"] = "мечи"
+        else:
+            base_note = "меч"
+    return category, tags, effects, formula_text, modifier, consumable, base_note, focus_override
 
 
 def make_record(section, slug, card, legacy, base_weapons, base_armors, alias_targets):
@@ -784,6 +1071,24 @@ def make_record(section, slug, card, legacy, base_weapons, base_armors, alias_ta
     formula_text = formula_of(section, card, category, effects)
     if not modifier and section == "magic":
         modifier = derive_implicit_modifier(name, tags, effects, formula_text)
+    ## Имя называет конкретную базу («Топор дровосека», «Булава кары») или
+    ## у предмета уже есть свои кость урона/КД — это самостоятельный предмет.
+    if modifier and (concrete_base(name) or has_own_base_stats(tags, effects)):
+        modifier = {}
+    category, tags, effects, formula_text, modifier, consumable, base_note, focus_override = \
+        apply_item_override(name, category, tags, effects, formula_text, modifier,
+                            consumable)
+    ## У самостоятельного предмета с конкретной базой формула — формула базы,
+    ## а бонусы артефакта остаются в формуле отдельными частями.
+    if not modifier and base_note:
+        if effects.get("damage_dice"):
+            dice = str(effects.get("damage_dice", ""))
+            dtype = str(effects.get("damage_type", ""))
+            formula_text = "%s (%s)" % (dice, dtype) if dtype else dice
+        formula_text = append_effect_bonuses(formula_text, effects)
+    focus_value = bool(focus_of(section, card) or legacy_entry.get("focus"))
+    if focus_override is not None:
+        focus_value = focus_override
 
     old_id = legacy_entry.get("id") if legacy_entry else None
     item_id = str(old_id or slug)
@@ -810,13 +1115,17 @@ def make_record(section, slug, card, legacy, base_weapons, base_armors, alias_ta
         "formula": formula_text,
         "effects": compact_effects,
         "tags": tags,
-        "focus": bool(focus_of(section, card) or legacy_entry.get("focus")),
+        "focus": focus_value,
         # Только для разрешения одинаковых имён при сборке; в файл не пишется.
         "source_short": str((card.get("source") or {}).get("shortName", "")),
     }
+    if base_note:
+        app["base_note"] = base_note
     if modifier:
         app["modifier"] = modifier
-    if not app["formula"]:
+    override_for_formula = ITEM_OVERRIDES.get(name.strip().lower().replace("ё", "е"))
+    if not app["formula"] and not (override_for_formula
+                                   and "formula" in override_for_formula):
         app["formula"] = str(legacy_entry.get("formula", ""))
 
     aliases = alias_targets.get(name, [])
@@ -890,6 +1199,328 @@ def ensure_unique_ids(records):
         record["_app"]["id"] = candidate
 
 
+BASE_DATA = {
+    "dagger": ("кинжал", "1к4", "колющий", "finesse",
+               "1к4 (колющий), Фехтовальное, Лёгкое, Метательное"),
+    "spear": ("копьё", "1к6", "колющий", "str",
+              "1к6 (колющий), Метательное, Досягаемость"),
+    "sickle": ("серп", "1к4", "рубящий", "finesse", "1к4 (рубящий), Лёгкое"),
+    "flail": ("цеп", "1к8", "дробящий", "str", "1к8 (дробящий)"),
+    "battleaxe": ("боевой топор", "1к8", "рубящий", "str",
+                  "1к8 (рубящий), Универсальное (1к10)"),
+    "trident": ("трезубец", "1к6", "колющий", "str",
+                "1к6 (колющий), Метательное, Универсальное (1к8)"),
+    "whip": ("боевой кнут", "1к4", "рубящий", "finesse",
+             "1к4 (рубящий), Фехтовальное, Досягаемость"),
+    "knuckles": ("кастет", "1к4", "дробящий", "str", "1к4 (дробящий)"),
+    "katar": ("катар", "1к4", "колющий", "finesse", "1к4 (колющий)"),
+    "warhammer": ("боевой молот", "1к8", "дробящий", "str",
+                  "1к8 (дробящий), Универсальное (1к10)"),
+    "longsword": ("длинный меч", "1к8", "рубящий", "str",
+                  "1к8 (рубящий), Универсальное (1к10)"),
+    "greatsword": ("двуручный меч", "2к6", "рубящий", "str",
+                   "2к6 (рубящий), Двуручное, Тяжёлое"),
+    "shortsword": ("короткий меч", "1к6", "колющий", "finesse",
+                   "1к6 (колющий), Фехтовальное, Лёгкое"),
+    "rapier": ("рапира", "1к8", "колющий", "finesse",
+               "1к8 (колющий), Фехтовальное"),
+    "scimitar": ("скимитар", "1к6", "рубящий", "finesse",
+                 "1к6 (рубящий), Фехтовальное, Лёгкое"),
+    "mace": ("булава", "1к6", "дробящий", "str", "1к6 (дробящий)"),
+    "morningstar": ("моргенштерн", "1к8", "колющий", "str", "1к8 (колющий)"),
+    "pick": ("боевая кирка", "1к8", "колющий", "str", "1к8 (колющий)"),
+    "sling": ("праща", "1к4", "дробящий", "dex",
+              "1к4 (дробящий), Боеприпас, Дальнобойное"),
+    "longbow": ("длинный лук", "1к8", "колющий", "dex",
+                "1к8 (колющий), Боеприпас, Двуручное, Дальнобойное"),
+    "shortbow": ("короткий лук", "1к6", "колющий", "dex",
+                 "1к6 (колющий), Боеприпас, Двуручное, Дальнобойное"),
+    "pistol": ("пистоль", "1к10", "колющий", "dex",
+               "1к10 (колющий), Боеприпас, Перезарядка, Дальнобойное"),
+    "musket": ("мушкет", "1к12", "колющий", "dex",
+               "1к12 (колющий), Боеприпас, Перезарядка, Двуручное, Дальнобойное"),
+    "crossbow_hand": ("ручной арбалет", "1к6", "колющий", "dex",
+                      "1к6 (колющий), Боеприпас, Лёгкое, Перезарядка, Дальнобойное"),
+    "crossbow_heavy": ("тяжёлый арбалет", "1к10", "колющий", "dex",
+                       "1к10 (колющий), Боеприпас, Двуручное, Перезарядка, Тяжёлое, Дальнобойное"),
+    "pike": ("пика", "1к10", "колющий", "str",
+             "1к10 (колющий), Тяжёлое, Досягаемость, Двуручное"),
+    "greataxe": ("секира", "1к12", "рубящий", "str",
+                 "1к12 (рубящий), Двуручное, Тяжёлое"),
+    "katana": ("катана", "1к6", "рубящий", "finesse",
+               "1к6 (рубящий), Фехтовальное"),
+    "club": ("дубина", "1к4", "дробящий", "str", "1к4 (дробящий), Лёгкое"),
+    "dart": ("дротик", "1", "колющий", "finesse",
+             "1 (колющий), Фехтовальное, Метательное"),
+}
+
+NAME_TO_KIND = {
+    "агония": "flail",
+    "акмон, молот пирфора": "warhammer",
+    "бедренная кость святой марковии": "mace",
+    "бич тени": "whip",
+    "боб": "battleaxe",
+    "высекающий искры": "dagger",
+    "вэйз": "greatsword",
+    "граз'чар, конец упадка": "longsword",
+    "гроза свежевателей": "greataxe",
+    "громовержец": "pistol",
+    "дальний ветер": "longsword",
+    "дварфский метатель": "warhammer",
+    "двуручный серебряный меч": "greatsword",
+    "двуручный топор гурта": "greataxe",
+    "декелла, двузубец тассы": "trident",
+    "длинный лук потерянных душ": "longbow",
+    "длинный лук целительного очага": "longbow",
+    "длинный меч чувствующий драконов": "longsword",
+    "драконье копьё": "spear",
+    "древоубийца": "battleaxe",
+    "дротик": "dart",
+    "дубина забвения": "club",
+    "жезл величественной мощи": "mace",
+    "железный клык": "pick",
+    "закладка": "dagger",
+    "звездная бритва": "longsword",
+    "игла починки": "dagger",
+    "кадило фанатика": "flail",
+    "крик жнеца": "morningstar",
+    "кровавая смерть": "morningstar",
+    "лазурное лезвие": "battleaxe",
+    "летний танец": "scimitar",
+    "макуауитль": "longsword",
+    "мастикс, кнут эреба": "whip",
+    "маталоток": "warhammer",
+    "молот рунного фокуса": "warhammer",
+    "несущая ночь": "mace",
+    "ни для чего непригодный кинжал +1": "dagger",
+    "перст ветра": "spear",
+    "погребальный молот": "warhammer",
+    "ползучий молотильщик": "warhammer",
+    "праща двух зайцев": "sling",
+    "разрушитель мифов": "longsword",
+    "рансер пыток": "pike",
+    "рассекатель": "battleaxe",
+    "рассекатель орков": "battleaxe",
+    "реззур": "dagger",
+    "ритуальный нож ракдосов": "dagger",
+    "рогатина кании": "trident",
+    "светоносная": "mace",
+    "солнечный молот": "warhammer",
+    "сталь": "longsword",
+    "судья магов": "greatsword",
+    "счетчик костей": "mace",
+    "тесло аннама": "greataxe",
+    "тиарулай": "longsword",
+    "топитель": "trident",
+    "тёмный укус зимы": "greatsword",
+    "фентрас": "longbow",
+    "хазирун": "greatsword",
+    "храмовый пожиратель": "battleaxe",
+    "шелковая ненависть": "rapier",
+    "шиповник": "scimitar",
+    "щупальце диррна": "whip",
+    "шепот": "dagger",
+    "эфиксис, лук нилеи": "shortbow",
+}
+
+NAME_TO_KIND = {key.replace("ё", "е"): value for key, value in NAME_TO_KIND.items()}
+
+BONUS_OVERRIDES = {
+    "боб": 1,
+    "длинный меч чувствующий драконов": 1,
+    "дубина забвения": 1,
+    "закладка": 3,
+    "ни для чего непригодный кинжал +1": 1,
+    "счетчик костей": 2,
+}
+
+KEYWORD_KINDS = [
+    ("кинжал", "dagger"),
+    ("копь", "spear"),
+    ("серп", "sickle"),
+    ("цеп", "flail"),
+    ("трезубец", "trident"),
+    ("кнут", "whip"),
+    ("плет", "whip"),
+    ("секира", "greataxe"),
+    ("топор", "battleaxe"),
+    ("кастет", "knuckles"),
+    ("нож-кастет", "knuckles"),
+    ("катар", "katar"),
+    ("катан", "katana"),
+    ("меч", "longsword"),
+    ("лук", "longbow"),
+    ("арбалет", "crossbow_heavy"),
+    ("пращ", "sling"),
+    ("скимитар", "scimitar"),
+    ("рапир", "rapier"),
+    ("булав", "mace"),
+    ("моргенштерн", "morningstar"),
+    ("пик", "pike"),
+    ("кирк", "pick"),
+    ("клевец", "pick"),
+    ("дубин", "club"),
+    ("пистол", "pistol"),
+    ("мушкет", "musket"),
+    ("дротик", "dart"),
+]
+
+
+def set_weapon_base(app, kind):
+    note, dice, dtype, stat, formula = BASE_DATA[kind]
+    effects = app.setdefault("effects", {})
+    effects["damage_dice"] = dice
+    effects["damage_type"] = dtype
+    effects["weapon_stat"] = stat
+    app["base_note"] = note
+    app["formula"] = append_effect_bonuses(formula, effects)
+
+
+def add_weapon_bonus(app, bonus):
+    effects = app.setdefault("effects", {})
+    effects["attack_bonus"] = maxi_pair(int(effects.get("attack_bonus") or 0), bonus)
+    effects["damage_bonus"] = maxi_pair(int(effects.get("damage_bonus") or 0), bonus)
+    app["formula"] = append_effect_bonuses(app.get("formula", ""), effects)
+
+
+def maxi_pair(a, b):
+    return a if a > b else b
+
+
+def make_sword_modifier(app, label, filters, base_label):
+    effects = app.setdefault("effects", {})
+    for key in ("damage_dice", "damage_type", "weapon_stat"):
+        effects.pop(key, None)
+    app["modifier"] = {"target": "weapon", "label": label, "bonus": 0,
+                       "base_filter": filters, "base_label": base_label}
+    app["formula"] = append_effect_bonuses("", effects)
+
+
+def apply_weapon_rules(records):
+    by_name = {str(rec["_app"].get("name", "")).lower().replace("ё", "е"): rec
+               for rec in records}
+    mace_desc = ""
+    mace_rec = by_name.get("булава распада")
+    if mace_rec:
+        mace_desc = str(mace_rec["_app"].get("description", ""))
+
+    result = []
+    for rec in records:
+        app = rec["_app"]
+        name = str(app.get("name", ""))
+        low = name.lower().replace("ё", "е")
+        tags = set(app.get("tags") or [])
+
+        if low == "осколки истинного льда":
+            for kind, label in (("rapier", "рапира"), ("dagger", "кинжал")):
+                clone = json.loads(json.dumps(app, ensure_ascii=False))
+                clone["id"] = str(app.get("id", "shards")) + "_" + kind
+                clone["name"] = "Осколок истинного льда (%s)" % label
+                clone.pop("modifier", None)
+                clone["effects"] = {"attack_bonus": 3, "damage_bonus": 3}
+                clone["category"] = "magic"
+                clone["tags"] = ["Оружие", "Рукопашное оружие"]
+                clone["aliases"] = ["Осколок истинного льда(%s)" % label]
+                set_weapon_base(clone, kind)
+                clone["formula"] = append_effect_bonuses(
+                    BASE_DATA[kind][4], clone["effects"])
+                result.append({"_section": rec["_section"], "_app": clone})
+            continue
+
+        kind = NAME_TO_KIND.get(low)
+        explicit = kind is not None
+        if kind is None and not app.get("modifier") and (
+                "Оружие" in tags or str(app.get("category")) == "weapon"):
+            for word, candidate in KEYWORD_KINDS:
+                if word in low:
+                    kind = candidate
+                    break
+        if kind:
+            if explicit:
+                set_weapon_base(app, kind)
+            else:
+                # Ключевое слово: свою кость сайта не перезаписываем,
+                # но подписываем базу и достраиваем формулу.
+                note, dice, dtype, stat, base_formula = BASE_DATA[kind]
+                effects = app.setdefault("effects", {})
+                if not effects.get("damage_dice"):
+                    set_weapon_base(app, kind)
+                elif effects.get("damage_dice") == dice:
+                    app["base_note"] = note
+                    app["formula"] = append_effect_bonuses(base_formula, effects)
+        if low in BONUS_OVERRIDES:
+            add_weapon_bonus(app, BONUS_OVERRIDES[low])
+
+        effects = app.setdefault("effects", {})
+        if not app.get("modifier"):
+            # Формула самостоятельного оружия обязана содержать свою кость.
+            dice = str(effects.get("damage_dice") or "")
+            if dice and dice not in str(app.get("formula", "")):
+                dtype = str(effects.get("damage_type", ""))
+                seed = "%s (%s)" % (dice, dtype) if dtype else dice
+                app["formula"] = append_effect_bonuses(seed, effects)
+            # Формула доспеха обязана содержать свой КД.
+            ac_base = effects.get("ac_base")
+            if ac_base is not None and ("КД %d" % int(ac_base)) not in                     str(app.get("formula", "")):
+                text = "КД %d" % int(ac_base)
+                cap = effects.get("dex_cap")
+                if cap is None:
+                    text += " + Лов"
+                elif int(cap) > 0:
+                    text += " + Лов (макс. %d)" % int(cap)
+                app["formula"] = append_effect_bonuses(text, effects)
+
+        if low == "эльфийская кольчуга":
+            ## Кольчужная рубаха эльфов: средний доспех, Ловкость до +2.
+            app["tags"] = ["Доспех", "Средний доспех"]
+            app["effects"] = {"ac_base": 13, "dex_cap": 2, "ac_bonus": 1}
+            app["formula"] = "КД 13 + Лов (макс. 2), +1 к КД"
+        elif low == "демонический доспех":
+            app["category"] = "magic"
+            app["tags"] = ["Доспех"]
+            app["effects"] = {"ac_bonus": 1}
+            app["formula"] = "+1 к КД"
+            app["modifier"] = {"target": "armor", "label": "Демонический доспех",
+                               "bonus": 1}
+        elif low == "еретик":
+            make_sword_modifier(app, "Еретик", ["sword"], "только мечи")
+        elif low == "непенф":
+            make_sword_modifier(app, "Непенф", ["sword"], "любой меч")
+            add_weapon_bonus(app, 3)
+        elif low == "пронзатель":
+            make_sword_modifier(app, "Пронзатель", ["sword"], "любой меч")
+        elif low == "лук скрещенных звезд":
+            make_sword_modifier(app, "Лук скрещенных звезд",
+                                ["bow", "crossbow"], "лук или арбалет")
+            app["modifier"]["target"] = "weapon"
+        elif low == "убийца великанов":
+            app.pop("modifier", None)
+            app["effects"].pop("damage_dice", None)
+            set_weapon_base(app, "greatsword")
+            add_weapon_bonus(app, 1)
+        elif low == "клинок красного волшебника":
+            app.pop("modifier", None)
+            set_weapon_base(app, "dagger")
+        elif low == "дварфский метатель":
+            set_weapon_base(app, "warhammer")
+            app["formula"] = append_effect_bonuses(
+                "1к8 (дробящий), Метательное (20 фт)", app["effects"])
+        elif low in ("посох грома и молнии", "посох леса", "посох магов",
+                     "посох силы", "посох ударов"):
+            set_weapon_base(app, "warhammer")
+            app["focus"] = True
+            for tag in ("Магическая фокусировка", "Оружие",
+                        "Рукопашное оружие"):
+                if tag not in app["tags"]:
+                    app["tags"].append(tag)
+        elif low == "бедренная кость святой марковии" and mace_desc:
+            app["description"] = (str(app.get("description", "")).rstrip()
+                                  + "\n\nБулава распада: " + mace_desc)
+
+        result.append(rec)
+    return result
+
+
 def main():
     legacy = load_legacy()
     base_weapons = {}
@@ -918,6 +1549,7 @@ def main():
 
     records = dedupe_by_english(records)
     records = dedupe_records(records)
+    records = apply_weapon_rules(records)
     ensure_unique_ids(records)
     records.sort(key=lambda item: (SECTIONS.index(item["_section"]),
                                    item["_app"]["name"].lower()))
