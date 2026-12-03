@@ -182,7 +182,8 @@ func test_empty_character_keeps_slots_and_stats() -> bool:
 	var slots: PanelContainer = page.get("_slots_panel")
 	var stats: PanelContainer = page.get("_stats_panel")
 	var exhaustion: HorizontalRail = page.get("_exhaustion_bar")
-	assert_true(slots != null and slots.visible, "блок ячеек виден без уровней")
+	assert_true(slots != null and not slots.visible,
+			"блок ячеек скрыт, если заклинаний нет")
 	assert_true(page.get("_empty_label") == null, "подсказки про класс больше нет")
 	assert_true(stats != null and stats.visible, "истощение и спасброски видны без уровней")
 	assert_not_null(exhaustion, "шкала истощения создана без уровней")

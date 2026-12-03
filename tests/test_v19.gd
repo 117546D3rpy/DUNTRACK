@@ -632,3 +632,28 @@ func test_tap_places_caret_in_middle_of_line_edit() -> bool:
 	tree.root.remove_child(host)
 	host.free()
 	return true
+
+
+func test_health_frames_have_equal_width() -> bool:
+	var saved_character := App.character
+	App.character = CharacterState.new()
+	App.character.classes = {"fighter": 5, "wizard": 3, "cleric": 2}
+	Rules.sync_character(App.character)
+	var tree := Engine.get_main_loop() as SceneTree
+	var page: Node = load("res://scenes/tracker_page.tscn").instantiate()
+	tree.root.add_child(page)
+	page.call("_fit_health_frames")
+	var frames: Array = page.get("_health_frames")
+	assert_eq(frames.size(), 3, "три рамки здоровья")
+	var width := -1.0
+	for frame in frames:
+		var current: float = (frame as Control).custom_minimum_size.x
+		if width < 0.0:
+			width = current
+		assert_true(is_equal_approx(current, width),
+				"все рамки одной ширины")
+	assert_true(width > 0.0, "ширина рассчитана")
+	tree.root.remove_child(page)
+	page.free()
+	App.character = saved_character
+	return true

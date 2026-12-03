@@ -12,7 +12,7 @@ var _cur: int = 0
 var _max: int = 0
 
 var _name_label: Label
-var _rail: HorizontalRail
+var _rail: Control
 var _adaptive: AdaptiveRailRow
 
 
@@ -45,9 +45,7 @@ func _build() -> void:
 	_name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_name_label.add_theme_font_size_override("font_size", 17)
 	LongPress.attach_control(_name_label, _request_precise)
-	_rail = HorizontalRail.new()
-	_rail.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_rail.value_changed.connect(_on_rail_value)
+	_ensure_rail_type()
 	_adaptive.setup(_name_label, _rail, App.rail_spacing)
 
 
@@ -55,9 +53,28 @@ func _apply() -> void:
 	if _rail == null:
 		return
 	_name_label.text = _title
+	_ensure_rail_type()
 	_rail.setup(_max, _cur)
 	apply_style()
 	_rail.set_value(_cur)
+
+
+## Рельса не длиннее 0…9: максимум больше девяти — цифровые рельсы.
+func _ensure_rail_type() -> void:
+	if _adaptive == null:
+		return
+	var needs_digits := _max > 9
+	var has_digits := _rail is RailNumber
+	var has_single := _rail is HorizontalRail
+	if (needs_digits and has_digits) or (not needs_digits and has_single):
+		return
+	if _rail != null:
+		_adaptive.replace_rail(_rail,
+				RailNumber.new() if needs_digits else HorizontalRail.new())
+	else:
+		_rail = RailNumber.new() if needs_digits else HorizontalRail.new()
+		_rail.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_rail.value_changed.connect(_on_rail_value)
 
 
 func set_available_width(width: float) -> void:

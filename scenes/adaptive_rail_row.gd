@@ -33,6 +33,20 @@ func set_gap(value: int) -> void:
 	_update_mode()
 
 
+## Подменить рельсу (тип сменился), сохранив место в строке.
+func replace_rail(old_rail: Control, new_rail: Control) -> void:
+	if old_rail != null and old_rail == rail:
+		_detach(old_rail)
+		old_rail.queue_free()
+	rail = new_rail
+	new_rail.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if _vertical:
+		add_child(new_rail)
+	elif _hbox != null:
+		_hbox.add_child(new_rail)
+	_update_mode()
+
+
 func refresh_layout() -> void:
 	_update_mode()
 
@@ -66,7 +80,11 @@ func _update_mode() -> void:
 	if width <= 0.0:
 		width = size.x
 	var need := required_width()
-	var should_vertical := width > 0.0 and width < need
+	## Горизонтально — только если подписи остаётся хотя бы 60 px:
+	## иначе рельса сжимает текст в вертикальный столбик слов.
+	var rail_min := rail.get_combined_minimum_size().x if rail != null else 0.0
+	var label_room := width - rail_min - float(gap)
+	var should_vertical := width > 0.0 			and (width < need or label_room < 60.0)
 	if should_vertical == _vertical:
 		return
 	if should_vertical:

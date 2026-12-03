@@ -21,7 +21,6 @@ var _temp_rails_row: HBoxContainer
 ## Контейнер блоков здоровья: HP, временные хиты и кости.
 var _health_flow: HFlowContainer
 var _health_frames: Array[Control] = []
-var _health_frame_mins: Array[float] = []
 var _fitting_health := false
 var _hit_dice_signature: Dictionary = {}
 
@@ -52,6 +51,7 @@ var _resources_box: HFlowContainer
 
 var _resource_ids: Array = []
 var _resource_rows: Dictionary = {}
+var _resource_layout_pending := false
 
 
 func _ready() -> void:
@@ -202,6 +202,8 @@ func _health_frame(content: Control) -> PanelContainer:
 	style.border_color = Color(0.541, 0.427, 0.231, 0.55)
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(6)
+	style.content_margin_left = 8
+	style.content_margin_right = 8
 	style.content_margin_top = 2
 	style.content_margin_bottom = 2
 	frame.add_theme_stylebox_override("panel", style)
@@ -212,34 +214,22 @@ func _health_frame(content: Control) -> PanelContainer:
 func _add_health_frame(row: HFlowContainer, content: Control) -> void:
 	var frame := _health_frame(content)
 	_health_frames.append(frame)
-	_health_frame_mins.append(frame.get_combined_minimum_size().x)
 	row.add_child(frame)
 
 
-## Рамки здоровья заполняют ширину панели: пустых полей по краям нет.
-## Если все рамки влезают — делим ширину поровну; иначе добавляем поровну
-## только свободный остаток. При крупной толщине HFlow переносит ряд.
+## Все рамки здоровья одной ширины: самая широкая группа + постоянный
+## внутренний запас. Не растягиваем каждую на треть экрана.
 func _fit_health_frames() -> void:
 	if _fitting_health or _health_flow == null or _health_frames.is_empty():
 		return
 	_fitting_health = true
-	var count := _health_frames.size()
-	var gap := float(_health_flow.get_theme_constant("h_separation"))
-	var available := maxf(0.0, _health_flow.size.x - gap * float(maxi(0, count - 1)))
-	var natural := 0.0
-	var widest := 0.0
-	for index in _health_frame_mins.size():
-		natural += _health_frame_mins[index]
-		widest = maxf(widest, _health_frame_mins[index])
-	if available <= natural + 0.5:
-		_fitting_health = false
-		return
-	var share := available / float(count)
-	for index in count:
-		var target := share
-		if share < widest:
-			target = _health_frame_mins[index] + (available - natural) / float(count)
-		_health_frames[index].custom_minimum_size.x = floorf(target)
+	var target := 0.0
+	for frame in _health_frames:
+		var content: Control = frame.get_child(0) if frame.get_child_count() > 0 else null
+		if content != null:
+			target = maxf(target, content.get_combined_minimum_size().x + 16.0)
+	for frame in _health_frames:
+		frame.custom_minimum_size.x = ceilf(target)
 	_fitting_health = false
 
 
@@ -324,6 +314,7 @@ func _refresh_hit_dice(character: CharacterState) -> void:
 				block.add_child(rail)
 				rails = [rail]
 			_hit_dice_rails[key] = rails
+		call_deferred("_fit_health_frames")
 		return
 	for key in _hit_dice_rails.keys():
 		var rails: Array = _hit_dice_rails[key]
@@ -333,6 +324,7 @@ func _refresh_hit_dice(character: CharacterState) -> void:
 			(rails[1] as TrackerRail).set_value(current % 10)
 		elif not rails.is_empty():
 			(rails[0] as TrackerRail).set_value(current)
+	call_deferred("_fit_health_frames")
 
 
 func _set_hp_digit(digit: int, digit_index: int) -> void:
@@ -455,7 +447,7 @@ func _refresh_slots(character: CharacterState) -> void:
 		if int(value) > 0:
 			has_slots = true
 	var empty := not has_slots and pact_count == 0
-	_slots_panel.visible = true
+	_slots_panel.visible = not empty
 	_slots_row.visible = not empty
 
 	var signature: Array = []
@@ -597,6 +589,9 @@ func _build_resources(parent: VBoxContainer) -> void:
 	_resources_box.add_theme_constant_override("v_separation", App.rail_spacing)
 	_resources_box.resized.connect(_layout_resources_deferred)
 	column.add_child(_resources_box)
+	## Раскладка обязана пересчитаться, когда страница становится видимой:
+	## пока трекер скрыт, ширина контейнера равна нулю.
+	visibility_changed.connect(_on_page_visibility_changed)
 
 
 func _refresh_resources(character: CharacterState) -> void:
@@ -613,6 +608,8 @@ func _refresh_resources(character: CharacterState) -> void:
 		if row != null:
 			row.setup(str(resource.get("id", "")), str(resource.get("name", "")),
 					int(resource.get("cur", 0)), int(resource.get("max", 0)))
+	if not HorizontalRail.is_dragging_active():
+		_layout_resources_deferred()
 
 
 func _rebuild_resource_rows(resources: Array) -> void:
@@ -628,30 +625,72 @@ func _rebuild_resource_rows(resources: Array) -> void:
 		row.value_changed.connect(_on_resource_changed)
 		row.precise_requested.connect(_on_resource_precise)
 		_resources_box.add_child(row)
+		row.minimum_size_changed.connect(_layout_resources_deferred)
 		_resource_rows[resource_id] = row
-	call_deferred("_layout_resources")
+	_force_resource_layout()
+
+
+## Страницу показали — ширина контейнера стала настоящей.
+func _on_page_visibility_changed() -> void:
+	if visible and _resources_box.get_child_count() > 0:
+		_layout_resources_deferred()
+
+
+## Подключение ONE_SHOT к process_frame, которое не умирает от ошибки
+## «signal already connected»: повторный вызов пока прежний ещё висит —
+## просто лишний.
+func _schedule_next_frame(callable: Callable) -> void:
+	var frame := get_tree().process_frame
+	if frame.is_connected(callable):
+		return
+	frame.connect(callable, CONNECT_ONE_SHOT)
 
 
 func _layout_resources_deferred() -> void:
-	call_deferred("_layout_resources")
+	if _resource_layout_pending:
+		return
+	_resource_layout_pending = true
+	call_deferred("_run_resource_layout")
 
 
-## Полные строки сверху, короткие ниже; две короткие пакуются в ряд,
-## одинокая короткая занимает всю строку.
+func _run_resource_layout() -> void:
+	_resource_layout_pending = false
+	_layout_resources()
+
+
+func _force_resource_layout() -> void:
+	_layout_resources_deferred()
+	## Второй проход после того, как шрифты и рельсы новых строк
+	## окончательно посчитали минимальные размеры.
+	_schedule_next_frame(_run_resource_layout)
+
+
+## Полные строки сверху, короткие ниже; две короткие пакуются в ряд.
+## Ширина берётся только из реального контейнера — иначе на первом кадре
+## после добавления ресурса получается неверная раскладка.
 func _layout_resources() -> void:
 	if _resources_box == null or not is_inside_tree():
 		return
+	## Скрытая страница не пересчитывается: ширина там не настоящая.
+	## При показе страницы раскладку запустит visibility_changed.
+	if not visible:
+		return
 	var full_width := _resources_box.size.x
 	if full_width <= 1.0:
-		full_width = maxf(320.0, get_viewport_rect().size.x - 32.0)
+		_schedule_next_frame(_layout_resources)
+		return
 	var gap := float(App.rail_spacing)
 	var half_width := (full_width - gap) * 0.5
+	var inner_half := maxf(1.0, half_width - 8.0)
+	var inner_full := maxf(1.0, full_width - 8.0)
 	var wide: Array = []
 	var short: Array = []
 	for row in _resources_box.get_children():
 		if not row.has_method("required_width"):
 			continue
-		if float(row.required_width()) <= half_width:
+		## +8 — внутренние поля CounterRow.
+		var needed := float(row.required_width()) + 8.0
+		if needed <= half_width:
 			short.append(row)
 		else:
 			wide.append(row)
@@ -667,7 +706,8 @@ func _layout_resources() -> void:
 		var width := half_width if is_half else full_width
 		row.custom_minimum_size.x = width
 		row.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		row.set_available_width(width)
+		row.set_available_width(inner_half if is_half else inner_full)
+	_resources_box.queue_sort()
 
 
 func _on_resource_changed(resource_id: String, value: int) -> void:

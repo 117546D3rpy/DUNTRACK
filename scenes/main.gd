@@ -122,8 +122,13 @@ func _safe_margins() -> Dictionary:
 					(window.size.x - safe.end.x) * scale)
 			margins["bottom"] = maxf(float(margins["bottom"]),
 					(window.size.y - safe.end.y) * scale)
-	for key in margins.keys():
-		margins[key] = clampf(float(margins[key]), 8.0, 64.0)
+	## По бокам не тратим четверть узкого экрана на фон: предел растёт
+	## вместе с шириной, но остаётся небольшим.
+	var horizontal_cap := clampf(get_viewport_rect().size.x * 0.0125, 4.0, 12.0)
+	margins["left"] = clampf(float(margins["left"]), 4.0, horizontal_cap)
+	margins["right"] = clampf(float(margins["right"]), 4.0, horizontal_cap)
+	margins["top"] = clampf(float(margins["top"]), 8.0, 64.0)
+	margins["bottom"] = clampf(float(margins["bottom"]), 8.0, 64.0)
 	return margins
 
 
