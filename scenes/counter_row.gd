@@ -23,11 +23,20 @@ func _ready() -> void:
 
 func setup(id: String, title: String, current: int, maximum: int) -> void:
 	resource_id = id
+	var structural := title != _title or maximum != _max
 	_title = title
 	_cur = current
 	_max = maximum
-	if is_inside_tree():
+	if not is_inside_tree():
+		return
+	## Пока шарик под пальцем, ничего не пересобираем: обновление значения
+	## уже пришло от самой рельсы, а смена структуры подождёт отпускания.
+	if HorizontalRail.is_dragging_active():
+		return
+	if structural or _rail == null:
 		_apply()
+	else:
+		_rail.set_value(_cur)
 
 
 func _build() -> void:

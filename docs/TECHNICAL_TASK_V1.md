@@ -963,7 +963,9 @@ C:\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe --headless --path "C:\AI\Go
     `HorizontalRail` (`set_thickness`, `set_value`, `show_numbers`,
     `label_step`, `set_vibration_strength`), иначе строки ресурсов с максимумом
     больше 9 падают. При смене типа рельсы новый сигнал `value_changed`
-    подключается заново.
+    подключается заново. `RailNumber.setup` пересобирает цифры только при смене
+    максимума/толщины/шага, а `CounterRow.setup` при том же максимуме лишь
+    синхронизирует значение и ничего не делает во время drag.
 83. Горизонтальная рельса перехватывает touch на уровне viewport (`_input`),
     чтобы ScrollContainer/ScrollSwipe не забирали drag; `ScrollSwipe` сохраняет
     ей `mouse_filter = STOP`. Позиция переводится в локальные координаты,

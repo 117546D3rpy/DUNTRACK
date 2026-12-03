@@ -19,11 +19,18 @@ var _rails: Array = []
 
 func setup(maximum: int, current: int = 0, rail_thickness: int = 12,
 		snap: int = 1) -> void:
-	max_value = maxi(0, maximum)
-	thickness = rail_thickness
-	snap_step = maxi(1, snap)
-	add_theme_constant_override("separation", 2)
-	_rebuild()
+	var next_max := maxi(0, maximum)
+	var next_thickness := maxi(1, rail_thickness)
+	var next_snap := maxi(1, snap)
+	## Пересобираем только при смене структуры: иначе каждое обновление
+	## значения удаляет рельсы прямо под пальцем и drag обрывается.
+	var structural := _rails.is_empty() or next_max != max_value 			or next_thickness != thickness or next_snap != snap_step
+	max_value = next_max
+	thickness = next_thickness
+	snap_step = next_snap
+	if structural:
+		add_theme_constant_override("separation", 2)
+		_rebuild()
 	set_value_no_signal(current)
 
 

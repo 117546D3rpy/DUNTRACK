@@ -680,9 +680,27 @@ func test_counter_row_switches_to_digit_rails_above_nine() -> bool:
 	row.call("_apply")
 	assert_true(row.get("_rail") is RailNumber,
 			"ресурс с максимумом 20 — цифровые рельсы")
+	var digit_rail: Control = row.get("_rail")
+	row.call("setup", "ki", "Ки", 7, 20)
+	assert_true(row.get("_rail") == digit_rail,
+			"обновление значения не пересобирает цифровую рельсу")
 	row.call("setup", "ki", "Ки", 5, 5)
 	row.call("_apply")
 	assert_true(row.get("_rail") is HorizontalRail,
 			"ресурс 0…5 — одна горизонтальная рельса")
 	row.free()
+	return true
+
+
+func test_rail_number_does_not_rebuild_on_value_update() -> bool:
+	var number := RailNumber.new()
+	number.setup(20, 5, 12, 1)
+	var first_rail: Control = number.get("_rails")[0]
+	number.setup(20, 9, 12, 1)
+	assert_true(number.get("_rails")[0] == first_rail,
+			"обновление значения не удаляет рельсу")
+	number.setup(30, 9, 12, 1)
+	assert_true(number.get("_rails")[0] != first_rail,
+			"смена максимума пересобирает цифры")
+	number.free()
 	return true
