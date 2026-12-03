@@ -92,7 +92,7 @@ func _relax_children(node: Node) -> void:
 func _relax_control(control: Control) -> void:
 	if control is BaseButton or control is LineEdit or control is TextEdit \
 			or control is ItemList or control is ScrollBar or control is Range \
-			or control is TrackerRail:
+			or control is TrackerRail or control is HorizontalRail:
 		return
 	if control.has_meta("keep_mouse_filter"):
 		return
@@ -102,6 +102,8 @@ func _relax_control(control: Control) -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if scroll == null or not scroll.is_visible_in_tree():
+		return
+	if HorizontalRail.is_dragging_active():
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed:

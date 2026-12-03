@@ -249,15 +249,22 @@ func test_dialogs_wrap_and_fit_screen() -> bool:
 	return true
 
 
-func test_resource_row_wraps_name_and_keeps_controls_close() -> bool:
+func _collect_buttons(node: Node, into: Array) -> void:
+	for child in node.get_children():
+		if child is Button:
+			into.append(child)
+		_collect_buttons(child, into)
+
+
+func test_resource_row_uses_horizontal_rail() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
 	var host := Control.new()
 	tree.root.add_child(host)
-	host.size = Vector2(320, 200)
+	host.size = Vector2(640, 200)
 	var row: Control = load("res://scenes/counter_row.tscn").instantiate()
 	host.add_child(row)
 	row.call("setup", "u1", "Проведение энергии", 1, 3)
-	row.size = Vector2(320, 80)
+	row.size = Vector2(640, 80)
 	var panel_style: StyleBox = row.get_theme_stylebox("panel")
 	assert_true(panel_style is StyleBoxEmpty, "у строки ресурса нет рамки")
 	var name_label: Label = row.get("_name_label")
@@ -266,30 +273,18 @@ func test_resource_row_wraps_name_and_keeps_controls_close() -> bool:
 		assert_eq(name_label.autowrap_mode, TextServer.AUTOWRAP_WORD_SMART,
 				"название переносится по словам")
 		assert_false(name_label.clip_text, "название не обрезается")
-	var value_label: Label = row.get("_value_label")
-	assert_not_null(value_label, "значение ресурса создано")
-	if value_label != null:
-		var controls: Node = value_label.get_parent()
-		assert_eq(controls.get_theme_constant("separation"), 0,
-				"кнопки и число прижаты без зазора")
-		assert_true(int(value_label.custom_minimum_size.x) <= 0,
-				"поле значения не добавляет пустоты")
-	var minus: Button = row.get("_minus")
-	var plus: Button = row.get("_plus")
-	if minus != null and plus != null:
-		assert_eq(minus.alignment, HORIZONTAL_ALIGNMENT_RIGHT,
-				"минус прижат к числу справа")
-		assert_eq(plus.alignment, HORIZONTAL_ALIGNMENT_LEFT,
-				"плюс прижат к числу слева")
-		assert_true(int(minus.custom_minimum_size.x) <= 44,
-				"кнопка минус узкая")
-		var style: StyleBox = minus.get_theme_stylebox("normal")
-		if style is StyleBoxFlat:
-			assert_true((style as StyleBoxFlat).content_margin_left <= 2.0,
-					"внутреннее поле кнопки убрано")
+	assert_is_null(row.get("_value_label"), "старой текстовой подписи значения нет")
+	var buttons: Array = []
+	_collect_buttons(row, buttons)
+	assert_true(buttons.is_empty(), "старых кнопок −/+ в ресурсе нет")
+	var rail: HorizontalRail = row.get("_rail")
+	assert_not_null(rail, "рельса ресурса создана")
+	if rail != null:
+		assert_eq(rail.max_value, 3, "рельса обрезана по максимуму ресурса")
+		assert_eq(rail.value, 1, "текущее значение на рельсе")
 	var min_width := (row as Control).get_combined_minimum_size().x
-	assert_true(min_width <= 320.0,
-			"длинное название умещается в половину панели ресурсов")
+	assert_true(min_width <= 640.0,
+			"длинное название и рельса умещаются в строку ресурса")
 	tree.root.remove_child(host)
 	host.free()
 	return true
@@ -379,8 +374,9 @@ func test_horizontal_rails_share_vertical_division_rule() -> bool:
 	var step := TrackerRail.pocket_step(28.0)
 	assert_true(is_equal_approx(rail.division_step(), step),
 			"шаг деления = толщина × 1.4, как у вертикальных")
-	assert_true(is_equal_approx(rail.rail_length(), 4.0 * step),
-			"длина 0–3 = (3+1) × шаг")
+	assert_true(is_equal_approx(rail.rail_length(),
+			4.0 * step + 2.0 * TrackerRail.ball_radius(28.0)),
+			"длина 0–3 = (3+1) × шаг + поля под шарик")
 	assert_true(is_equal_approx(rail.custom_minimum_size.x, rail.rail_length()),
 			"минимальная ширина равна длине шкалы")
 
@@ -388,7 +384,8 @@ func test_horizontal_rails_share_vertical_division_rule() -> bool:
 	var thin_step := TrackerRail.pocket_step(12.0)
 	assert_true(is_equal_approx(rail.division_step(), thin_step),
 			"смена толщины меняет шаг")
-	assert_true(is_equal_approx(rail.custom_minimum_size.x, 4.0 * thin_step),
+	assert_true(is_equal_approx(rail.custom_minimum_size.x,
+			4.0 * thin_step + 2.0 * TrackerRail.ball_radius(12.0)),
 			"длина пересчитана по новой толщине")
 	tree.root.remove_child(rail)
 	rail.free()
@@ -526,4 +523,112 @@ func test_rail_values_inside_and_spacing_setting() -> bool:
 		directory.remove("test_v19_spacing.json")
 	app.free()
 	loaded.free()
+	return true
+
+
+func test_horizontal_rail_drag_moves_multiple_positions() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var rail := HorizontalRail.new()
+	tree.root.add_child(rail)
+	rail.setup(50, 0)
+	rail.set_thickness(28)
+	rail.size = rail.custom_minimum_size
+	var touch := InputEventScreenTouch.new()
+	touch.pressed = true
+	touch.position = Vector2(rail._pocket_x(0), 10)
+	rail.call("_gui_input", touch)
+	var drag := InputEventScreenDrag.new()
+	drag.position = Vector2(rail._pocket_x(7), 10)
+	drag.relative = Vector2.ZERO
+	rail.call("_gui_input", drag)
+	assert_eq(rail.value, 7, "один драг сдвигает на 7 делений")
+	var release := InputEventScreenTouch.new()
+	release.pressed = false
+	rail.call("_gui_input", release)
+	tree.root.remove_child(rail)
+	rail.free()
+	return true
+
+
+func test_scroll_swipe_does_not_release_horizontal_rail() -> bool:
+	var swipe := ScrollSwipe.new()
+	var rail := HorizontalRail.new()
+	rail.mouse_filter = Control.MOUSE_FILTER_STOP
+	swipe.call("_relax_control", rail)
+	assert_eq(rail.mouse_filter, Control.MOUSE_FILTER_STOP,
+			"горизонтальная рельса сохраняет перехват drag")
+	swipe.free()
+	rail.free()
+	return true
+
+
+func test_rail_drag_is_not_processed_twice() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var rail := HorizontalRail.new()
+	tree.root.add_child(rail)
+	rail.setup(50, 0)
+	rail.set_thickness(28)
+	rail.size = rail.custom_minimum_size
+	var press := InputEventScreenTouch.new()
+	press.pressed = true
+	press.position = rail.get_global_transform() * Vector2(rail._pocket_x(0), 10)
+	rail.call("_input", press)
+	var drag := InputEventScreenDrag.new()
+	drag.position = rail.get_global_transform() * Vector2(rail._pocket_x(7), 10)
+	drag.relative = Vector2.ZERO
+	rail.call("_input", drag)
+	assert_eq(rail.value, 7, "глобальный _input двигает на 7")
+	var gui_drag := InputEventScreenDrag.new()
+	gui_drag.position = Vector2(rail._pocket_x(1), 10)
+	rail.call("_gui_input", gui_drag)
+	assert_eq(rail.value, 7, "второй обработчик не перебивает значение")
+	var release := InputEventScreenTouch.new()
+	release.pressed = false
+	rail.call("_input", release)
+	tree.root.remove_child(rail)
+	rail.free()
+	return true
+
+
+func test_emulated_mouse_does_not_cancel_touch_drag() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var rail := HorizontalRail.new()
+	tree.root.add_child(rail)
+	rail.setup(50, 0)
+	rail.set_thickness(28)
+	rail.size = rail.custom_minimum_size
+	var press := InputEventScreenTouch.new()
+	press.pressed = true
+	press.position = rail.get_global_transform() * Vector2(rail._pocket_x(0), 10)
+	rail.call("_input", press)
+	var mouse_release := InputEventMouseButton.new()
+	mouse_release.button_index = MOUSE_BUTTON_LEFT
+	mouse_release.pressed = false
+	rail.call("_input", mouse_release)
+	var drag := InputEventScreenDrag.new()
+	drag.position = rail.get_global_transform() * Vector2(rail._pocket_x(9), 10)
+	rail.call("_input", drag)
+	assert_eq(rail.value, 9, "mouse-release не обрывает touch-drag")
+	var release := InputEventScreenTouch.new()
+	release.pressed = false
+	rail.call("_input", release)
+	tree.root.remove_child(rail)
+	rail.free()
+	return true
+
+
+func test_tap_places_caret_in_middle_of_line_edit() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var host := Control.new()
+	host.size = Vector2(400, 100)
+	tree.root.add_child(host)
+	var edit := LineEdit.new()
+	edit.text = "abcdefghijklmnopqrstuvwxyz"
+	edit.size = Vector2(300, 64)
+	host.add_child(edit)
+	TouchFocus.place_caret(edit, Vector2(150, 30))
+	assert_true(edit.caret_column > 0 and edit.caret_column < edit.text.length(),
+			"каретка ставится в середину, а не в начало/конец")
+	tree.root.remove_child(host)
+	host.free()
 	return true

@@ -517,9 +517,18 @@ static func sync_character(character: CharacterState) -> bool:
 		if wanted.has(resource_id):
 			var definition: Dictionary = wanted[resource_id]
 			wanted.erase(resource_id)
-			if int(resource.get("max", 0)) != int(definition["max"]):
-				resource["max"] = int(definition["max"])
-				resource["cur"] = mini(int(resource.get("cur", 0)), int(resource["max"]))
+			var old_max := int(resource.get("max", 0))
+			var new_max := int(definition["max"])
+			if old_max != new_max:
+				var old_cur := int(resource.get("cur", 0))
+				var next_cur := old_cur
+				if new_max > old_max:
+					## Новые применения добавляются к текущим.
+					next_cur = mini(old_cur + (new_max - old_max), new_max)
+				else:
+					next_cur = mini(old_cur, new_max)
+				resource["max"] = new_max
+				resource["cur"] = next_cur
 				changed = true
 		else:
 			character.resources.remove_at(index)

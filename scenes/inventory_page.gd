@@ -715,7 +715,9 @@ func _refresh() -> void:
 		return
 	_refresh_summary()
 	_refresh_money()
-	if not _dragging:
+	## Не пересобираем список под пальцем: иначе рельса заряда
+	## уничтожается после первого шага и drag обрывается.
+	if not _dragging and not HorizontalRail.is_dragging_active():
 		_rebuild_list()
 
 
@@ -779,10 +781,14 @@ func _make_row(item: ItemInstance) -> Control:
 	panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	var margin := _margin()
 	panel.add_child(margin)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 2)
+	content.mouse_filter = Control.MOUSE_FILTER_PASS
+	margin.add_child(content)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
-	margin.add_child(row)
+	content.add_child(row)
 
 	var title := Label.new()
 	title.text = item.name
@@ -805,11 +811,19 @@ func _make_row(item: ItemInstance) -> Control:
 		row.add_child(weight)
 
 	if item.has_charges():
-		# Заряды: жезлы, палочки, предметы с явным максимумом применений.
-		_add_counter(row, item.charges_text(),
-				_change_charge.bind(item.id, -1),
-				_change_charge.bind(item.id, 1),
-				_open_charge_entry.bind(item.id))
+		## Заряды — обычная горизонтальная рельса отдельной строкой.
+		var charge_label := Label.new()
+		charge_label.text = "Заряды"
+		charge_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		charge_label.add_theme_font_size_override("font_size", 16)
+		charge_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var charge_rail := RailNumber.new()
+		charge_rail.setup(int(item.charges.get("max", 0)),
+				int(item.charges.get("cur", 0)), App.rail_thickness)
+		charge_rail.value_changed.connect(_set_charge_value.bind(item.id))
+		var charge_row := AdaptiveRailRow.new()
+		charge_row.setup(charge_label, charge_rail, App.rail_spacing)
+		content.add_child(charge_row)
 	elif item.is_counted():
 		# Количество: боеприпасы, зелья, еда, фляги (§5).
 		_add_counter(row, str(item.count),
@@ -827,6 +841,9 @@ func _make_row(item: ItemInstance) -> Control:
 
 
 func _on_row_input(event: InputEvent, item_id: String, row: Control) -> void:
+	## Касание на рельсе заряда не должно открывать карточку предмета.
+	if HorizontalRail.is_dragging_active():
+		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			_begin_press(item_id, row.get_global_transform() * event.position)
@@ -1297,6 +1314,14 @@ func _open_count_entry(item_id: String) -> void:
 					App.delete_item(item_id)
 					App.show_message("«%s» закончился" % item.name)
 				App.notify_changed())
+
+
+func _set_charge_value(value: int, item_id: String) -> void:
+	var item: ItemInstance = App.inventory.find_item(item_id)
+	if item == null:
+		return
+	item.set_charge(value)
+	App.notify_changed()
 
 
 ## Общий вид счётчика: «− значение +», долгое нажатие — точный ввод.

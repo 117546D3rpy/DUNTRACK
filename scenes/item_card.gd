@@ -28,13 +28,13 @@ var _editor_category := "gear"
 var _edit_name: LineEdit
 var _edit_description: TextEdit
 var _edit_formula: LineEdit
-var _edit_attune: RailToggle
+var _edit_attune: HorizontalRail
 var _edit_price: LineEdit
 var _edit_weight: LineEdit
-var _edit_consumable: RailToggle
+var _edit_consumable: HorizontalRail
 var _edit_charges: LineEdit
 var _edit_charges_row: HBoxContainer
-var _edit_has_charges: RailToggle
+var _edit_has_charges: HorizontalRail
 var _copy_box: VBoxContainer
 var _copy_search: LineEdit
 var _copy_results: VBoxContainer
@@ -217,29 +217,28 @@ func _build_view() -> void:
 	count_row.add_child(count_plus)
 
 	if _item.has_charges():
-		var charge_row := HBoxContainer.new()
-		charge_row.add_theme_constant_override("separation", 6)
-		_body.add_child(charge_row)
+		var charge_block := VBoxContainer.new()
+		charge_block.add_theme_constant_override("separation", 0)
+		_body.add_child(charge_block)
+		var charge_head := HBoxContainer.new()
+		charge_head.add_theme_constant_override("separation", 4)
+		charge_block.add_child(charge_head)
 		var charge_title := Label.new()
 		charge_title.text = "Заряды"
 		charge_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		charge_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		charge_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		charge_row.add_child(charge_title)
-		var charge_minus := _small_button("−")
-		charge_minus.pressed.connect(_adjust_charge.bind(-1))
-		charge_row.add_child(charge_minus)
-		var charge_value := Label.new()
-		charge_value.text = _item.charges_text()
-		charge_value.custom_minimum_size = Vector2(80, 0)
-		charge_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		charge_value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		charge_row.add_child(charge_value)
-		## Долгое нажатие — точный ввод зарядов 0..max (§5).
-		LongPress.attach_control(charge_value, _open_charge_entry)
-		var charge_plus := _small_button("+")
-		charge_plus.pressed.connect(_adjust_charge.bind(1))
-		charge_row.add_child(charge_plus)
+		charge_head.add_child(charge_title)
+		LongPress.attach_control(charge_title, _open_charge_entry)
+		var maximum := int(_item.charges.get("max", 0))
+		var charge_rail := RailNumber.new()
+		charge_rail.setup(maximum, int(_item.charges.get("cur", 0)),
+				App.rail_thickness)
+		charge_rail.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		charge_rail.value_changed.connect(func(value: int) -> void:
+			_item.set_charge(value)
+			App.notify_changed())
+		charge_block.add_child(charge_rail)
 
 	_buttons.add_child(_wide_button("Снять" if _item.equipped else "Экипировать", _toggle_equip))
 	_buttons.add_child(_wide_button("Изменить", _start_edit))
@@ -353,9 +352,10 @@ func _build_editor() -> void:
 	_edit_formula.placeholder_text = "Например: 1к8 (рубящий), +1 к атаке"
 	_body.add_child(_inline_field_row("Формула", _edit_formula))
 
-	_edit_attune = RailToggle.new()
-	_edit_attune.setup("Требует настройки", _item.attunement, App.rail_thickness)
-	_body.add_child(_edit_attune)
+	var attune_row := _toggle_row("Требует настройки", _item.attunement,
+			func(_value: bool) -> void: pass)
+	_edit_attune = attune_row["rail"]
+	_body.add_child(attune_row["row"])
 
 	_edit_price = _make_edit(_money_number(_item.price_cp), "Цена (зм)")
 	_edit_price.placeholder_text = "Цена в золотых"
@@ -365,15 +365,15 @@ func _build_editor() -> void:
 	_edit_weight.placeholder_text = "Вес в фунтах"
 	_body.add_child(_inline_field_row("Вес (фнт)", _edit_weight))
 
-	_edit_consumable = RailToggle.new()
-	_edit_consumable.setup("Расходуемый", _item.consumable, App.rail_thickness)
-	_body.add_child(_edit_consumable)
+	var consumable_row := _toggle_row("Расходуемый", _item.consumable,
+			func(_value: bool) -> void: pass)
+	_edit_consumable = consumable_row["rail"]
+	_body.add_child(consumable_row["row"])
 
-	_edit_has_charges = RailToggle.new()
-	_edit_has_charges.setup("Есть заряды", _item.has_charges(), App.rail_thickness)
-	_edit_has_charges.toggled.connect(func(_value: bool) -> void:
-		_update_charges_visibility())
-	_body.add_child(_edit_has_charges)
+	var charges_row := _toggle_row("Есть заряды", _item.has_charges(),
+			func(_value: bool) -> void: _update_charges_visibility())
+	_edit_has_charges = charges_row["rail"]
+	_body.add_child(charges_row["row"])
 
 	_edit_charges = _make_edit(
 			str(int(_item.charges.get("max", 0))) if _item.charges is Dictionary else "",
@@ -410,6 +410,25 @@ func _build_editor() -> void:
 	_buttons.add_child(_wide_button("Отмена", _close))
 
 
+func _toggle_row(text: String, pressed: bool, on_change: Callable) -> Dictionary:
+	var label := Label.new()
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 18)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var rail := HorizontalRail.new()
+	rail.setup(1, 1 if pressed else 0)
+	rail.set_thickness(App.rail_thickness)
+	rail.show_numbers = false
+	rail.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rail.value_changed.connect(func(value: int) -> void:
+		on_change.call(value >= 1))
+	var row := AdaptiveRailRow.new()
+	row.setup(label, rail, 8)
+	return {"row": row, "rail": rail}
+
+
 func _make_edit(value: String, _title: String) -> LineEdit:
 	var field := LineEdit.new()
 	field.text = value
@@ -436,7 +455,7 @@ func _inline_field_row(title: String, field: Control) -> HBoxContainer:
 func _update_charges_visibility() -> void:
 	if _edit_charges_row == null:
 		return
-	_edit_charges_row.visible = _edit_has_charges != null 			and _edit_has_charges.button_pressed
+	_edit_charges_row.visible = _edit_has_charges != null 			and int(_edit_has_charges.value) >= 1
 
 
 func _editor_magic_block() -> VBoxContainer:
@@ -501,13 +520,13 @@ func _copy_from_dictionary(entry: Dictionary) -> void:
 	_editor_category = str(entry.get("category", "gear"))
 	_edit_description.text = str(entry.get("description", ""))
 	_edit_formula.text = str(entry.get("formula", ""))
-	_edit_attune.button_pressed = bool(entry.get("attunement", false))
+	_edit_attune.set_value(1 if bool(entry.get("attunement", false)) else 0)
 	_edit_weight.text = _weight_number(entry.get("weight_lb"))
 	_edit_price.text = _money_number(entry.get("price_cp"))
-	_edit_consumable.set_pressed_no_signal(bool(entry.get("consumable", false)))
+	_edit_consumable.set_value(1 if bool(entry.get("consumable", false)) else 0)
 	var charges_max: Variant = entry.get("charges_max")
 	_edit_charges.text = "" if charges_max == null else str(int(charges_max))
-	_edit_has_charges.set_pressed_no_signal(charges_max != null and int(charges_max) > 0)
+	_edit_has_charges.set_value(1 if (charges_max != null and int(charges_max) > 0) else 0)
 	_update_charges_visibility()
 	_copy_box.visible = false
 	_show_message("Параметры взяты из «%s»" % str(entry.get("name", "")))
@@ -543,7 +562,7 @@ func _save_editor() -> void:
 
 	var charges_text_value := _edit_charges.text.strip_edges()
 	var charges: Variant = null
-	if _edit_has_charges.button_pressed:
+	if int(_edit_has_charges.value) >= 1:
 		var maximum := 1
 		if charges_text_value.is_valid_int():
 			maximum = maxi(0, int(charges_text_value))
@@ -556,8 +575,8 @@ func _save_editor() -> void:
 	_item.name = new_name
 	_item.description = _edit_description.text
 	_item.formula = _edit_formula.text.strip_edges()
-	_item.attunement = _edit_attune.button_pressed
-	_item.consumable = _edit_consumable.button_pressed
+	_item.attunement = int(_edit_attune.value) >= 1
+	_item.consumable = int(_edit_consumable.value) >= 1
 	_item.charges = charges
 	_item.category = category
 	_item.effects = effects

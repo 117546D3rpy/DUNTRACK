@@ -211,21 +211,23 @@ func test_resources_grid_two_columns_no_title() -> bool:
 	assert_not_null(panel, "панель ресурсов")
 	if panel != null:
 		assert_false(_find_label(panel, "Ресурсы"), "надпись «Ресурсы» убрана")
-	var grid: GridContainer = page.get("_resources_box")
-	assert_not_null(grid, "ресурсы в сетке")
-	if grid != null:
-		assert_eq(grid.columns, 2, "два столбца ресурсов")
-		if grid.get_child_count() > 0:
-			var buttons: Array = []
-			_collect_buttons(grid.get_child(0), buttons)
-			assert_true(buttons.has("−") and buttons.has("+"),
-					"кнопки компактные − и +")
-			assert_false(buttons.has("−1") or buttons.has("+1"),
-					"кнопки без «1»")
+	var flow: HFlowContainer = page.get("_resources_box")
+	assert_not_null(flow, "ресурсы в адаптивном потоке")
+	if flow != null and flow.get_child_count() > 0:
+		var rails: Array = []
+		_collect_rails(flow.get_child(0), rails)
+		assert_true(rails.size() > 0, "строка ресурса — горизонтальная рельса")
 	tree.root.remove_child(page)
 	page.free()
 	_restore_app()
 	return true
+
+
+func _collect_rails(node: Node, into: Array) -> void:
+	for child in node.get_children():
+		if child is HorizontalRail:
+			into.append(child)
+		_collect_rails(child, into)
 
 
 func _collect_buttons(node: Node, into: Array) -> void:
@@ -423,4 +425,80 @@ func test_custom_item_can_copy_base() -> bool:
 				"артефакт/улучшение нельзя взять за основу")
 	tree.root.remove_child(card)
 	card.free()
+	return true
+
+
+func test_inventory_does_not_rebuild_list_while_charge_rail_drags() -> bool:
+	var saved_inventory := App.inventory
+	var saved_character := App.character
+	App.inventory = InventoryState.new()
+	App.character = CharacterState.new()
+	var item := ItemInstance.new()
+	item.id = "rail_drag"
+	item.name = "Посох"
+	item.category = "magic"
+	item.charges = {"cur": 30, "max": 50}
+	App.inventory.add_item(item)
+	var tree := Engine.get_main_loop() as SceneTree
+	var page: Node = load("res://scenes/inventory_page.tscn").instantiate()
+	tree.root.add_child(page)
+
+	var list: VBoxContainer = page.get("_list_box")
+	var row: Node = list.get_child(0)
+	var rails: Array = row.find_children("*", "RailNumber", true, false)
+	var number: RailNumber = rails[0]
+	var unit_rail: HorizontalRail = number.get_child(1)
+	var press := InputEventScreenTouch.new()
+	press.pressed = true
+	press.position = unit_rail.get_global_transform() * Vector2(
+			unit_rail._pocket_x(2), 10)
+	unit_rail.call("_input", press)
+	assert_true(HorizontalRail.is_dragging_active(), "drag заряда активен")
+	page.call("_refresh")
+	assert_eq(list.get_child(0), row, "список не пересобрал строку под пальцем")
+	var release := InputEventScreenTouch.new()
+	release.pressed = false
+	release.position = press.position
+	unit_rail.call("_input", release)
+	tree.root.remove_child(page)
+	page.free()
+	App.inventory = saved_inventory
+	App.character = saved_character
+	return true
+
+
+func test_row_tap_ignored_during_charge_rail_touch() -> bool:
+	var saved_inventory := App.inventory
+	var saved_character := App.character
+	App.inventory = InventoryState.new()
+	App.character = CharacterState.new()
+	var item := ItemInstance.new()
+	item.id = "tap_rail"
+	item.name = "Посох"
+	item.category = "magic"
+	item.charges = {"cur": 5, "max": 10}
+	App.inventory.add_item(item)
+	var tree := Engine.get_main_loop() as SceneTree
+	var page: Node = load("res://scenes/inventory_page.tscn").instantiate()
+	tree.root.add_child(page)
+	var list: VBoxContainer = page.get("_list_box")
+	var row: Control = list.get_child(0)
+	var rails: Array = row.find_children("*", "RailNumber", true, false)
+	var unit_rail: HorizontalRail = (rails[0] as RailNumber).get_child(1)
+	var press := InputEventScreenTouch.new()
+	press.pressed = true
+	press.position = unit_rail.get_global_transform() * Vector2(
+			unit_rail._pocket_x(1), 10)
+	unit_rail.call("_input", press)
+	assert_true(HorizontalRail.is_dragging_active(), "рельса владеет касанием")
+	page.call("_on_row_input", press, "tap_rail", row)
+	assert_eq(str(page.get("_pressed_id")), "", "строка не начала tap")
+	var release := InputEventScreenTouch.new()
+	release.pressed = false
+	release.position = press.position
+	unit_rail.call("_input", release)
+	tree.root.remove_child(page)
+	page.free()
+	App.inventory = saved_inventory
+	App.character = saved_character
 	return true

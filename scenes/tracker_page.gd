@@ -32,7 +32,8 @@ var _long_rest_dialog: ConfirmationDialog
 
 var _slots_panel: PanelContainer
 var _slots_grid: HFlowContainer
-var _slots_row: HBoxContainer
+var _slots_row: SlotsBoard
+var _right_overlay: VBoxContainer
 var _slots_signature: Array = []
 var _slot_rails: Dictionary = {}
 var _pact_rail: TrackerRail = null
@@ -47,7 +48,7 @@ var _death_fail_bar: HorizontalRail
 var _exhaustion_bar: HorizontalRail
 
 var _resources_panel: PanelContainer
-var _resources_box: GridContainer
+var _resources_box: HFlowContainer
 
 var _resource_ids: Array = []
 var _resource_rows: Dictionary = {}
@@ -427,27 +428,22 @@ func _build_slots(parent: VBoxContainer) -> void:
 	_slots_panel = _make_panel()
 	parent.add_child(_slots_panel)
 	var column := _panel_column(_slots_panel, 8, 4)
-	## Перенос строк: при крупных рельсах ячейки не помещаются в один ряд.
-	## Рельсы идут слева направо, концентрация — в той же строке справа внизу:
-	## у ячеек высших уровней рельсы короче, место справа свободно.
-	var slots_row := HBoxContainer.new()
+	## Сетка ячеек — на всю ширину; договор и концентрация — правый нижний блок.
+	var slots_row := SlotsBoard.new()
 	_slots_row = slots_row
 	column.add_child(slots_row)
 	_slots_grid = HFlowContainer.new()
-	_slots_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_slots_grid.alignment = FlowContainer.ALIGNMENT_BEGIN
 	_slots_grid.add_theme_constant_override("h_separation", App.rail_spacing)
 	_slots_grid.add_theme_constant_override("v_separation", 6)
-	slots_row.add_child(_slots_grid)
-
-	## Концентрация — вплотную к правой границе, прижата к низу строки рельс.
+	_right_overlay = VBoxContainer.new()
+	_right_overlay.add_theme_constant_override("separation", 0)
 	var concentration_block := VBoxContainer.new()
-	concentration_block.size_flags_vertical = Control.SIZE_SHRINK_END
 	concentration_block.add_theme_constant_override("separation", 0)
-	slots_row.add_child(concentration_block)
+	_right_overlay.add_child(concentration_block)
 	_concentration_bar = _stat_bar_block(concentration_block, "Концентрация", 1)
 	_concentration_bar.value_changed.connect(App.set_concentration)
-
+	slots_row.setup(_slots_grid, _right_overlay)
 
 
 func _refresh_slots(character: CharacterState) -> void:
@@ -501,6 +497,7 @@ func _rebuild_slots(maximums: Array, pact: Dictionary) -> void:
 		level_label.add_theme_font_size_override("font_size", 24)
 		cell.add_child(level_label)
 		var rail := _make_rail(maximum, character.slot_remaining(level, maximum), 1)
+		rail.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		rail.value_changed.connect(_on_slot_changed.bind(level, maximum))
 		cell.add_child(rail)
 		_slot_rails[level] = rail
@@ -510,20 +507,22 @@ func _rebuild_slots(maximums: Array, pact: Dictionary) -> void:
 		## Магия договора: подпись «Договор N ур.» одной строкой латунным,
 		## шарик на рельсе — красная медь.
 		var pact_cell := VBoxContainer.new()
-		pact_cell.add_theme_constant_override("separation", 2)
+		pact_cell.add_theme_constant_override("separation", 0)
+		pact_cell.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		_slots_grid.add_child(pact_cell)
 		var pact_letter := Label.new()
 		pact_letter.text = "Договор %d ур." % int(pact["level"])
 		pact_letter.theme_type_variation = "HeaderLabel"
 		pact_letter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		pact_letter.add_theme_font_size_override("font_size", 24)
-		pact_letter.add_theme_color_override("font_color", AppTheme.BRASS)
 		pact_cell.add_child(pact_letter)
 		var pact_rail := _make_rail(pact_count, character.pact_remaining(pact_count), 1)
+		pact_rail.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		pact_rail.copper_ball = true
 		pact_rail.value_changed.connect(_on_pact_changed.bind(pact_count))
 		pact_cell.add_child(pact_rail)
 		_pact_rail = pact_rail
+
 
 
 func _on_slot_changed(value: int, level: int, maximum: int) -> void:
@@ -591,10 +590,12 @@ func _build_resources(parent: VBoxContainer) -> void:
 	parent.add_child(_resources_panel)
 	var column := _panel_column(_resources_panel, 8, 4)
 	## Ресурсы в два столбца; заголовок блока не нужен — панели и так читаются.
-	_resources_box = GridContainer.new()
-	_resources_box.columns = 2
-	_resources_box.add_theme_constant_override("h_separation", 4)
-	_resources_box.add_theme_constant_override("v_separation", 2)
+	_resources_box = HFlowContainer.new()
+	_resources_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_resources_box.alignment = FlowContainer.ALIGNMENT_BEGIN
+	_resources_box.add_theme_constant_override("h_separation", App.rail_spacing)
+	_resources_box.add_theme_constant_override("v_separation", App.rail_spacing)
+	_resources_box.resized.connect(_layout_resources_deferred)
 	column.add_child(_resources_box)
 
 
@@ -628,6 +629,45 @@ func _rebuild_resource_rows(resources: Array) -> void:
 		row.precise_requested.connect(_on_resource_precise)
 		_resources_box.add_child(row)
 		_resource_rows[resource_id] = row
+	call_deferred("_layout_resources")
+
+
+func _layout_resources_deferred() -> void:
+	call_deferred("_layout_resources")
+
+
+## Полные строки сверху, короткие ниже; две короткие пакуются в ряд,
+## одинокая короткая занимает всю строку.
+func _layout_resources() -> void:
+	if _resources_box == null or not is_inside_tree():
+		return
+	var full_width := _resources_box.size.x
+	if full_width <= 1.0:
+		full_width = maxf(320.0, get_viewport_rect().size.x - 32.0)
+	var gap := float(App.rail_spacing)
+	var half_width := (full_width - gap) * 0.5
+	var wide: Array = []
+	var short: Array = []
+	for row in _resources_box.get_children():
+		if not row.has_method("required_width"):
+			continue
+		if float(row.required_width()) <= half_width:
+			short.append(row)
+		else:
+			wide.append(row)
+	wide.sort_custom(func(a: Control, b: Control) -> bool:
+		return float(a.required_width()) > float(b.required_width()))
+	short.sort_custom(func(a: Control, b: Control) -> bool:
+		return float(a.required_width()) > float(b.required_width()))
+	var ordered: Array = wide + short
+	for index in ordered.size():
+		var row: Control = ordered[index]
+		_resources_box.move_child(row, index)
+		var is_half := short.has(row)
+		var width := half_width if is_half else full_width
+		row.custom_minimum_size.x = width
+		row.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		row.set_available_width(width)
 
 
 func _on_resource_changed(resource_id: String, value: int) -> void:
@@ -681,6 +721,13 @@ func _on_settings_changed() -> void:
 		_hit_dice_box.add_theme_constant_override("separation", App.rail_spacing)
 	if _slots_grid != null:
 		_slots_grid.add_theme_constant_override("h_separation", App.rail_spacing)
+	if _resources_box != null:
+		_resources_box.add_theme_constant_override("h_separation", App.rail_spacing)
+		_resources_box.add_theme_constant_override("v_separation", App.rail_spacing)
+		for row in _resources_box.get_children():
+			if row.has_method("apply_style"):
+				row.apply_style()
+		_layout_resources()
 	if _stats_flow != null:
 		_stats_flow.add_theme_constant_override("h_separation", App.rail_spacing)
 	call_deferred("_fit_health_frames")

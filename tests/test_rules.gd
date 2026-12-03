@@ -202,7 +202,7 @@ func test_default_resources_per_class() -> bool:
 	assert_eq(_res_max(cleric, "cls:cleric:channel_divinity"), 2, "жрец 6-го")
 
 	var bard_plain := Rules.default_resources({"bard": 1}, stats)
-	assert_eq(_res_max(bard_plain, "cls:bard:inspiration"), 1, "бард: минимум 1")
+	assert_eq(_res_max(bard_plain, "cls:bard:inspiration"), 1, "бард: мод. Харизмы, минимум 1")
 	stats["cha"] = 16
 	var bard_smart := Rules.default_resources({"bard": 1}, stats)
 	assert_eq(_res_max(bard_smart, "cls:bard:inspiration"), 3, "бард: мод. Харизмы")
@@ -220,7 +220,7 @@ func test_default_resources_per_class() -> bool:
 	assert_eq(_res_max(Rules.default_resources({"fighter": 17}, stats), "cls:fighter:action_surge"), 2, "всплеск 2 на 17-м")
 
 	assert_eq(_res_max(Rules.default_resources({"druid": 1}, stats), "cls:druid:wild_shape"), -1, "оборотничество со 2-го")
-	assert_eq(_res_max(Rules.default_resources({"druid": 2}, stats), "cls:druid:wild_shape"), 2, "оборотничество 2")
+	assert_eq(_res_max(Rules.default_resources({"druid": 2}, stats), "cls:druid:wild_shape"), 1, "дикая форма на 2-м — 1")
 	assert_eq(_res_max(Rules.default_resources({"warlock": 5}, stats), "cls:warlock:any"), -1, "у колдуна нет ресурса")
 	return true
 

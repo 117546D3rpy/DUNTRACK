@@ -24,12 +24,54 @@ static func attach(field: Control) -> void:
 	field.focus_exited.connect(func() -> void: DisplayServer.virtual_keyboard_hide())
 
 
+## Поставить каретку в точку тапа: FieldShield перекрывает поле и иначе
+## касание не доходит до LineEdit/TextEdit.
+static func place_caret(field: Control, local_pos: Vector2) -> void:
+	if field is LineEdit:
+		var edit := field as LineEdit
+		var font := edit.get_theme_font("font")
+		if font == null:
+			font = ThemeDB.fallback_font
+		var size := edit.get_theme_font_size("font_size")
+		var style := edit.get_theme_stylebox("normal")
+		var left := style.get_margin(SIDE_LEFT) if style != null else 0.0
+		var right := style.get_margin(SIDE_RIGHT) if style != null else 0.0
+		var content := maxf(1.0, edit.size.x - left - right)
+		var text_width := font.get_string_size(edit.text,
+				HORIZONTAL_ALIGNMENT_LEFT, -1.0, size).x
+		var start := left
+		if edit.alignment == HORIZONTAL_ALIGNMENT_CENTER:
+			start += maxf(0.0, (content - text_width) * 0.5)
+		elif edit.alignment == HORIZONTAL_ALIGNMENT_RIGHT:
+			start += maxf(0.0, content - text_width)
+		var best := 0
+		var distance := absf(local_pos.x - start)
+		for column in range(1, edit.text.length() + 1):
+			var width := font.get_string_size(edit.text.substr(0, column),
+					HORIZONTAL_ALIGNMENT_LEFT, -1.0, size).x
+			var delta := absf(local_pos.x - (start + width))
+			if delta < distance:
+				distance = delta
+				best = column
+		edit.deselect()
+		edit.set_caret_column(best)
+	elif field is TextEdit:
+		var text_edit := field as TextEdit
+		var line_column := text_edit.get_line_column_at_pos(
+				Vector2i(int(local_pos.x), int(local_pos.y)))
+		text_edit.deselect()
+		text_edit.set_caret_line(line_column.x)
+		text_edit.set_caret_column(line_column.y)
+
+
 ## Показать клавиатуру для поля (тап или программное открытие попапа).
-static func show_keyboard(field: Control) -> void:
+static func show_keyboard(field: Control, local_pos: Vector2 = Vector2(-1, -1)) -> void:
 	if field == null or not field.is_inside_tree():
 		return
 	field.set_meta("touch_tapped", true)
 	field.grab_focus()
+	if local_pos.x >= 0.0:
+		place_caret(field, local_pos)
 	## Даже если поле уже получило фокус при касании — сообщаем о тапе,
 	## чтобы страница поднялась над клавиатурой.
 	field.focus_entered.emit()
@@ -71,6 +113,7 @@ class FieldShield:
 
 	var _active := false
 	var _scrolled := false
+	var _press_pos := Vector2.ZERO
 	var _accum := 0.0
 	var _last_time := 0
 	var _inertia := ScrollSwipe.ScrollInertia.new()
@@ -82,7 +125,7 @@ class FieldShield:
 	func _gui_input(event: InputEvent) -> void:
 		if event is InputEventScreenTouch:
 			if event.pressed:
-				_begin()
+				_begin((event as InputEventScreenTouch).position)
 			elif _active:
 				_end()
 			accept_event()
@@ -91,7 +134,7 @@ class FieldShield:
 			accept_event()
 		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:
-				_begin()
+				_begin((event as InputEventMouseButton).position)
 			elif _active:
 				_end()
 			accept_event()
@@ -99,7 +142,8 @@ class FieldShield:
 			_drag(float(event.relative.y), 0.0)
 			accept_event()
 
-	func _begin() -> void:
+	func _begin(position: Vector2) -> void:
+		_press_pos = position
 		_active = true
 		_scrolled = false
 		_accum = 0.0
@@ -132,7 +176,7 @@ class FieldShield:
 				set_process(true)
 			return
 		if field != null and is_instance_valid(field):
-			TouchFocus.show_keyboard(field)
+			TouchFocus.show_keyboard(field, _press_pos)
 
 	func _process(delta: float) -> void:
 		var scroll := _find_scroll()

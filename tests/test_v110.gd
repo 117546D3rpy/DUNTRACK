@@ -10,6 +10,16 @@ func _labels_under(node: Node, into: Array) -> void:
 		_labels_under(child, into)
 
 
+func _find_label_prefix(node: Node, prefix: String) -> Label:
+	for child in node.get_children():
+		if child is Label and str((child as Label).text).begins_with(prefix):
+			return child
+		var nested := _find_label_prefix(child, prefix)
+		if nested != null:
+			return nested
+	return null
+
+
 func test_profiles_add_switch_and_shared_settings() -> bool:
 	var path := "user://test_v110_profiles.json"
 	var app: Node = load("res://scripts/autoload/app.gd").new()
@@ -342,7 +352,7 @@ func test_editor_has_charge_toggle_and_clearable_fields() -> bool:
 	tree.root.add_child(card)
 	card.call("open_new", "Проверка")
 	var name_edit: LineEdit = card.get("_edit_name")
-	var charge_toggle: RailToggle = card.get("_edit_has_charges")
+	var charge_toggle: HorizontalRail = card.get("_edit_has_charges")
 	var charges_row: Control = card.get("_edit_charges_row")
 	assert_not_null(name_edit, "поле названия создано")
 	assert_true(name_edit.select_all_on_focus,
@@ -351,7 +361,7 @@ func test_editor_has_charge_toggle_and_clearable_fields() -> bool:
 	assert_true(charges_row != null and not charges_row.visible,
 			"без зарядов поле скрыто")
 	if charge_toggle != null:
-		charge_toggle.set_pressed_no_signal(true)
+		charge_toggle.set_value(1)
 		card.call("_update_charges_visibility")
 	assert_true(charges_row.visible, "тумблер показывает поле зарядов")
 	tree.root.remove_child(card)
@@ -365,11 +375,10 @@ func test_settings_coin_toggle_uses_rail_style() -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
 	var page: Node = load("res://scenes/settings_page.tscn").instantiate()
 	tree.root.add_child(page)
-	var toggle: RailToggle = page.get("_coins_weight_check")
-	assert_not_null(toggle, "тумблер массы монет создан")
+	var toggle: HorizontalRail = page.get("_coins_weight_rail")
+	assert_not_null(toggle, "тумблер массы монет создан как рельса")
 	if toggle != null:
-		assert_true(toggle.custom_minimum_size.y <= 60.0,
-				"тумблер компактный, в масштабе рельс")
+		assert_eq(toggle.max_value, 1, "у тумблера два положения")
 	tree.root.remove_child(page)
 	page.free()
 	App.character_started = saved_started
@@ -412,4 +421,130 @@ func test_exchange_duplicate_clears_field_and_zones_swap() -> bool:
 	tree.root.remove_child(page)
 	page.free()
 	App.inventory = saved_inventory
+	return true
+
+
+func test_pact_label_matches_slot_captions() -> bool:
+	var saved_character := App.character
+	App.character = CharacterState.new()
+	App.character.classes = {"wizard": 3, "warlock": 3}
+	var tree := Engine.get_main_loop() as SceneTree
+	var page: Node = load("res://scenes/tracker_page.tscn").instantiate()
+	tree.root.add_child(page)
+	var grid: HFlowContainer = page.get("_slots_grid")
+	var pact_label := _find_label_prefix(page, "Договор")
+	var slot_label := _find_label_prefix(grid, "1")
+	assert_not_null(pact_label, "подпись договора создана")
+	assert_not_null(slot_label, "подпись уровня ячеек создана")
+	if pact_label != null and slot_label != null:
+		assert_eq(pact_label.get_theme_color("font_color"),
+				slot_label.get_theme_color("font_color"),
+				"договор того же цвета, что номера уровней (не латунный)")
+		assert_eq(pact_label.get_theme_font_size("font_size"),
+				slot_label.get_theme_font_size("font_size"),
+				"размер подписи как у номеров уровней")
+		var rail: TrackerRail = null
+		for child in pact_label.get_parent().get_children():
+			if child is TrackerRail:
+				rail = child
+		assert_not_null(rail, "рельса договора создана")
+		if rail != null:
+			assert_eq(rail.size_flags_horizontal, Control.SIZE_SHRINK_CENTER,
+					"рельса договора центрирована под подписью")
+	tree.root.remove_child(page)
+	page.free()
+	App.character = saved_character
+	return true
+
+
+func test_bard_and_druid_level_twenty_resources() -> bool:
+	var stats := {"str": 10, "dex": 10, "con": 10, "int": 10,
+			"wis": 10, "cha": 20}
+	var bard := Rules.default_resources({"bard": 20}, stats)
+	var inspiration := 0
+	for entry in bard:
+		if str(entry.get("id", "")).ends_with(":inspiration"):
+			inspiration = int(entry.get("max", 0))
+	assert_eq(inspiration, 5, "вдохновение барда = модификатор Харизмы (+5)")
+	var druid := Rules.default_resources({"druid": 20}, stats)
+	var wild := 0
+	for entry in druid:
+		if str(entry.get("id", "")).ends_with(":wild_shape"):
+			wild = int(entry.get("max", 0))
+	assert_eq(wild, 10, "дикая форма на 20 уровне — 10 применений")
+	var low := Rules.default_resources({"druid": 2}, stats)
+	var low_wild := 0
+	for entry in low:
+		if str(entry.get("id", "")).ends_with(":wild_shape"):
+			low_wild = int(entry.get("max", 0))
+	assert_eq(low_wild, 1, "дикая форма на 2 уровне — 1 применение")
+	return true
+
+
+func test_resource_current_grows_with_max() -> bool:
+	var hero := CharacterState.new()
+	hero.stats = {"str": 10, "dex": 10, "con": 10, "int": 10,
+			"wis": 10, "cha": 10}
+	hero.classes = {"bard": 1}
+	Rules.sync_character(hero)
+	var bard := hero.find_resource("cls:bard:inspiration")
+	assert_eq(int(bard.get("max", 0)), 1, "бард 1 уровня, Харизма 10: минимум 1")
+	hero.set_stat("cha", 20)
+	hero.classes = {"bard": 20}
+	Rules.sync_character(hero)
+	bard = hero.find_resource("cls:bard:inspiration")
+	assert_eq(int(bard.get("max", 0)), 5, "максимум вырос до 5")
+	assert_eq(int(bard.get("cur", 0)), 5, "текущие применения тоже выросли")
+
+	var druid := CharacterState.new()
+	druid.classes = {"druid": 2}
+	Rules.sync_character(druid)
+	var wild := druid.find_resource("cls:druid:wild_shape")
+	assert_eq(int(wild.get("max", 0)), 1, "дикая форма 2 уровня: 1")
+	druid.classes = {"druid": 20}
+	Rules.sync_character(druid)
+	wild = druid.find_resource("cls:druid:wild_shape")
+	assert_eq(int(wild.get("max", 0)), 10, "дикая форма 20 уровня: 10")
+	assert_eq(int(wild.get("cur", 0)), 10, "текущие применения — 10")
+	return true
+
+
+
+
+func test_adaptive_rail_row_moves_rail_below_text() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var host := Control.new()
+	tree.root.add_child(host)
+	host.size = Vector2(640, 200)
+	var label := Label.new()
+	label.text = "Длинное название ресурса"
+	label.add_theme_font_size_override("font_size", 17)
+	var rail := HorizontalRail.new()
+	rail.setup(9, 5)
+	rail.set_thickness(28)
+	var row := AdaptiveRailRow.new()
+	row.setup(label, rail)
+	host.add_child(row)
+	row.set_available_width(1000.0)
+	assert_false(row.uses_vertical_layout(), "при широкой строке рельса справа")
+	row.set_available_width(160.0)
+	assert_true(row.uses_vertical_layout(), "при тесной строке рельса под текстом")
+	tree.root.remove_child(host)
+	host.free()
+	return true
+
+
+func test_charge_tens_rail_changes_ten_at_once() -> bool:
+	var number := RailNumber.new()
+	number.setup(50, 30, 12)
+	assert_eq(number.get_child_count(), 2, "50 — десятки и единицы")
+	var tens: HorizontalRail = number.get_child(0)
+	var units: HorizontalRail = number.get_child(1)
+	assert_eq(tens.max_value, 5, "десятки 0…5")
+	assert_eq(units.max_value, 9, "единицы 0…9")
+	number.call("_on_digit_changed", 4, 1)
+	assert_eq(number.value, 40, "десятки двигают на 10")
+	number.call("_on_digit_changed", 5, 0)
+	assert_eq(number.value, 45, "единицы двигают на 1")
+	number.free()
 	return true

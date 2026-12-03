@@ -2,6 +2,10 @@ extends Control
 ## Вкладка «Настройки»: персонаж, классы, характеристики, размер, вес,
 ## максимум HP, лимит настроек, магическая характеристика, ресурсы, сброс.
 
+const THICKNESS_LEVELS := [12, 16, 20, 24, 28, 32, 36, 40, 44, 48]
+const SPACING_LEVELS := [0, 5, 10, 15, 20, 25, 30, 35, 40, 48]
+const VIBRATION_LEVELS := [0, 10, 20, 30, 40, 50, 60, 70, 80, 100]
+
 const CAST_BUTTONS := [
 	{"key": "", "label": "Авто"},
 	{"key": "int", "label": "Инт"},
@@ -39,10 +43,15 @@ var _delete_profile_button: Button
 var _delete_profile_dialog: ConfirmationDialog
 var _creating_new := false
 var _new_profile_name := ""
-var _rail_thickness_label: Label
-var _rail_spacing_label: Label
-var _vibration_label: Label
-var _coins_weight_check: RailToggle
+var _thickness_rail: HorizontalRail
+var _spacing_rail: HorizontalRail
+var _vibration_rail: HorizontalRail
+var _app_settings_column: VBoxContainer
+var _thickness_block: AdaptiveRailRow
+var _spacing_block: AdaptiveRailRow
+var _vibration_block: AdaptiveRailRow
+var _coins_weight_row: AdaptiveRailRow
+var _coins_weight_rail: HorizontalRail
 var _updating := false
 
 const THIRD_CASTER_ROWS := [
@@ -260,23 +269,53 @@ func _build() -> void:
 	var app_panel := _make_panel()
 	column.add_child(app_panel)
 	var app_column := _panel_column(app_panel)
+	_app_settings_column = app_column
 	app_column.add_child(_title("Настройки приложения"))
 	app_column.add_child(_hint("Толщина рельс 12–48 px; отступ между рельсами 0–48 px; сила вибрации 0–100 с шагом 5 (0 — выключено)."))
-	var thickness_row := _stepper_row("Толщина рельс", _bump_rail_thickness)
-	_rail_thickness_label = thickness_row["value"]
+	var thickness_row := _slider_setting_row("Толщина рельс",
+			THICKNESS_LEVELS, App.rail_thickness,
+			func(value: int) -> void:
+				App.set_rail_thickness(value)
+				_thickness_rail.set_value(_nearest_level(THICKNESS_LEVELS,
+						App.rail_thickness)))
+	_thickness_rail = thickness_row["rail"]
+	_thickness_block = thickness_row["block"]
 	app_column.add_child(thickness_row["row"])
-	var spacing_row := _stepper_row("Отступ между рельсами", _bump_rail_spacing)
-	_rail_spacing_label = spacing_row["value"]
+	var spacing_row := _slider_setting_row("Отступ между рельсами",
+			SPACING_LEVELS, App.rail_spacing,
+			func(value: int) -> void:
+				App.set_rail_spacing(value)
+				_spacing_rail.set_value(_nearest_level(SPACING_LEVELS,
+						App.rail_spacing)))
+	_spacing_rail = spacing_row["rail"]
+	_spacing_block = spacing_row["block"]
 	app_column.add_child(spacing_row["row"])
-	var vibration_row := _stepper_row("Сила вибрации", _bump_vibration)
-	_vibration_label = vibration_row["value"]
+	var vibration_row := _slider_setting_row("Сила вибрации",
+			VIBRATION_LEVELS, int(App.vibration),
+			func(value: int) -> void:
+				App.set_vibration(float(value))
+				_vibration_rail.set_value(_nearest_level(VIBRATION_LEVELS,
+						int(App.vibration))))
+	_vibration_rail = vibration_row["rail"]
+	_vibration_block = vibration_row["block"]
 	app_column.add_child(vibration_row["row"])
-	_coins_weight_check = RailToggle.new()
-	_coins_weight_check.setup("У монет есть масса", App.coins_have_weight,
-			App.rail_thickness)
-	_coins_weight_check.toggled.connect(func(value: bool) -> void:
-		App.set_coins_have_weight(value))
-	app_column.add_child(_coins_weight_check)
+	var coin_label := Label.new()
+	coin_label.text = "У монет есть масса"
+	coin_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	coin_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	coin_label.add_theme_font_size_override("font_size", 19)
+	coin_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_coins_weight_rail = HorizontalRail.new()
+	_coins_weight_rail.setup(1, 1 if App.coins_have_weight else 0)
+	_coins_weight_rail.set_thickness(App.rail_thickness)
+	_coins_weight_rail.show_numbers = false
+	_coins_weight_rail.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_coins_weight_rail.change_committed.connect(func(value: int) -> void:
+		App.set_coins_have_weight(value >= 1))
+	var coin_row := AdaptiveRailRow.new()
+	coin_row.setup(coin_label, _coins_weight_rail, 8)
+	_coins_weight_row = coin_row
+	app_column.add_child(coin_row)
 
 	_reset_dialog = ConfirmationDialog.new()
 	_reset_dialog.title = "Сбросить всё"
@@ -343,15 +382,24 @@ func _refresh() -> void:
 			_carry_edit.text = number_text(float(character.carry_override))
 	_hp_label.text = str(character.hp_max)
 	_attune_label.text = str(character.attunement_limit)
-	if _rail_thickness_label != null:
-		_rail_thickness_label.text = str(App.rail_thickness)
-	if _rail_spacing_label != null:
-		_rail_spacing_label.text = str(App.rail_spacing)
-	if _vibration_label != null:
-		_vibration_label.text = _vibration_text(App.vibration)
-	if _coins_weight_check != null:
-		_coins_weight_check.set_thickness(App.rail_thickness)
-		_coins_weight_check.set_pressed_no_signal(App.coins_have_weight)
+	if _app_settings_column != null:
+		_app_settings_column.add_theme_constant_override("separation",
+				App.rail_spacing)
+	if _thickness_rail != null:
+		_thickness_rail.set_thickness(App.rail_thickness)
+		_thickness_rail.set_value(_nearest_level(THICKNESS_LEVELS, App.rail_thickness))
+	if _spacing_rail != null:
+		_spacing_rail.set_thickness(App.rail_thickness)
+		_spacing_rail.set_value(_nearest_level(SPACING_LEVELS, App.rail_spacing))
+	if _vibration_rail != null:
+		_vibration_rail.set_thickness(App.rail_thickness)
+		_vibration_rail.set_value(_nearest_level(VIBRATION_LEVELS, int(App.vibration)))
+	for block in [_thickness_block, _spacing_block, _vibration_block, _coins_weight_row]:
+		if block != null:
+			block.refresh_layout()
+	if _coins_weight_rail != null:
+		_coins_weight_rail.set_thickness(App.rail_thickness)
+		_coins_weight_rail.set_value(1 if App.coins_have_weight else 0)
 	for key in _cast_buttons.keys():
 		var button: Button = _cast_buttons[key]
 		button.button_pressed = character.cast_stat == key
@@ -435,6 +483,38 @@ func _rebuild_resources() -> void:
 		remove.add_theme_font_size_override("font_size", 22)
 		remove.pressed.connect(_remove_resource.bind(resource_id))
 		row.add_child(remove)
+
+
+## Настройка-ползунок: одна рельса 0…9 без цифр, уровни задаёт массив.
+func _slider_setting_row(title: String, levels: Array, current: int,
+		on_value: Callable) -> Dictionary:
+	var label := Label.new()
+	label.text = title
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 19)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var rail := HorizontalRail.new()
+	rail.setup(9, _nearest_level(levels, current))
+	rail.set_thickness(App.rail_thickness)
+	rail.show_numbers = false
+	rail.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rail.change_committed.connect(func(index: int) -> void:
+		on_value.call(int(levels[clampi(index, 0, levels.size() - 1)])))
+	var block := AdaptiveRailRow.new()
+	block.setup(label, rail, 8)
+	return {"row": block, "rail": rail, "block": block}
+
+
+func _nearest_level(levels: Array, value: int) -> int:
+	var best := 0
+	var distance := 1 << 30
+	for index in levels.size():
+		var delta := absi(int(levels[index]) - value)
+		if delta < distance:
+			distance = delta
+			best = index
+	return best
 
 
 func _stepper_row(title: String, on_delta: Callable, with_suffix: bool = false) -> Dictionary:
@@ -613,7 +693,7 @@ func _bump_rail_spacing(delta: int) -> void:
 
 
 func _bump_vibration(delta: int) -> void:
-	App.set_vibration(App.vibration + float(delta) * App.VIBRATION_STEP)
+	App.set_vibration(App.vibration + float(delta) * 5.0)
 
 
 func _vibration_text(value: float) -> String:
