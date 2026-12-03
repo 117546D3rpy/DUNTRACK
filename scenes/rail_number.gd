@@ -11,6 +11,9 @@ var value: int = 0
 var thickness: int = 12
 var snap_step: int = 1
 
+var show_numbers := true
+var label_step := 1
+
 var _rails: Array = []
 
 
@@ -22,6 +25,23 @@ func setup(maximum: int, current: int = 0, rail_thickness: int = 12,
 	add_theme_constant_override("separation", 2)
 	_rebuild()
 	set_value_no_signal(current)
+
+
+## Совместимость с HorizontalRail: строка ресурса настраивает рельсу
+## одинаково независимо от того, одна она или цифровая.
+func set_thickness(value_: int) -> void:
+	thickness = maxi(1, value_)
+	for rail in _rails:
+		(rail as HorizontalRail).set_thickness(thickness)
+
+
+func set_vibration_strength(value_: int) -> void:
+	for rail in _rails:
+		(rail as HorizontalRail).set_vibration_strength(value_)
+
+
+func set_value(new_value: int) -> void:
+	set_value_no_signal(new_value)
 
 
 func set_value_no_signal(new_value: int) -> void:
@@ -67,8 +87,8 @@ func _rebuild() -> void:
 		var rail := HorizontalRail.new()
 		rail.setup(_digit_max(place), 0)
 		rail.set_thickness(thickness)
-		rail.show_numbers = true
-		rail.label_step = 1
+		rail.show_numbers = show_numbers
+		rail.label_step = label_step
 		rail.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		rail.value_changed.connect(_on_digit_changed.bind(place))
 		add_child(rail)

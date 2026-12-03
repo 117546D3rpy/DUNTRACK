@@ -634,7 +634,7 @@ func test_tap_places_caret_in_middle_of_line_edit() -> bool:
 	return true
 
 
-func test_health_frames_have_equal_width() -> bool:
+func test_health_frames_have_consistent_padding() -> bool:
 	var saved_character := App.character
 	App.character = CharacterState.new()
 	App.character.classes = {"fighter": 5, "wizard": 3, "cleric": 2}
@@ -645,15 +645,44 @@ func test_health_frames_have_equal_width() -> bool:
 	page.call("_fit_health_frames")
 	var frames: Array = page.get("_health_frames")
 	assert_eq(frames.size(), 3, "три рамки здоровья")
-	var width := -1.0
 	for frame in frames:
-		var current: float = (frame as Control).custom_minimum_size.x
-		if width < 0.0:
-			width = current
-		assert_true(is_equal_approx(current, width),
-				"все рамки одной ширины")
-	assert_true(width > 0.0, "ширина рассчитана")
+		var content: Control = (frame as Control).get_child(0)
+		var expected: float = ceilf(content.get_combined_minimum_size().x + 16.0)
+		assert_true(is_equal_approx((frame as Control).custom_minimum_size.x, expected),
+				"рамка = содержимое + постоянный запас 16 px")
+	assert_true((frames[2] as Control).custom_minimum_size.x
+			> (frames[0] as Control).custom_minimum_size.x,
+			"рамка костей хитов шире, а не прижата к рельсам")
 	tree.root.remove_child(page)
 	page.free()
 	App.character = saved_character
+	return true
+
+
+func test_rail_number_accepts_counter_row_style_api() -> bool:
+	var number := RailNumber.new()
+	number.setup(20, 5, 16, 1)
+	number.set_thickness(20)
+	number.set_vibration_strength(40)
+	number.show_numbers = true
+	number.label_step = 1
+	number.set_value(17)
+	assert_eq(number.value, 17, "значение цифровой рельсы")
+	assert_eq(number.thickness, 20, "толщина применена")
+	number.free()
+	return true
+
+
+func test_counter_row_switches_to_digit_rails_above_nine() -> bool:
+	var row: Control = load("res://scenes/counter_row.tscn").instantiate()
+	row.call("_build")
+	row.call("setup", "ki", "Ки", 5, 20)
+	row.call("_apply")
+	assert_true(row.get("_rail") is RailNumber,
+			"ресурс с максимумом 20 — цифровые рельсы")
+	row.call("setup", "ki", "Ки", 5, 5)
+	row.call("_apply")
+	assert_true(row.get("_rail") is HorizontalRail,
+			"ресурс 0…5 — одна горизонтальная рельса")
+	row.free()
 	return true

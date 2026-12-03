@@ -69,8 +69,10 @@ func _ensure_rail_type() -> void:
 	if (needs_digits and has_digits) or (not needs_digits and has_single):
 		return
 	if _rail != null:
-		_adaptive.replace_rail(_rail,
-				RailNumber.new() if needs_digits else HorizontalRail.new())
+		var replacement: Control = RailNumber.new() if needs_digits else HorizontalRail.new()
+		replacement.value_changed.connect(_on_rail_value)
+		_adaptive.replace_rail(_rail, replacement)
+		_rail = replacement
 	else:
 		_rail = RailNumber.new() if needs_digits else HorizontalRail.new()
 		_rail.size_flags_vertical = Control.SIZE_SHRINK_CENTER

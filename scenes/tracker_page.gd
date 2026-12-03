@@ -217,19 +217,17 @@ func _add_health_frame(row: HFlowContainer, content: Control) -> void:
 	row.add_child(frame)
 
 
-## Все рамки здоровья одной ширины: самая широкая группа + постоянный
-## внутренний запас. Не растягиваем каждую на треть экрана.
+## Каждая рамка — по своему содержимому плюс постоянный запас 16 px.
+## Так нет ни пустых третей, ни прижатых к рамке рельс; при нехватке
+## ширины HFlow переносит группы, а не раздувает каждую до самой широкой.
 func _fit_health_frames() -> void:
 	if _fitting_health or _health_flow == null or _health_frames.is_empty():
 		return
 	_fitting_health = true
-	var target := 0.0
 	for frame in _health_frames:
 		var content: Control = frame.get_child(0) if frame.get_child_count() > 0 else null
-		if content != null:
-			target = maxf(target, content.get_combined_minimum_size().x + 16.0)
-	for frame in _health_frames:
-		frame.custom_minimum_size.x = ceilf(target)
+		var natural := content.get_combined_minimum_size().x if content != null else 0.0
+		frame.custom_minimum_size.x = ceilf(natural + 16.0)
 	_fitting_health = false
 
 
