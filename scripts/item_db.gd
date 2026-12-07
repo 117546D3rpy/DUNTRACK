@@ -10,6 +10,20 @@ var load_error: String = ""
 
 var _by_id: Dictionary = {}
 var _by_norm: Dictionary = {}
+## Нормализованные синонимы каждой записи, параллельно items (для поиска).
+var _syn_cache: Array = []
+
+
+## Нормализованный список синонимов записи: пустые отбрасываются.
+static func normalized_synonyms(entry: Dictionary) -> PackedStringArray:
+	var result := PackedStringArray()
+	var raw: Variant = entry.get("synonyms")
+	if raw is Array:
+		for value in raw:
+			var normalized := normalize(str(value))
+			if not normalized.is_empty() and not result.has(normalized):
+				result.append(normalized)
+	return result
 
 
 static func normalize(text: String) -> String:
@@ -33,6 +47,7 @@ func load_file(path: String = DEFAULT_PATH) -> bool:
 	items = []
 	_by_id.clear()
 	_by_norm.clear()
+	_syn_cache.clear()
 	if not FileAccess.file_exists(path):
 		load_error = "нет файла " + path
 		push_error("ItemDB: " + load_error)
@@ -56,6 +71,7 @@ func load_file(path: String = DEFAULT_PATH) -> bool:
 		if aliases is Array:
 			for alias in aliases:
 				_index_name(str(alias), raw)
+		_syn_cache.append(normalized_synonyms(raw))
 	return true
 
 
@@ -89,7 +105,11 @@ func search(query: String, limit: int = 8) -> Array:
 		return []
 	var prefix: Array = []
 	var contains: Array = []
-	for raw in items:
+	## Синонимы — ниже совпадений по названию (скрытое поле «synonyms»).
+	var synonym_prefix: Array = []
+	var synonym_contains: Array = []
+	for index in items.size():
+		var raw: Variant = items[index]
 		if not (raw is Dictionary):
 			continue
 		var starts := false
@@ -105,8 +125,23 @@ func search(query: String, limit: int = 8) -> Array:
 				inside = true
 		if starts:
 			prefix.append(raw)
-		elif inside:
+			continue
+		if inside:
 			contains.append(raw)
+			continue
+		var synonyms := _synonym_list(index)
+		var synonym_starts := false
+		var synonym_inside := false
+		for candidate in synonyms:
+			if candidate.begins_with(normalized):
+				synonym_starts = true
+				break
+			if candidate.contains(normalized):
+				synonym_inside = true
+		if synonym_starts:
+			synonym_prefix.append(raw)
+		elif synonym_inside:
+			synonym_contains.append(raw)
 	prefix.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var left := str(a.get("name", ""))
 		var right := str(b.get("name", ""))
@@ -123,7 +158,22 @@ func search(query: String, limit: int = 8) -> Array:
 		if result.size() >= limit:
 			return result
 		result.append(raw)
+	for raw in synonym_prefix:
+		if result.size() >= limit:
+			return result
+		result.append(raw)
+	for raw in synonym_contains:
+		if result.size() >= limit:
+			return result
+		result.append(raw)
 	return result
+
+
+func _synonym_list(index: int) -> PackedStringArray:
+	if index < 0 or index >= _syn_cache.size():
+		return PackedStringArray()
+	var cached: Variant = _syn_cache[index]
+	return cached if cached is PackedStringArray else PackedStringArray()
 
 
 func _candidates(entry: Dictionary) -> Array:

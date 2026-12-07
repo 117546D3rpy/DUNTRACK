@@ -69,7 +69,7 @@ func test_ui_with_character_data() -> bool:
 		"effects": {"damage_dice": "1к8", "damage_type": "рубящий", "weapon_stat": "str"},
 	})
 	App.inventory.add_item(item)
-	var equipped: Dictionary = App.inventory.equip(item.id, App.character.attunement_limit)
+	var equipped: Dictionary = App.inventory.equip(item.id)
 	assert_true(bool(equipped["ok"]), "оружие экипировано")
 	App.inventory.money["gp"] = 25
 

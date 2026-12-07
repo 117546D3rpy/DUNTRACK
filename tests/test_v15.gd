@@ -57,7 +57,7 @@ func test_every_modifier_applies_to_a_base() -> bool:
 	var db := _db()
 	var bases := {
 		"weapon": ["Рапира", "Дубинка", "Кастет", "Длинный лук", "Боевой топор"],
-		"armor": ["Кольчуга", "Латы"],
+		"armor": ["Кольчуга", "Латы", "Полулаты"],
 		"shield": ["Щит"],
 		"ammo": ["Стрелы (20)"],
 		"focus": ["Волшебная палочка", "Священный символ"],
@@ -211,6 +211,28 @@ func test_armor_bonus_and_templates() -> bool:
 	var scale := _base(db, "Чешуйчатый")
 	scale.set_magic_bonus(3)
 	assert_eq(scale.name, "Чешуйчатый доспех +3", "пример из задачи: чешуйчатый доспех +3")
+	return true
+
+
+## База улучшения из API: «средний или тяжёлый, но не доспех из шкур».
+func test_api_base_filter_medium_and_hide_exclusion() -> bool:
+	var db := _db()
+	var adamantine := ItemInstance.modifier_of(_modifier(db, "Адамантиновый доспех"))
+	assert_true(ItemInstance.modifier_accepts_db(adamantine, db.find_exact("Полулаты")),
+			"полулаты — средний доспех, адамант подходит")
+	assert_true(ItemInstance.modifier_accepts_db(adamantine, db.find_exact("Латы")),
+			"латы — тяжёлый доспех, адамант подходит")
+	assert_false(ItemInstance.modifier_accepts_db(adamantine, db.find_exact("Шкурный доспех")),
+			"шкурный доспех исключён API-строкой")
+	assert_false(ItemInstance.modifier_accepts_db(adamantine, db.find_exact("Кожаный доспех")),
+			"лёгкий доспех не подходит")
+
+	var mariner := ItemInstance.modifier_of(_modifier(db, "Доспех моряка"))
+	assert_eq(str(mariner.get("base_label", "")), "лёгкий, средний или тяжёлый доспех",
+			"основа доспеха моряка сохранена из API")
+	assert_false(mariner.has("base_filter"), "любой доспех — без фильтра")
+	assert_true(ItemInstance.modifier_accepts_db(mariner, db.find_exact("Кожаный доспех")),
+			"лёгкий доспех подходит доспеху моряка")
 	return true
 
 
@@ -482,21 +504,52 @@ func test_item_browser_filters_and_chooses() -> bool:
 	var received: Array = []
 	popup.chosen.connect(func(entry: Dictionary) -> void: received.append(entry))
 	popup.open("Словарь", [
-		{"name": "Рапира", "category": "weapon", "tags": ["Оружие", "Воинское оружие"]},
-		{"name": "Кинжал", "category": "weapon", "tags": ["Оружие", "Простое оружие"]},
-		{"name": "Зелье лечения", "category": "gear", "tags": ["Еда и напитки"]},
+		{"name": "Рапира", "category": "weapon", "item_type": "воинское рукопашное оружие",
+				"type_path": ["оружие", "рукопашное оружие", "воинское рукопашное оружие"],
+				"rarity": null, "attunement": false},
+		{"name": "Кинжал", "category": "weapon", "item_type": "простое рукопашное оружие",
+				"type_path": ["оружие", "рукопашное оружие", "простое рукопашное оружие"],
+				"rarity": null, "attunement": true},
+		{"name": "Зелье лечения", "category": "gear", "item_type": "зелье",
+				"type_path": ["зелье"], "rarity": null, "charges_max": 2},
+		{"name": "Кольцо защиты", "category": "magic", "item_type": "кольцо",
+				"type_path": ["кольцо"], "rarity": "необычный", "attunement": true},
+		{"name": "Амулет здоровья", "category": "magic", "item_type": "чудесный предмет",
+				"type_path": ["чудесный предмет"], "rarity": "редкий", "attunement": true},
 	])
 	var list: ItemList = popup.get("_list")
 	var search: LineEdit = popup.get("_search")
-	assert_eq(list.item_count, 3, "весь словарь показан")
-	popup.call("_on_tag_toggled", true, "Оружие")
-	assert_eq(list.item_count, 2, "фильтр по тегу «Оружие»")
-	popup.call("_on_tag_toggled", true, "Еда и напитки")
-	assert_eq(list.item_count, 3, "несколько тегов складываются по ИЛИ")
-	popup.call("_on_tag_toggled", false, "Оружие")
-	assert_eq(list.item_count, 1, "снятие тега сужает фильтр")
-	popup.call("_clear_tags")
-	assert_eq(list.item_count, 3, "сброс фильтров")
+	assert_eq(list.item_count, 5, "весь словарь показан")
+	var options: Dictionary = popup.call("_filter_options")
+	assert_true((options.get("rarity", []) as Array).has("базовый"),
+			"чип «базовый» есть при rarity = null в базе")
+	popup.call("_on_filter_toggled", true, "type", "рукопашное оружие")
+	assert_eq(list.item_count, 2, "фильтр по типу предмета")
+	popup.call("_on_filter_toggled", true, "type", "зелье")
+	assert_eq(list.item_count, 3, "варианты одного блока складываются по ИЛИ")
+	popup.call("_on_filter_toggled", false, "type", "рукопашное оружие")
+	assert_eq(list.item_count, 1, "снятие варианта сужает выбор")
+	popup.call("_clear_filters")
+	assert_eq(list.item_count, 5, "сброс фильтров")
+	popup.call("_on_filter_toggled", true, "type", "оружие")
+	assert_eq(list.item_count, 2, "общий тип «оружие» включает все подтипы")
+	popup.call("_clear_filters")
+	popup.call("_on_filter_toggled", true, "rarity", "необычный")
+	assert_eq(list.item_count, 1, "фильтр по редкости")
+	popup.call("_on_filter_toggled", true, "attunement", "требуется")
+	assert_eq(list.item_count, 1, "блоки складываются по И")
+	popup.call("_clear_filters")
+	popup.call("_on_filter_toggled", true, "charges", "да")
+	assert_eq(list.item_count, 1, "фильтр «есть заряды»")
+	popup.call("_clear_filters")
+	popup.call("_on_select_all", true, "type")
+	assert_eq(list.item_count, 5, "«Выбрать все» в блоке")
+	popup.call("_on_select_all", false, "type")
+	assert_eq(list.item_count, 5, "снятие «Выбрать все» очищает блок")
+	popup.call("_on_filter_toggled", true, "rarity", "базовый")
+	assert_eq(list.item_count, 3, "«базовый» — все немагические базы")
+	popup.call("_clear_filters")
+	assert_eq(list.item_count, 5, "сброс снимает все блоки")
 	search.text = "кин"
 	popup.call("_refresh", "кин")
 	assert_eq(list.item_count, 1, "поиск фильтрует словарь")
@@ -505,6 +558,82 @@ func test_item_browser_filters_and_chooses() -> bool:
 	assert_eq(received.size(), 1, "выбор передан наружу")
 	if received.size() == 1:
 		assert_eq(str(received[0].get("name", "")), "Кинжал", "выбрана нужная запись")
+	tree.root.remove_child(popup)
+	popup.free()
+	return true
+
+
+func test_item_browser_type_hierarchy_multi_branch() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var popup := ItemBrowserPopup.new()
+	tree.root.add_child(popup)
+	popup.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	popup.open("Словарь", [
+		{"name": "Посох", "category": "gear", "item_type": "посох",
+				"type_path": ["оружие", "рукопашное оружие",
+						"простое рукопашное оружие", "фокусировка",
+						"магическая фокусировка", "посох"]},
+		{"name": "Кинжал", "category": "weapon",
+				"item_type": "простое рукопашное оружие",
+				"type_path": ["оружие", "рукопашное оружие",
+						"простое рукопашное оружие"]},
+		{"name": "Жезл", "category": "gear", "item_type": "жезл",
+				"type_path": ["фокусировка", "магическая фокусировка", "жезл"]},
+	])
+	var list: ItemList = popup.get("_list")
+	popup.call("_on_filter_toggled", true, "type", "фокусировка")
+	assert_eq(list.item_count, 2, "«фокусировка» находит посох и жезл")
+	popup.call("_clear_filters")
+	popup.call("_on_filter_toggled", true, "type", "рукопашное оружие")
+	assert_eq(list.item_count, 2, "«рукопашное оружие» находит посох и кинжал")
+	tree.root.remove_child(popup)
+	popup.free()
+	return true
+
+
+func test_item_browser_base_excludes_modifiers() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var popup := ItemBrowserPopup.new()
+	tree.root.add_child(popup)
+	popup.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	popup.open("Словарь", [
+		{"name": "Адамантовое оружие", "category": "weapon",
+				"item_type": "оружие", "type_path": ["оружие"], "rarity": null,
+				"modifier": {"target": "weapon", "label": "Адамантовое оружие"}},
+		{"name": "Рапира", "category": "weapon",
+				"item_type": "воинское рукопашное оружие",
+				"type_path": ["оружие", "рукопашное оружие",
+						"воинское рукопашное оружие"], "rarity": null},
+	])
+	var list: ItemList = popup.get("_list")
+	popup.call("_on_filter_toggled", true, "rarity", "базовый")
+	assert_eq(list.item_count, 1, "улучшение не считается базой")
+	if list.item_count == 1:
+		assert_eq(str((list.get_item_metadata(0) as Dictionary).get("name", "")),
+				"Рапира", "в «базовом» осталась только основа")
+	tree.root.remove_child(popup)
+	popup.free()
+	return true
+
+
+func test_item_browser_synonym_results_below_exact() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var popup := ItemBrowserPopup.new()
+	tree.root.add_child(popup)
+	popup.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	popup.open("Словарь", [
+		{"name": "Камень послания", "category": "magic",
+				"tags": ["Снаряжение"], "synonyms": ["рация"]},
+		{"name": "Рация связи", "category": "gear", "tags": ["Снаряжение"]},
+	])
+	var list: ItemList = popup.get("_list")
+	popup.call("_refresh", "раци")
+	assert_eq(list.item_count, 2, "найдено по имени и по синониму")
+	if list.item_count == 2:
+		assert_eq(str((list.get_item_metadata(0) as Dictionary).get("name", "")),
+				"Рация связи", "точное совпадение первым")
+		assert_eq(str((list.get_item_metadata(1) as Dictionary).get("name", "")),
+				"Камень послания", "синонимное совпадение ниже")
 	tree.root.remove_child(popup)
 	popup.free()
 	return true
@@ -519,6 +648,32 @@ func test_named_enhancements_are_modifiers() -> bool:
 		assert_false(entry.is_empty(), "в словаре есть «%s»" % name)
 		assert_false(ItemInstance.modifier_of(entry).is_empty(),
 				"«%s» — улучшение, а не отдельный предмет" % name)
+	return true
+
+
+func test_modifier_prompt_shows_base_label() -> bool:
+	var page: Control = load("res://scenes/inventory_page.tscn").instantiate()
+	var plain: Variant = page.call("_modifier_prompt", {"name": "Защитник",
+			"modifier": {"target": "weapon", "label": "Защитник", "bonus": 3}})
+	assert_eq(str(plain), "Выберите основу для «Защитник»:",
+			"без базы — прежний текст подсказки")
+	var based: Variant = page.call("_modifier_prompt", {"name": "Доспех моряка",
+			"modifier": {"target": "armor", "label": "Доспех моряка", "bonus": 0,
+					"base_label": "лёгкий, средний или тяжёлый доспех"}})
+	assert_eq(str(based),
+			"Выберите основу для «Доспех моряка» (лёгкий, средний или тяжёлый доспех):",
+			"база улучшения из базы данных показана в подсказке")
+	page.free()
+
+	var popup := ItemBrowserPopup.new()
+	assert_eq(str(popup.base_info_line({"name": "Камень послания"})), "",
+			"у обычного предмета строки об основе нет")
+	assert_eq(str(popup.base_info_line({"name": "Доспех моряка",
+			"modifier": {"target": "armor", "label": "Доспех моряка", "bonus": 0,
+					"base_label": "лёгкий, средний или тяжёлый доспех"}})),
+			"Улучшение доспеха (лёгкий, средний или тяжёлый доспех)",
+			"основа улучшения показана в карточке записи")
+	popup.free()
 	return true
 
 

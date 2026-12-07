@@ -52,6 +52,98 @@ func test_search_prefix_then_substring() -> bool:
 	return true
 
 
+func test_search_synonym_below_name_match() -> bool:
+	var path := "user://synonym_items.json"
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(JSON.stringify([
+		{"name": "Рация связи", "name_eng": "Radio", "category": "gear"},
+		{"name": "Камень послания", "name_eng": "Sending Stone", "category": "magic",
+				"synonyms": ["рация", "переговорник"]},
+	]))
+	file.close()
+	var db := ItemDB.new()
+	assert_true(db.load_file(path), "тестовая база загрузилась: " + db.load_error)
+	var results := db.search("рация", 8)
+	assert_eq(results.size(), 2, "найдены и по имени, и по синониму")
+	if results.size() == 2:
+		assert_eq(str(results[0].get("name", "")), "Рация связи",
+				"совпадение по имени выше синонимного")
+		assert_eq(str(results[1].get("name", "")), "Камень послания",
+				"синонимное совпадение ниже точного")
+	assert_true(db.find_exact("рация").is_empty(), "точный поиск не берёт синоним")
+	var directory := DirAccess.open("user://")
+	if directory != null and directory.file_exists("synonym_items.json"):
+		directory.remove("synonym_items.json")
+	return true
+
+
+func test_metatelnoe_and_druid_staff_types() -> bool:
+	var db := ItemDB.new()
+	db.load_file()
+	var flask := db.find_exact("Алхимический огонь (фляга)")
+	assert_eq(str(flask.get("item_type", "")), "метательное",
+			"фляга — метательный предмет")
+	var flask_path: Array = flask.get("type_path", [])
+	assert_true(flask_path.has("снаряжение") and flask_path.has("метательное"),
+			"метательное лежит внутри снаряжения")
+	var staff := db.find_exact("Деревянный посох")
+	assert_eq(str(staff.get("item_type", "")), "посох",
+			"друидский посох остался посохом")
+	var staff_path: Array = staff.get("type_path", [])
+	assert_true(staff_path.has("посох"), "посох находится выбором «посох»")
+	assert_true(staff_path.has("фокусировка друида"),
+			"и остаётся в ветке друидов")
+	var dagger := db.find_exact("Кинжал")
+	assert_true((dagger.get("tags", []) as Array).has("Метательное"),
+			"свойство оружия теперь называется «Метательное»")
+	return true
+
+
+func test_container_entries_have_contents() -> bool:
+	var db := ItemDB.new()
+	db.load_file()
+	var bag := db.find_exact("Сумка хранения")
+	assert_true(bool(bag.get("container", false)), "сумка — контейнер")
+	assert_true(bool(bag.get("fixed_weight", false)), "сумка не тяжелеет")
+	var kit := db.find_exact("Набор путешественника")
+	assert_true(bool(kit.get("container", false)), "набор — контейнер")
+	var kit_contents: Array = kit.get("contents", [])
+	assert_eq(kit_contents.size(), 1, "в наборе остался только рюкзак")
+	if kit_contents.size() == 1:
+		var base_ref: Dictionary = kit_contents[0]
+		var base := db.get_by_id(str(base_ref.get("id", "")))
+		assert_true(bool(base.get("container", false)),
+				"внутри набора — контейнер-упаковка")
+		var nested: Array = base_ref.get("contents", [])
+		assert_true(nested.size() >= 5, "остальное содержимое лежит в рюкзаке")
+		for reference in nested:
+			assert_false(db.get_by_id(str(reference.get("id", ""))).is_empty(),
+					"вложенное содержимое есть в словаре")
+	var tools := db.find_exact("Инструменты алхимика")
+	var tool_contents: Array = tools.get("contents", [])
+	assert_true(tool_contents.size() >= 5, "у инструментов есть компоненты")
+	var backpack := db.find_exact("Рюкзак")
+	assert_true(bool(backpack.get("container", false)), "рюкзак — контейнер")
+	var flask := db.find_exact("Фляга")
+	assert_false(bool(flask.get("container", false)),
+			"фляга — сосуд для жидкости, не контейнер")
+	var waterskin := db.find_exact("Бурдюк")
+	assert_false(bool(waterskin.get("container", false)),
+			"бурдюк — сосуд для жидкости, не контейнер")
+	assert_false((waterskin.get("tags", []) as Array).has("Контейнеры"),
+			"у бурдюка нет тега «Контейнеры»")
+	var bottle := db.find_exact("Бутылка, стеклянная")
+	assert_false(bool(bottle.get("container", false)),
+			"бутылка — сосуд для жидкости")
+	var dice := db.find_exact("Набор игровых костей")
+	assert_false(bool(dice.get("container", false)),
+			"игровой набор — не контейнер")
+	assert_eq(dice.get("contents", []), [], "у игрового набора нет вложенности")
+	assert_false((dice.get("tags", []) as Array).has("Контейнеры"),
+			"тег «Контейнеры» у игрового набора убран")
+	return true
+
+
 func test_dictionary_entries_have_required_fields() -> bool:
 	var db := ItemDB.new()
 	db.load_file()

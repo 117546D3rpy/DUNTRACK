@@ -1,0 +1,716 @@
+# Проверка баз и сборки предметов (v1.13)
+
+## 1. Настройка (attunement) по API
+
+Всего магических записей: 1210. Расхождений «до → после»: 522 (ложных настройки исправлено: 522, снято: 0).
+
+### customization=True, но в описании нет слова «настрой» (532)
+
+- Агония (agony, TDCS)
+- Акмон, молот Пирфора (akmon__hammer_of_purphoros, MOT)
+- Алхимический компендиум (alchemical_compendium, TCE)
+- Аметистовый магнетит (amethyst_lodestone, FTD)
+- Амулет благочестия +1 (amulet_of_the_devout__1, TCE)
+- Амулет благочестия +2 (amulet_of_the_devout__2, TCE)
+- Амулет благочестия +3 (amulet_of_the_devout__3, TCE)
+- Амулет Внешнего вида (amulet_of_appearance, CoA)
+- Амулет защиты от обнаружения и поиска (amulet_zashchity_ot_obnaruzheniya_i_poiska, DMG)
+- Амулет защиты от превращения (amulet_of_protection_from_turning, TftYP)
+- Амулет здоровья (amulet_zdorovya, DMG)
+- Амулет командования растениями (charm_of_plant_command, GOS)
+- Амулет планов (amulet_planov, DMG)
+- Амулет Предательства (amulet_of_betrayal, CoA)
+- Амулет тёмного осколка (dark_shard_amulet, XGE)
+- Амулет чёрного черепа (black_skull_amulet, TOA)
+- Арбалет звёздострел (starshot_crossbow, BMT)
+- Арбалет целителя (healer_s_crossbow, LPZAE)
+- Барабан задающего ритм +1 (rhythm_maker_s_drum__1, TCE)
+- Барабан задающего ритм +2 (rhythm_maker_s_drum__2, TCE)
+- Барабан задающего ритм +3 (rhythm_maker_s_drum__3, TCE)
+- Бедренная кость святой Марковии (saint_markovia_s_thighbone, COS)
+- Бесконечный гримуар (grimoire_infinitus, EGtW)
+- Благотворный браслет Бигби (bigby_s_beneficent_bracelet, BGG)
+- Боевая кирка камнетворца (stonemaker_war_pick, BMT)
+- Боевое знамя войск ада (battle_standard_of_infernal_power, BGDIA)
+- Брошь живого существа (brooch_of_living_essence, EGtW)
+- Брошь защиты (brosh_zashchity, DMG)
+- Букварь Квандрикс (quandrix_primer, SCC)
+- Букварь Лорехольда (lorehold_primer, SCC)
+- Букварь Призмари (prismari_primer, SCC)
+- Букварь Сильверквилл (silverquill_primer, SCC)
+- Букварь Ткача Сердец (heart_weaver_s_primer, TCE)
+- Букварь Уизерблум (witherbloom_primer, SCC)
+- Булава распада (bulava_raspada, DMG)
+- Булава ужаса (bulava_uzhasa, DMG)
+- Булава черной короны (mace_of_the_black_crown, EGtW)
+- Бутылка заклинаний (spell_bottle, EGtW)
+- Венец колючего зрения (circlet_of_barbed_vision, TDCS)
+- Венец с призмами (wreath_of_the_prism, EGtW)
+- Веретено судьбы (spindle_of_fate, BMT)
+- Ветвь с колокольчиками (bell_branch, TCE)
+- Визор Данота (danoth_s_visor, EGtW)
+- Волшебная палочка боевого мага +1 (volshebnaya_palochka_boevogo_maga_1, DMG)
+- Волшебная палочка боевого мага +2 (volshebnaya_palochka_boevogo_maga_2, DMG)
+- Волшебная палочка боевого мага +3 (volshebnaya_palochka_boevogo_maga_3, DMG)
+- Волшебная палочка из айрианского розового дерева (imbued_wood_focus__irian_rosewood_wand, ERLW)
+- Волшебная палочка из зориатского венге (imbued_wood_focus__xorian_wenge_wand, ERLW)
+- Волшебная палочка из китрийской манцинелы (imbued_wood_focus__kythrian_manchineel_wand, ERLW)
+- Волшебная палочка из ламаннийского дуба (imbued_wood_focus__lamannian_oak_wand, ERLW)
+- Волшебная палочка из мабарского эбена (imbued_wood_focus__mabaran_ebony_wand, ERLW)
+- Волшебная палочка из райсийской сосны (imbued_wood_focus__risian_pine_wand, ERLW)
+- Волшебная палочка из фернийского ясеня (imbued_wood_focus__fernian_ash_wand, ERLW)
+- Волшебная палочка из шаваразской берёзы (imbued_wood_focus__shavarran_birch_wand, ERLW)
+- Волшебная палочка молний (volshebnaya_palochka_molniy, DMG)
+- Волшебная палочка обнаружения врагов (volshebnaya_palochka_obnaruzheniya_vragov, DMG)
+- Волшебная палочка огненных шаров (volshebnaya_palochka_ognennykh_sharov, DMG)
+- Волшебная палочка опутывания (wand_of_entangle, TftYP)
+- Волшебная палочка паралича (volshebnaya_palochka_paralicha, DMG)
+- Волшебная палочка паутины (volshebnaya_palochka_pautiny, DMG)
+- Волшебная палочка превращения (volshebnaya_palochka_prevrashcheniya, DMG)
+- Волшебная палочка сковывания (volshebnaya_palochka_skovyvaniya, DMG)
+- Волшебная палочка страха (volshebnaya_palochka_strakha, DMG)
+- Волшебная палочка чудес (volshebnaya_palochka_chudes, DMG)
+- Воля когтя (will_of_the_talon, EGtW)
+- Вор девяти жизней (vor_devyati_zhizney, DMG)
+- Глазная повязка пройдохи (knave_s_eye_patch, WDH)
+- Говорящий с камнями кристалл (stonespeaking_crystal, OotA)
+- Гремящий трактат (fulminating_treatise, TCE)
+- Гроза свежевателей (flayer_slayer, PaBTSO)
+- Грязевая башня (mudslick_tower, PaBTSO)
+- Дальний ветер (arranavel, LPZAE)
+- Дварфский метатель (dvarfskiy_metatel, DMG)
+- Двойственная рукопись (duplicitous_manuscript, TCE)
+- Двуручный серебряный меч (two_handed_silver_sword, MTF)
+- Двуручный топор Гурта (gurt_s_greataxe, SKT)
+- Декелла, двузубец Тассы (dekella__bident_of_thassa, MOT)
+- Демоническая кожа (demon_skin, DitLCoT)
+- Демонический доспех (demonicheskiy_dospekh, DMG)
+- Демономикон Иггвильв (demonomicon_of_iggwilv, TCE)
+- Длинный лук целительного очага (longbow_of_the_healing_hearth, BGG)
+- Доспех антимагии (antimagic_armor, BMT)
+- Доспех защиты (armor_of_safeguarding, BGG)
+- Доспех Зефира (zephyr_armor, BGG)
+- Доспех из драконьей чешуи (dospekh_iz_drakoney_cheshui, DMG)
+- Доспех магической силы (armor_of_magical_strength, TCE)
+- Доспех наемников Хеварда (heward_s_hireling_armor, LLK)
+- Доспех неуязвимости (dospekh_neuyazvimosti, DMG)
+- Доспех скорпиона (scorpion_armor, TOA)
+- Доспех сопротивления (dospekh_soprotivleniya, DMG)
+- Доспех хаоса (chaos_armor, LPZAE)
+- Доспехи мрака (gloomwrought_armor, BMT)
+- Доспехи невесомости (armor_of_weightlessness, BMT)
+- Доспехи фей (feywrought_armor, BMT)
+- Драгоценность трёх молитв (jewel_of_three_prayers, CRCotN)
+- Драгоценный камень баснописца (fabulist_gem, BMT)
+- Драконий посох Ахайрона (dragonstaff_of_ahghairon, WDH)
+- Драконий сосуд (dragon_vessel, FTD)
+- Драконье копьё (dragonlance, FTD)
+- Дубина забвения (club_of_unconsciousness, tP)
+- Жезл адского пламени (rod_of_hellish_flames, BMT)
+- Жезл бдительности (zhezl_bditelnosti, DMG)
+- Жезл величественной мощи (zhezl_velichestvennoy_moshchi, DMG)
+- Жезл возмездия (rod_of_retribution, EGtW)
+- Жезл Вониндода (rod_of_the_vonindod, SKT)
+- Жезл воскрешения (rod_of_resurrection, DMG)
+- Жезл вязких шаров (wand_of_viscid_globs, OotA)
+- Жезл поглощения (rod_of_absorption, DMG)
+- Жезл правления (zhezl_pravleniya, DMG)
+- Жезл рога лося (elk_horn_rod, MHH)
+- Жезл хранителя договора +1 (rod_of_the_pact_keeper__1, DMG)
+- Жезл хранителя договора +2 (rod_of_the_pact_keeper__2, DMG)
+- Жезл хранителя договора +3 (rod_of_the_pact_keeper__3, DMG)
+- Жезл щупалец (tentacle_rod, DMG)
+- Жемчужина силы (zhemchuzhina_sily, DMG)
+- Живой щит (zhivoy_shchit, DMG)
+- Заводные доспехи (clockwork_armor, BMT)
+- Закладка (bookmark, TOA)
+- Запасной глаз (ersatz_eye, XGE)
+- Заполярные сапоги (zapolyarnye_sapogi, DMG)
+- Заряженные кости (loaded_dice, tP)
+- Защитник (zashchitnik, DMG)
+- Звездная бритва (star_razor, TDCS)
+- Знак Лорда-Командора (lord_commander_s_badge, DoDk)
+- Знамя руны Криг (banner_of_the_krig_rune, SKT)
+- Игла починки (needle_of_mending, EGtW)
+- Инструмент иллюзий (instrument_of_illusions, XGE)
+- Инструмент надписей (instrument_of_scribing, XGE)
+- Инфернальный набор для верховой езды (infernal_tack, MTF)
+- Кагонестиский лесной саван (kagonesti_forest_shroud, DSotDQ)
+- Кадило фанатика (devotee_s_censer, TCE)
+- Камень зрения (kamen_zreniya, DMG)
+- Камень Йоун (ioun_stone, DMG)
+- Камень Йоун, большое поглощение (kamen_youn_bolshoe_pogloshchenie, DMG)
+- Камень Йоун, восприятие (kamen_youn_vospriyatie, DMG)
+- Камень Йоун, защита (kamen_youn_zashchita, DMG)
+- Камень Йоун, лидерство (kamen_youn_liderstvo, DMG)
+- Камень Йоун, мастерство (kamen_youn_masterstvo, DMG)
+- Камень Йоун, питания (ioun_stone__sustenance, DMG)
+- Камень Йоун, поглощение (kamen_youn_pogloshchenie, DMG)
+- Камень Йоун, проворство (kamen_youn_provorstvo, DMG)
+- Камень Йоун, проницательность (kamen_youn_pronitsatelnost, DMG)
+- Камень Йоун, рассудок (kamen_youn_rassudok, DMG)
+- Камень Йоун, регенерация (kamen_youn_regeneratsiya, DMG)
+- Камень Йоун, резерв (kamen_youn_rezerv, DMG)
+- Камень Йоун, сила (kamen_youn_sila, DMG)
+- Камень Йоун, стойкость (kamen_youn_stoykost, DMG)
+- Камень неудачи (stone_of_ill_luck, TftYP)
+- Камень с руной Блод (blod_stone, SKT)
+- Камень удачи (kamen_udachi, DMG)
+- Камзол предателя (traitor_s_tabard, LPZAE)
+- Кастеты «Звенящий кулак» (mugfist_knuckles, tP)
+- Кастеты хмельного нокаута (punchdrunk_punters, tP)
+- Кинжал длинной тени (dagger_of_long_shadow, LPZAE)
+- Кинжал отрицания (dagger_of_denial, TDCS)
+- Кираса Баланса (breastplate_of_balance, BMT)
+- Кираса камнелома (stonebreaker_s_breastplate, BGG)
+- Клинок Ахерона (acheron_blade, EGtW)
+- Клинок дурака (fool_s_blade, BMT)
+- Клинок кровопролития (bloodshed_blade, BGG)
+- Клинок разбитых зеркал (blade_of_broken_mirrors, EGtW)
+- Клинок удачи (klinok_udachi, DMG)
+- Клубящийся венок (nimbus_coronet, BGG)
+- Ключ лазутчика (infiltrator_s_key, EGtW)
+- Ключ-брелок (keycharm, ERLW)
+- Коготь с руной Вирм (claw_of_the_wyrm_rune, SKT)
+- Когти бурого увальня (claws_of_the_umber_hulk, PotA)
+- Кодекс Планолога (planecaller_s_codex, TCE)
+- Колода измерений (deck_of_dimensions, BMT)
+- Колода оракула (deck_of_oracles, BMT)
+- Колода сдающего судьбу (fate_dealer_s_deck, BMT)
+- Колотушки кающегося (penitent_pummelers, tP)
+- Кольцо временного спасения (ring_of_temporal_salvation, EGtW)
+- Кольцо дружелюбия (ring_of_amity, BGG)
+- Кольцо затуманивания (ring_of_obscuring, EGtW)
+- Кольцо защиты (koltso_zashchity, DMG)
+- Кольцо защиты разума (koltso_zashchity_razuma, DMG)
+- Кольцо красной ярости (ring_of_red_fury, CRCotN)
+- Кольцо Накопления (ring_of_collecting, CoA)
+- Кольцо невидимости (koltso_nevidimosti, DMG)
+- Кольцо оратора (ring_of_the_orator, PaBTSO)
+- Кольцо отражения заклинаний (koltso_otrazheniya_zaklinaniy, DMG)
+- Кольцо падающих звёзд (koltso_padayushchikh_zvezd, DMG)
+- Кольцо падения пёрышком (koltso_padeniya_peryshkom, DMG)
+- Кольцо Подражателя (ring_of_the_copycat, CoA)
+- Кольцо правды (ring_of_truth_telling, WDH)
+- Кольцо предательства (ring_of_treachery, CoA)
+- Кольцо призыва джинна (koltso_prizyva_dzhinna, DMG)
+- Кольцо проникающего зрения (koltso_pronikayushchego_zreniya, DMG)
+- Кольцо прыжков (koltso_pryzhkov, DMG)
+- Кольцо регенерации (koltso_regeneratsii, DMG)
+- Кольцо свободных действий (koltso_svobodnykh_deystviy, DMG)
+- Кольцо сопротивления (koltso_soprotivleniya, DMG)
+- Кольцо страха (ring_of_fear, LPZAE)
+- Кольцо тарана (koltso_tarana, DMG)
+- Кольцо телекинеза (koltso_telekineza, DMG)
+- Кольцо тепла (koltso_tepla, DMG)
+- Кольцо уклонения (koltso_ukloneniya, DMG)
+- Кольцо шершня (hornet_ring, LPZAE)
+- Кольчуга ифритов (efreeti_chain, DMG)
+- Комета Сокрушитель (comet_smasher, DoDk)
+- Комплект одежды лорда (lord_s_ensemble, WDH)
+- Концертина гуляки (reveler_s_concertina, TCE)
+- Корона Несущего гнев (crown_of_the_wrath_bringer, BGG)
+- Корона стража разума (mindguard_crown, PaBTSO)
+- Костоломы (bonebreakers, tP)
+- Кость шарлатана (charlatan_s_die, XGE)
+- Костяшки камня титана (titanstone_knuckles, TDCS)
+- Котёл перерождения (cauldron_of_rebirth, TCE)
+- Крик Жнеца (reaper_s_scream, BGG)
+- Кристаллическая хроника (crystalline_chronicle, TCE)
+- Кровавая смерть (the_bloody_end, EGtW)
+- Кровавое копьё (blood_spear, COS)
+- Крушители магов (mage_mashers, tP)
+- Крылатые сапоги (winged_boots, DMG)
+- Крыло дракона (dragon_wing_bow, FTD)
+- Крылья полёта (wings_of_flying, DMG)
+- Куб силового поля (kub_silovogo_polya, DMG)
+- Лазурное лезвие (azuredge, WDH)
+- Латный доспех эфирности (latnyy_dospekh_efirnosti, DMG)
+- Латы Мученицы Рассвета (plate_of_the_dawnmartyr, TDCS)
+- Латы Рыцарского Братства (plate_of_knight_s_fellowship, BMT)
+- Ледяной посох Джакариона (jakarion_s_staff_of_frost, COS)
+- Летний танец (summer_s_dance, TDCS)
+- Лира песни сирен (siren_song_lyre, MOT)
+- Лира сотворения (lyre_of_building, TCE)
+- Ловящий стрелы щит (lovyashchiy_strely_shchit, DMG)
+- Лук воспламенения (bow_of_conflagration, BMT)
+- Лук заземления (bow_of_grounding, LPZAE)
+- Лук клятвы (oathbow, DMG)
+- Лук мелодий (bow_of_melodies, BMT)
+- Лук скрещенных звезд (starcrossed_bow, DoDk)
+- Лунный серп +1 (moon_sickle__1, TCE)
+- Лунный серп +2 (moon_sickle__2, TCE)
+- Лунный серп +3 (moon_sickle__3, TCE)
+- Магическая силовая броня (arcane_propulsion_armor, TCE)
+- Магический гримуар +1 (arcane_grimoire__1, TCE)
+- Магический гримуар +2 (arcane_grimoire__2, TCE)
+- Магический гримуар +3 (arcane_grimoire__3, TCE)
+- Мантия глаз (mantiya_glaz, DMG)
+- Мантия звёзд (mantiya_zvezd, DMG)
+- Мантия лета (robe_of_summer, TftYP)
+- Мантия Мистраль (mistral_mantle, BGG)
+- Мантия плута (rogue_s_mantle, BMT)
+- Мантия природы (nature_s_mantle, TCE)
+- Мантия сияющих цветов (mantiya_siyayushchikh_tsvetov, DMG)
+- Мантия сопротивления заклинаниям (mantiya_soprotivleniya_zaklinaniyam, DMG)
+- Маска зверя (mask_of_the_beast, TOA)
+- Маска сокола (peregrine_mask, GGR)
+- Маска шута (jester_s_mask, BMT)
+- Мастикс, кнут Эреба (mastix__whip_of_erebos, MOT)
+- Маталоток (matalotok, BGDIA)
+- Медальон затягивающихся ран (medalon_zatyagivayushchikhsya_ran, DMG)
+- Медальон мыслей (medalon_mysley, DMG)
+- Медальон отваги (medallion_of_mettle, tP)
+- Меч Головоруб (mech_golovorub, DMG)
+- Меч кражи жизни (mech_krazhi_zhizni, DMG)
+- Меч Остроты (mech_ostroty, DMG)
+- Меч Ответа (sword_of_answering, DMG)
+- Меч отцов (sword_of_the_paruns, GGR)
+- Меч Планов (sword_of_the_planes, BMT)
+- Меч Ранения (mech_raneniya, DMG)
+- Миззиевый аппарат (mizzium_apparatus, GGR)
+- Мимир (mimir, SatO)
+- Мистический посох (eldritch_staff, WBtW)
+- Мозговая шапка (mindblasting_cap, PaBTSO)
+- Молот рунного фокуса (hammer_of_runic_focus, BMT)
+- Молоток с руной Венн (gavel_of_the_venn_rune, SKT)
+- Морозный клинок (moroznyy_klinok, DMG)
+- Навигационный шар (navigation_orb, SKT)
+- Наручи защиты (naruchi_zashchity, DMG)
+- Наручи иллюзиониста (illusionist_s_bracers, GGR)
+- Наручи летающих кинжалов (bracer_of_flying_daggers, WDH)
+- Наручи стрельбы из лука (naruchi_strelby_iz_luka, DMG)
+- Наручи стремительности (bracers_of_celerity, PaBTSO)
+- Небесный парус (skysail, TDCS)
+- Непенф (nepenthe, VRGR)
+- Непостижимый посох (inscrutable_staff, DoDk)
+- Нетерильское кольцо защиты (netherese_ring_of_protection, PaBTSO)
+- Ножницы отсекающие судьбу (fate_cutter_shears, BMT)
+- Ножницы отсекающие тени (scissors_of_shadow_snipping, WBtW)
+- Обезьяний пояс (belt_of_the_monkey, LPZAE)
+- Оберег Смертоходца (deathwalker_s_ward, TDCS)
+- Обмотки Диамака (wraps_of_dyamak, TDCS)
+- Обувь дворянина (shoes_of_the_party_lord, LPZAE)
+- Ожерелье адаптации (ozherele_adaptatsii, DMG)
+- Ожерелье молитвенных чёток (ozherele_molitvennykh_chetok, DMG)
+- Окаменевшее яйцо грунга (petrified_grung_egg, TOA)
+- Океаническое оружие (oceanic_weapon, TDCS)
+- Оружие драконьего гнева (легендарное) (dragon_s_wrath_weapon_legendary, FTD)
+- Оружие драконьего гнева (необычное) (dragon_s_wrath_weapon_uncommon, FTD)
+- Оружие драконьего гнева (очень редкое) (dragon_s_wrath_weapon_very_rare, FTD)
+- Оружие драконьего гнева (редкое) (dragon_s_wrath_weapon_rare, FTD)
+- Оружие повеления Трона (weapon_of_throne_s_command, BMT)
+- Оружие предупреждения (weapon_of_warning, DMG)
+- Осколок с руной Иса (shard_of_the_ise_rune, SKT)
+- Осудитель (condemner, TDCS)
+- Охотничье пальто (hunter_s_coat, EGtW)
+- Очищенная пыль делериума (refined_delerium_dust, DoDk)
+- Очки Искателя (finder_s_goggles, ERLW)
+- Очки орлиного зрения (ochki_orlinogo_zreniya, DMG)
+- Очки очарования (ochki_ocharovaniya, DMG)
+- Очки распознавания объектов (goggles_of_object_reading, EGtW)
+- Палочка неудачного эксперимента (failed_experiment_wand, AI)
+- Палочка пронзательных заклинаний (spellpiercing_wand, DoDk)
+- Пальто с воротником (coat_of_the_crest, TDCS)
+- Перо призыва Диатримы (feather_of_diatryma_summoning, WDH)
+- Перчатки ловли душ (gloves_of_soul_catching, CM)
+- Перчатки ловли снарядов (perchatki_lovli_snaryadov, DMG)
+- Перчатки плавания и лазания (perchatki_plavaniya_i_lazaniya, DMG)
+- Перчатки пламенной ярости (gauntlets_of_flaming_fury, BGDIA)
+- Перчатки ярости (gauntlets_of_rage, CoA)
+- Печатка гильдии Азориус (azorius_guild_signet, GGR)
+- Печатка гильдии Бороса (boros_guild_signet, GGR)
+- Печатка гильдии Голгари (golgari_guild_signet, GGR)
+- Печатка гильдии Груул (gruul_guild_signet, GGR)
+- Печатка гильдии Димир (dimir_guild_signet, GGR)
+- Печатка гильдии Иззет (izzet_guild_signet, GGR)
+- Печатка гильдии Орзова (orzhov_guild_signet, GGR)
+- Печатка гильдии Ракдоса (rakdos_guild_signet, GGR)
+- Печатка гильдии Селезнии (selesnya_guild_signet, GGR)
+- Печатка гильдии Симиков (simic_guild_signet, GGR)
+- Печатка мудреца (sage_s_signet, BMT)
+- Пивафви (эльфийский плащ) (piwafwi__cloak_of_elvenkind, OotA)
+- Пивафви сопротивления огню (piwafwi_of_fire_resistance, OotA)
+- Пирослияние (pyroconverger, GGR)
+- Писчее перо (ERLW) (pischee_pero_2, ERLW)
+- Платиновый шарф (platinum_scarf, FTD)
+- Плащ защиты (plashch_zashchity, DMG)
+- Плащ летучей мыши (plashch_letuchey_myshi, DMG)
+- Плащ невидимости (cloak_of_invisibility, DMG)
+- Плащ паука (plashch_pauka, DMG)
+- Плащ увеличения (cape_of_enlargement, PaBTSO)
+- Плащ ускользания (plashch_uskolzaniya, DMG)
+- Плетка неизбежности (inescapable_lash, TDCS)
+- Плеть разума (mind_lash, VGM)
+- Плеть теней (lash_of_shadows, EGtW)
+- Повязка интеллекта (povyazka_intellekta, DMG)
+- Погибель вампиров (death_of_vampires, AW)
+- Погибель заговорщика (cabal_s_ruin, TDCS)
+- Погребальный молот (pyremaul, TDCS)
+- Покров вредителей (verminshroud, EGtW)
+- Ползучий молотильщик (grovelthrash, EGtW)
+- Полётное одеяние (wingwear, PotA)
+- Последний бой чести (honor_s_last_stand, TDCS)
+- Посох гадюки (staff_of_adder, DMG)
+- Посох грома и молнии (posokh_groma_i_molnii, DMG)
+- Посох дюнамантии (staff_of_dunamancy, EGtW)
+- Посох Забытого (staff_of_the_forgotten_one, TOA)
+- Посох защиты (staff_of_defense, PaBTSO)
+- Посох из айрианского розового дерева (imbued_wood_focus__irian_rosewood_staff, ERLW)
+- Посох из зориатского венге (imbued_wood_focus__xorian_wenge_staff, ERLW)
+- Посох из китрийской манцинелы (imbued_wood_focus__kythrian_manchineel_staff, ERLW)
+- Посох из ламаннийского дуба (imbued_wood_focus__lamannian_oak_staff, ERLW)
+- Посох из мабарского эбена (imbued_wood_focus__mabaran_ebony_staff, ERLW)
+- Посох из небесного металла (skymetal_staff, DoDk)
+- Посох из райсийской сосны (imbued_wood_focus__risian_pine_staff, ERLW)
+- Посох из фернийского ясеня (imbued_wood_focus__fernian_ash_staff, ERLW)
+- Посох из шаваразской берёзы (imbued_wood_focus__shavarran_birch_staff, ERLW)
+- Посох иссушения (posokh_issusheniya, DMG)
+- Посох костяного когтя (staff_of_the_ivory_claw, EGtW)
+- Посох леса (posokh_lesa, DMG)
+- Посох лечения (posokh_lecheniya, DMG)
+- Посох магов (posokh_magov, DMG)
+- Посох мороза (posokh_moroza, DMG)
+- Посох огня (posokh_ognya, DMG)
+- Посох очарования (posokh_ocharovaniya, DMG)
+- Посох паука (spider_staff, PaBTSO)
+- Посох питона (posokh_pitona, DMG)
+- Посох Повелителя разума (staff_of_lordly_might, LPZAE)
+- Посох правления (staff_of_ruling, QftIS)
+- Посох путешественника (voyager_staff, GGR)
+- Посох роя насекомых (posokh_roya_nasekomykh, DMG)
+- Посох силы (posokh_sily, DMG)
+- Посох силы Контаминации (staff_of_contaminated_power, DoDk)
+- Посох судьбы (staff_of_fate, CM)
+- Посох ударов (posokh_udarov, DMG)
+- Посох укоренившихся холмов (staff_of_the_rooted_hills, BGG)
+- Посох цветов Ивы (wyllow_s_staff_of_flowers, WDMM)
+- Посох, ослепляющий небеса (skyblinder_staff, GGR)
+- Поцелуй Вестницы Перемен (kiss_of_the_changebringer, TDCS)
+- Пояс из драконьей кожи +1 (dragonhide_belt__1, FTD)
+- Пояс из драконьей кожи +2 (dragonhide_belt__2, FTD)
+- Пояс из драконьей кожи +3 (dragonhide_belt__3, FTD)
+- Пояс силы великана (belt_of_giant_strength, DMG)
+- Пояс силы каменного великана (poyas_sily_kamennogo_velikana, DMG)
+- Пояс силы ледяного великана (poyas_sily_ledyanogo_velikana, DMG)
+- Пояс силы облачного великана (poyas_sily_oblachnogo_velikana, DMG)
+- Пояс силы огненного великана (poyas_sily_ognennogo_velikana, DMG)
+- Пояс силы холмового великана (poyas_sily_kholmovogo_velikana, DMG)
+- Пояс силы штормового великана (belt_of_giant_strength__storm, DMG)
+- Призрачный фонарь (ghost_lantern, TOA)
+- Пузырьковая трубка игрока (galder_s_bubble_pipe, LLK)
+- Разрушающее остриё (shatterspike, TftYP)
+- Разрушающий цеп (ruinous_flail, BMT)
+- Разрушитель мифов (mythcarver, TDCS)
+- Раковина телепортации (conch_of_teleportation, SKT)
+- Рансер пыток (ranseur_of_torture, CoA)
+- Расплавленная бронзовая кожа (molten_bronze_skin, MOT)
+- Рассекатель орков (orcsplitter, PotA)
+- Резервуар с аномалией (weird_tank, PotA)
+- Ритуальный нож Ракдосов (rakdos_riteknife, GGR)
+- Роба змиев (robe_of_serpents, SKT)
+- Рог Валгаллы (rog_valgally, DMG)
+- Рог Иггвилв (iggwilv_s_horn, DitLCoT)
+- Рог манящей смерти (horn_of_beckoning_death, HAT)
+- Рубин боевого мага (ruby_of_the_war_mage, XGE)
+- Рубин плетения (ruby_weave_gem, FTD)
+- Руидиевое оружие (ruidium_weapon, CRCotN)
+- Руидиевый доспех (ruidium_armor, CRCotN)
+- Руидиевый щит (ruidium_shield, CRCotN)
+- Рукавицы драконоборца (wyrmreaver_gauntlets, BGG)
+- Рукавицы силы огра (rukavitsy_sily_ogra, DMG)
+- Рунный ключ Азориуса (azorius_keyrune, GGR)
+- Рунный ключ Бороса (boros_keyrune, GGR)
+- Рунный ключ Голгари (golgari_keyrune, GGR)
+- Рунный ключ Груул (gruul_keyrune, GGR)
+- Рунный ключ Димир (dimir_keyrune, GGR)
+- Рунный ключ Иззет (izzet_keyrune, GGR)
+- Рунный ключ Орзова (orzhov_keyrune, GGR)
+- Рунный ключ Ракдоса (rakdos_keyrune, GGR)
+- Рунный ключ Селезнии (selesnya_keyrune, GGR)
+- Рунный ключ Симиков (simic_keyrune, GGR)
+- Сапоги извилистого пути (boots_of_the_winding_path, TCE)
+- Сапоги левитации (sapogi_levitatsii, DMG)
+- Сапоги путника (wayfarer_s_boots, BGG)
+- Сапоги скорости (sapogi_skorosti, DMG)
+- Сапоги ускорения (boots_of_haste, TDCS)
+- Сапоги ходьбы и прыжков (sapogi_khodby_i_pryzhkov, DMG)
+- Сапфировый баклер (sapphire_buckler, FTD)
+- Сборник защитных стихов (protective_verses, TCE)
+- Сверкающий Лунный лук (glimmering_moonbow, BMT)
+- Святой мститель (svyatoy_mstitel, DMG)
+- Святой символ Равенкинд (holy_symbol_of_ravenkind, COS)
+- Священный амулет (sanctum_amulet, BGG)
+- Сгущенный порядок (condensed_order, CoA)
+- Сеющий разорение (ruin_s_wake, EGtW)
+- Силовой доспех (powered_armor, LLK)
+- Символ Равенлофта (icon_of_ravenloft, COS)
+- Сияющий клевец (luminous_war_pick, PaBTSO)
+- Скарабей защиты (skarabey_zashchity, DMG)
+- Скимитар скорости (skimitar_skorosti, DMG)
+- Скипетр из айрианского розового дерева (imbued_wood_focus__irian_rosewood_rod, ERLW)
+- Скипетр из зориатского венге (imbued_wood_focus__xorian_wenge_rod, ERLW)
+- Скипетр из китрийской манцинелы (imbued_wood_focus__kythrian_manchineel_rod, ERLW)
+- Скипетр из ламаннийского дуба (imbued_wood_focus__lamannian_oak_rod, ERLW)
+- Скипетр из мабарского эбена (imbued_wood_focus__mabaran_ebony_rod, ERLW)
+- Скипетр из райсийской сосны (imbued_wood_focus__risian_pine_rod, ERLW)
+- Скипетр из фернийского ясеня (imbued_wood_focus__fernian_ash_rod, ERLW)
+- Скипетр из шаваразской берёзы (imbued_wood_focus__shavarran_birch_rod, ERLW)
+- Скипетр Королнора (korolnor_scepter, SKT)
+- Слиток с руной Скёльд (ingot_of_the_skold_rune, SKT)
+- Сокрушитель сумерек (duskcrusher, EGtW)
+- Солнечный клинок (solnechnyy_klinok, DMG)
+- Солнечный меч (sunsword, COS)
+- Сфера вуали (orb_of_the_veil, EGtW)
+- Сфера Скорауса (orb_of_skoraeus, BGG)
+- Счеты оккультиста (occultant_abacus, AI)
+- Таларит (talarith, BAM)
+- Талисман абсолютного зла (talisman_absolyutnogo_zla, DMG)
+- Талисман сферы (talisman_sfery, DMG)
+- Талисман чистого добра (talisman_chistogo_dobra, DMG)
+- Танцующий меч (tantsuyushchiy_mech, DMG)
+- Таранный щит (battering_shield, EGtW)
+- Тесло Аннама (adze_of_annam, BGG)
+- Тиара кружащихся комет (crown_of_whirling_comets, BMT)
+- Тинкертоп Болтбластер 1000 (tinkertop_boltblaster_1000, TDCS)
+- Топазовый аннигилятор (topaz_annihilator, FTD)
+- Трезубец зова приливов (tidecaller_trident, BMT)
+- Трезубец командования рыбами (trezubets_komandovaniya_rybami, DMG)
+- Туфли паука (tufli_pauka, DMG)
+- Убийца мертвецов (corpse_slayer, EGtW)
+- Улучшенная защита (enhanced_defense, TCE)
+- Улучшенная магическая фокусировка (enhanced_arcane_focus, TCE)
+- Улучшенное оружие (enhanced_weapon, TCE)
+- Универсальный инструмент +1 (all_purpose_tool__1, TCE)
+- Универсальный инструмент +2 (all_purpose_tool__2, TCE)
+- Универсальный инструмент +3 (all_purpose_tool__3, TCE)
+- Утерянная корона Безилмеров (lost_crown_of_besilmer, PotA)
+- Учет и оценка всего сущего (accounting_and_valuation_of_all_things, CoA)
+- Фартук мясника (butcher_s_bib, EGtW)
+- Фентрас (fenthras, TDCS)
+- Флакон жадности (vial_of_greed, CoA)
+- Фокусировка затронутая драконом (dragon_touched_focus, FTD)
+- Фокусировка затронутая драконом (легендарная) (dragon_touched_focus_legendary, FTD)
+- Фокусировка затронутая драконом (необычная) (dragon_touched_focus_uncommon, FTD)
+- Фокусировка затронутая драконом (очень редкая) (dragon_touched_focus_very_rare, FTD)
+- Фокусировка затронутая драконом (редкая) (dragon_touched_focus_rare, FTD)
+- Фокусировка из кристалла Делериума (delerium_crystal_focus, DoDk)
+- Храмовый пожиратель (fane_eater, BGDIA)
+- Хрусор, копьё Гелиода (khrusor__spear_of_heliod, MOT)
+- Хрустальный клинок (crystal_blade, FTD)
+- Хрустальный шар (khrustalnyy_shar, DMG)
+- Хрустальный шар истинного зрения (crystal_ball_of_true_seeing, DMG)
+- Хрустальный шар телепатии (crystal_ball_of_telepathy, DMG)
+- Хрустальный шар чтения мыслей (crystal_ball_of_mind_reading, DMG)
+- Цеп силы (flail_of_force, LPZAE)
+- Цеп Тиамат (flail_of_tiamat, FTD)
+- Череп эгоистичных знаний (skull_of_selfish_knowledge, CoA)
+- Чешуйчатый орнамент (scaled_ornament, FTD)
+- Шапка маскировки (shapka_maskirovki, DMG)
+- Шиповник (bramblebriar, LPZAE)
+- Шкура дикого стража (hide_of_the_feral_guardian, EGtW)
+- Шлем бдительности (watchful_helm, CM)
+- Шлем блеска (shlem_bleska, DMG)
+- Шлем богов (helm_of_the_gods, MOT)
+- Шлем командования дьяволами (helm_of_devil_command, BGDIA)
+- Шлем подводных действий (helm_of_underwater_action, GOS)
+- Шлем разъединения (helm_of_disjunction, HAT)
+- Шлем совершенного потенциала (helm_of_perfect_potential, BGG)
+- Шлем телепатии (shlem_telepatii, DMG)
+- Шлем телепортации (shlem_teleportatsii, DMG)
+- Шлем-пропеллер (propeller_helm, WDMM)
+- Шлем-череп (skull_helm, BMT)
+- Шляпа волшебства (hat_of_wizardry, XGE)
+- Шпиль Слияния (spire_of_conflux, TDCS)
+- Шпионская муха (spy_fly, LPZAE)
+- Шпионский шёпот (spies__murmur, GGR)
+- Штормовой пояс (stormgirdle, EGtW)
+- Шёпот (whisper, TDCS)
+- Щит из небесного металла (skymetal_shield, DoDk)
+- Щит от заклинаний (shchit_ot_zaklinaniy, DMG)
+- Щит притягивания снарядов (shchit_prityagivaniya_snaryadov, DMG)
+- Щит пылающего дредноута (shield_of_the_blazing_dreadnought, BGG)
+- Щит скрытого лорда (shield_of_the_hidden_lord, BGDIA)
+- Щит-бумеранг (boomerang_shield, BMT)
+- Эгида Эвриаллы (euryale_s_aegis, BMT)
+- Эльфийский метатель (elven_thrower, BGG)
+- Эльфийский плащ (elfiyskiy_plashch, DMG)
+- Эмблема стража (guardian_emblem, TCE)
+- Эфиксис, лук Нилеи (ephixis__bow_of_nylea, MOT)
+- Язык пламени (yazyk_plameni, DMG)
+
+### Текст описания требует настройки, а API — нет (2)
+
+- Молот грома (molot_groma, DMG)
+- Оружие из кости демона (demonbone_polearm, CoA)
+
+## 2. Варианты одного предмета из разных книг
+
+- Группа «Камни послания / Камень послания»:
+  - Камни послания (DMG, sending_stones) — без суффикса
+  - Камень послания (AI) (AI, sending_stone) — суффикс
+- Группа «Монета души / Монеты души»:
+  - Монета души (BGDIA, soul_coin) — без суффикса
+  - Монеты души (CoA) (CoA, soul_coins) — суффикс
+
+## 3. Сверка баз по detailType и special
+
+### detailType
+
+Карточек с detailType: 165. Расхождений до правки: 0, исправлено: 0, осталось: 0.
+
+Базовая версия data/items.json не найдена или уже пересобрана — сравнение «до» недоступно.
+
+### special (основа улучшения)
+
+Улучшений с данными API: 72, base_label заполнен у 72.
+
+Для special «любой/любое» base_label взят из type.name («доспех»/«оружие»), остальные строки special сохранены как есть.
+
+Все улучшения (special → base_label / base_filter):
+
+- Адамантиновый доспех (DMG): type «доспех», special «средний или тяжёлый, но не доспех из шкур» → «средний или тяжёлый, но не доспех из шкур» / heavy_armor,medium_armor.
+- Адское оружие (BGDIA): type «оружие», special «любое оружие» → «любое оружие» / —.
+- Броня доблестной души (TDCS): type «доспех», special «—» → «доспех» / —.
+- Вор девяти жизней (DMG): type «рукопашное оружие», special «любой меч» → «любой меч» / sword.
+- Демоническая кожа (DitLCoT): type «доспех», special «—» → «доспех» / —.
+- Демонический доспех (DMG): type «доспех», special «—» → «доспех» / —.
+- Доспех антимагии (BMT): type «доспех», special «любой» → «доспех» / —.
+- Доспех быстрого снятия (XGE): type «доспех», special «лёгкий, средний или тяжёлый доспех» → «лёгкий, средний или тяжёлый доспех» / —.
+- Доспех грибковых спор (BMT): type «доспех», special «любой средний» → «любой средний» / medium_armor.
+- Доспех защиты (BGG): type «доспех», special «—» → «доспех» / —.
+- Доспех Зефира (BGG): type «доспех», special «легкий доспех» → «легкий доспех» / —.
+- Доспех магической силы (TCE): type «доспех», special «комплект доспехов» → «комплект доспехов» / —.
+- Доспех моряка (DMG): type «доспех», special «лёгкий, средний или тяжёлый доспех» → «лёгкий, средний или тяжёлый доспех» / —.
+- Доспех наемников Хеварда (LLK): type «доспех», special «—» → «доспех» / —.
+- Доспех последней битвы (EGtW): type «доспех», special «любой доспех» → «любой доспех» / —.
+- Доспех сопротивления (DMG): type «доспех», special «лёгкие, средний, тяжёлый» → «лёгкие, средний, тяжёлый» / —.
+- Доспех хаоса (LPZAE): type «доспех», special «любой доспех» → «любой доспех» / —.
+- Доспехи мрака (BMT): type «доспех», special «любой» → «доспех» / —.
+- Доспехи невесомости (BMT): type «доспех», special «любой» → «доспех» / —.
+- Доспехи непринужденности (LPZAE): type «доспех», special «любые средние доспехи» → «любые средние доспехи» / medium_armor.
+- Доспехи падшего (BMT): type «доспех», special «средний или тяжёлый» → «средний или тяжёлый» / heavy_armor,medium_armor.
+- Доспехи фей (BMT): type «доспех», special «любой» → «доспех» / —.
+- Дымящий доспех (XGE): type «доспех», special «любой доспех» → «любой доспех» / —.
+- Жестокое оружие (DMG): type «оружие», special «любое оружие» → «любое оружие» / —.
+- Жестокое оружие +1 (AI): type «оружие», special «рапира» → «рапира» / sword.
+- Живой доспех (ERLW): type «доспех», special «любой доспех» → «любой доспех» / —.
+- Живой щит (DMG): type «щит», special «—» → «щит» / —.
+- Заводные доспехи (BMT): type «доспех», special «любой тяжёлый» → «любой тяжёлый» / heavy_armor.
+- Защитник (DMG): type «рукопашное оружие», special «любой меч» → «любой меч» / sword.
+- Клинок Ахерона (EGtW): type «рукопашное оружие», special «любой меч» → «любой меч» / sword.
+- Клинок дурака (BMT): type «рукопашное оружие», special «любой меч» → «любой меч» / sword.
+- Клинок игрока (LLK): type «рукопашное оружие», special «—» → «мечи» / sword.
+- Клинок кровопролития (BGG): type «рукопашное оружие», special «—» → «мечи» / sword.
+- Клинок Медузы (LLK): type «рукопашное оружие», special «—» → «мечи» / sword.
+- Клинок превращения (LLK): type «рукопашное оружие», special «—» → «мечи» / sword.
+- Клинок разума (VGM): type «рукопашное оружие», special «любой меч» → «любой меч» / sword.
+- Клинок с вкованным делериумом (DoDk): type «рукопашное оружие», special «—» → «мечи» / sword.
+- Клинок удачи (DMG): type «рукопашное оружие», special «любой меч» → «любой меч» / sword.
+- Колотушки кающегося (tP): type «рукопашное оружие», special «кастеты, ножи-кастеты или катар» → «кастеты, ножи-кастеты или катар» / fist.
+- Комета Сокрушитель (DoDk): type «рукопашное оружие», special «—» → «дубинка, цеп, палица, молот, булава, боевой посох» / club.
+- Крыло дракона (FTD): type «дальнобойное оружие», special «любой лук» → «любой лук» / bow.
+- Ловящий стрелы щит (DMG): type «щит», special «—» → «щит» / —.
+- Лук скрещенных звезд (DoDk): type «дальнобойное оружие», special «—» → «лук или арбалет» / bow,crossbow.
+- Магическая силовая броня (TCE): type «доспех», special «комплект доспехов» → «комплект доспехов» / —.
+- Миззиевый доспех (GGR): type «доспех», special «средний или тяжелый доспех» → «средний или тяжелый доспех» / heavy_armor,medium_armor.
+- Мифрильный доспех (DMG): type «доспех», special «средний или тяжёлый, но не доспех из шкур» → «средний или тяжёлый, но не доспех из шкур» / heavy_armor,medium_armor.
+- Мифрильный доспех +1 (AI): type «доспех», special «средний или тяжёлый, но не доспех из шкур» → «средний или тяжёлый, но не доспех из шкур» / heavy_armor,medium_armor.
+- Морозный клинок (DMG): type «рукопашное оружие», special «любой меч» → «любой меч» / sword.
+- Океаническое оружие (TDCS): type «оружие», special «—» → «оружие» / —.
+- Оружие драконьего гнева (легендарное) (FTD): type «оружие», special «—» → «оружие» / —.
+- Оружие драконьего гнева (необычное) (FTD): type «оружие», special «—» → «оружие» / —.
+- Оружие драконьего гнева (очень редкое) (FTD): type «оружие», special «—» → «оружие» / —.
+- Оружие драконьего гнева (редкое) (FTD): type «оружие», special «—» → «оружие» / —.
+- Оружие из кости демона (CoA): type «рукопашное оружие», special «—» → «рукопашное оружие» / —.
+- Оружие мучительного паралича (CoA): type «рукопашное оружие», special «любое рукопашное оружие» → «любое рукопашное оружие» / —.
+- Оружие неминуемой гибели (EGtW): type «оружие», special «любое оружие» → «любое оружие» / —.
+- Оружие повеления Трона (BMT): type «оружие», special «любое» → «оружие» / —.
+- Оружие предупреждения (DMG): type «оружие», special «любое оружие» → «любое оружие» / —.
+- Оружие разрушения силы (BMT): type «оружие», special «любое оружие, наносящее дробящий урон» → «любое оружие, наносящее дробящий урон» / —.
+- Оружие хаоса (LPZAE): type «оружие», special «любое оружие» → «любое оружие» / —.
+- Панцирный доспех разума (VGM): type «доспех», special «любой тяжелый доспех» → «любой тяжелый доспех» / heavy_armor.
+- Руидиевое оружие (CRCotN): type «оружие», special «любое» → «оружие» / —.
+- Руидиевый доспех (CRCotN): type «доспех», special «средний или тяжелый, кроме шкурного» → «средний или тяжелый, кроме шкурного» / heavy_armor,medium_armor.
+- Сверкающий доспех (XGE): type «доспех», special «любой средний или тяжёлый доспех» → «любой средний или тяжёлый доспех» / heavy_armor,medium_armor.
+- Святой мститель (DMG): type «рукопашное оружие», special «любой меч» → «любой меч» / sword.
+- Убийца драконов (DMG): type «рукопашное оружие», special «любой меч» → «любой меч» / sword.
+- Убийца мертвецов (EGtW): type «оружие», special «любое» → «оружие» / —.
+- Улучшенная защита (TCE): type «доспех», special «любой доспех или щит» → «любой доспех или щит» / —.
+- Улучшенное оружие (TCE): type «рукопашное оружие», special «—» → «рукопашное оружие» / —.
+- Хрустальный клинок (FTD): type «рукопашное оружие», special «любой меч» → «любой меч» / sword.
+- Щит от заклинаний (DMG): type «щит», special «—» → «щит» / —.
+- Язык пламени (DMG): type «рукопашное оружие», special «любой меч» → «любой меч» / sword.
+
+Отступления от ручных правил:
+
+Контроль «Доспех моряка»: base_label «лёгкий, средний или тяжёлый доспех», base_filter нет (любой доспех).
+«Убийца великанов»: special «любой меч или топор», но тест test_concrete_base_filters_and_formulas требует самостоятельный двуручный меч — улучшение не создаётся.
+Точные виды, которых нет в _base_kinds, сведены к ближайшему виду: «рапира» → sword, «дубина»/«цеп» → club.
+- Вор девяти жизней (DMG): special «любой меч», type «рукопашное оружие»; было «только мечи» / sword, стало «любой меч» / sword.
+- Защитник (DMG): special «любой меч», type «рукопашное оружие»; было «только мечи» / sword, стало «любой меч» / sword.
+- Клинок Ахерона (EGtW): special «любой меч», type «рукопашное оружие»; было «мечи» / sword, стало «любой меч» / sword.
+- Клинок дурака (BMT): special «любой меч», type «рукопашное оружие»; было «мечи» / sword, стало «любой меч» / sword.
+- Клинок разума (VGM): special «любой меч», type «рукопашное оружие»; было «мечи» / sword, стало «любой меч» / sword.
+- Клинок удачи (DMG): special «любой меч», type «рукопашное оружие»; было «мечи» / sword, стало «любой меч» / sword.
+- Колотушки кающегося (tP): special «кастеты, ножи-кастеты или катар», type «рукопашное оружие»; было «кастеты, нож-кастеты, катар» / fist, стало «кастеты, ножи-кастеты или катар» / fist.
+- Морозный клинок (DMG): special «любой меч», type «рукопашное оружие»; было «мечи» / sword, стало «любой меч» / sword.
+- Панцирный доспех разума (VGM): special «любой тяжелый доспех», type «доспех»; было «только тяжёлый доспех» / heavy_armor, стало «любой тяжелый доспех» / heavy_armor.
+- Хрустальный клинок (FTD): special «любой меч», type «рукопашное оружие»; было «мечи» / sword, стало «любой меч» / sword.
+- Клинок игрока (LLK): special отсутствует, оставлено ручное правило «мечи» / sword.
+- Клинок кровопролития (BGG): special отсутствует, оставлено ручное правило «мечи» / sword.
+- Клинок Медузы (LLK): special отсутствует, оставлено ручное правило «мечи» / sword.
+- Клинок превращения (LLK): special отсутствует, оставлено ручное правило «мечи» / sword.
+- Клинок с вкованным делериумом (DoDk): special отсутствует, оставлено ручное правило «мечи» / sword.
+- Комета Сокрушитель (DoDk): special отсутствует, оставлено ручное правило «дубинка, цеп, палица, молот, булава, боевой посох» / club.
+- Лук скрещенных звезд (DoDk): special отсутствует, оставлено ручное правило «лук или арбалет» / bow,crossbow.
+
+Строки special без точного вида базы (base_filter пуст, base_label сохранён):
+
+- Адское оружие: «любое оружие» → «любое оружие»
+- Доспех антимагии: «любой» → «доспех»
+- Доспех быстрого снятия: «лёгкий, средний или тяжёлый доспех» → «лёгкий, средний или тяжёлый доспех»
+- Доспех Зефира: «легкий доспех» → «легкий доспех»
+- Доспех магической силы: «комплект доспехов» → «комплект доспехов»
+- Доспех моряка: «лёгкий, средний или тяжёлый доспех» → «лёгкий, средний или тяжёлый доспех»
+- Доспех последней битвы: «любой доспех» → «любой доспех»
+- Доспех сопротивления: «лёгкие, средний, тяжёлый» → «лёгкие, средний, тяжёлый»
+- Доспех хаоса: «любой доспех» → «любой доспех»
+- Доспехи мрака: «любой» → «доспех»
+- Доспехи невесомости: «любой» → «доспех»
+- Доспехи фей: «любой» → «доспех»
+- Дымящий доспех: «любой доспех» → «любой доспех»
+- Жестокое оружие: «любое оружие» → «любое оружие»
+- Живой доспех: «любой доспех» → «любой доспех»
+- Магическая силовая броня: «комплект доспехов» → «комплект доспехов»
+- Оружие мучительного паралича: «любое рукопашное оружие» → «любое рукопашное оружие»
+- Оружие неминуемой гибели: «любое оружие» → «любое оружие»
+- Оружие повеления Трона: «любое» → «оружие»
+- Оружие предупреждения: «любое оружие» → «любое оружие»
+- Оружие разрушения силы: «любое оружие, наносящее дробящий урон» → «любое оружие, наносящее дробящий урон»
+- Оружие хаоса: «любое оружие» → «любое оружие»
+- Руидиевое оружие: «любое» → «оружие»
+- Убийца мертвецов: «любое» → «оружие»
+- Улучшенная защита: «любой доспех или щит» → «любой доспех или щит»
+
+### Редкость
+
+Совпадает с rarityRaw: да (кроме VARIES и UNKNOWN). VARIES: 24, UNKNOWN/пусто: 38, прочих расхождений: 0.
+
+
+## 4. Синонимы поиска
+
+Записей: 1768, средняя длина: 9.04, минимум: 1, максимум: 12, меньше 5: 167.
+
+Примеры:
+
+- Алебарда: Halberd; Оружие; Воинское оружие; Воинское; Рукопашное оружие; Рукопашное
+- Арбалет, лёгкий: Crossbow, light; crossbow; light; Арбалет; лёгкий; Оружие; Простое оружие; Простое
+- Арбалет, ручной: Crossbow, hand; crossbow; hand; Арбалет; ручной; Оружие; Воинское оружие; Воинское
+- Арбалет, тяжёлый: Crossbow, heavy; crossbow; heavy; Арбалет; тяжёлый; Оружие; Воинское оружие; Воинское
+- Баржевое весло: Barge Pole; barge; pole; Баржевое; весло; Оружие; Простое оружие; Простое
+- Боевая кирка: War Pick; war; pick; Боевая; кирка; Оружие; Воинское оружие; Воинское
+- Боевая коса: Battle Scythe; battle; scythe; Боевая; коса; Оружие; Простое оружие; Простое
+- Боевой молот: Warhammer; Боевой; молот; Оружие; Воинское оружие; Воинское; Рукопашное оружие; Рукопашное
+- Боевой посох: Quarterstaff; Боевой; посох; Оружие; Простое оружие; Простое; Рукопашное оружие; Рукопашное
+- Боевой топор: Battleaxe; Боевой; топор; Оружие; Воинское оружие; Воинское; Рукопашное оружие; Рукопашное

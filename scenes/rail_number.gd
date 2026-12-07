@@ -75,7 +75,8 @@ func _digits_count() -> int:
 
 func _digit_max(place: int) -> int:
 	if place == 0:
-		return 9
+		## Однозначный максимум (заряды < 10) — рельса 0…max, а не 0…9.
+		return clampi(max_value, 0, 9)
 	var divider := int(pow(10, place))
 	var max_digit := (max_value / divider) % 10
 	return clampi(max_digit if divider * 10 > max_value else 9, 0, 9)

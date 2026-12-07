@@ -9,6 +9,8 @@ var id: String = ""
 var name: String = ""
 var db_id: String = ""
 var category: String = "gear"
+## Подробный тип предмета («лёгкий доспех», «воинское оружие», «кольцо»).
+var item_type: String = ""
 var rarity: Variant = null
 var weight_lb: Variant = null
 var count: int = 1
@@ -19,6 +21,13 @@ var attunement: bool = false
 var consumable: bool = false
 var charges: Variant = null
 var equipped: bool = false
+## Настроен ли персонаж на предмет (отдельно от экипировки).
+var attuned: bool = false
+## Контейнер и его содержимое (сумка, набор, инструменты).
+var container: bool = false
+var fixed_weight: bool = false
+var weight_includes_contents: bool = false
+var contents: Array = []
 ## Базовый заклинательный фокус (кристалл, посох, палочка…) — цель для «фокуса +N».
 var focus: bool = false
 ## Теги предмета (оружие, доспех, контейнеры…): карточка и фильтры словаря.
@@ -31,7 +40,7 @@ const MAX_MAGIC_BONUS := 3
 
 
 ## Словарь тегов (порядок чипов в фильтрах словаря).
-const TAG_VOCABULARY := ["Боеприпасы", "Бросаемое", "Воинское оружие",
+const TAG_VOCABULARY := ["Боеприпасы", "Метательное", "Воинское оружие",
 		"Дальнобойное оружие", "Доспех", "Еда и напитки", "Ездовое животное",
 		"Игровой набор", "Инструменты", "Инструменты ремесленников", "Контейнеры",
 		"Лёгкий доспех", "Магическая фокусировка", "Муз. инструменты", "Наборы",
@@ -95,6 +104,7 @@ static func from_db(db_item: Dictionary) -> ItemInstance:
 	item.name = str(pack["name"])
 	item.db_id = str(db_item.get("id", ""))
 	item.category = str(db_item.get("category", "gear"))
+	item.item_type = str(db_item.get("item_type", ""))
 	item.rarity = db_item.get("rarity")
 	item.count = int(pack["count"])
 	item.weight_lb = _per_unit(db_item.get("weight_lb"), item.count)
@@ -106,6 +116,10 @@ static func from_db(db_item: Dictionary) -> ItemInstance:
 	item.focus = bool(db_item.get("focus", false))
 	item.tags = _string_list(db_item.get("tags"))
 	item.effects = _merged_effects(db_item.get("effects", {}))
+	item.container = bool(db_item.get("container", false))
+	item.fixed_weight = bool(db_item.get("fixed_weight", false))
+	item.weight_includes_contents = bool(
+			db_item.get("weight_includes_contents", false))
 	## Заряды — только если словарь явно задаёт их максимум (жезлы, палочки).
 	var charges_max: Variant = db_item.get("charges_max")
 	if charges_max != null and int(charges_max) > 0:
@@ -122,6 +136,7 @@ static func from_dict(data: Dictionary) -> ItemInstance:
 	item.name = str(data.get("name", ""))
 	item.db_id = str(data.get("db_id", ""))
 	item.category = str(data.get("category", "gear"))
+	item.item_type = str(data.get("item_type", ""))
 	item.rarity = data.get("rarity")
 	item.weight_lb = data.get("weight_lb")
 	item.count = maxi(0, int(data.get("count", 1)))
@@ -132,6 +147,15 @@ static func from_dict(data: Dictionary) -> ItemInstance:
 	item.consumable = bool(data.get("consumable", false))
 	item.focus = bool(data.get("focus", false))
 	item.tags = _string_list(data.get("tags"))
+	item.container = bool(data.get("container", false))
+	item.fixed_weight = bool(data.get("fixed_weight", false))
+	item.weight_includes_contents = bool(
+			data.get("weight_includes_contents", false))
+	var raw_contents: Variant = data.get("contents")
+	if raw_contents is Array:
+		for raw in raw_contents:
+			if raw is Dictionary:
+				item.contents.append(ItemInstance.from_dict(raw))
 	if not item.focus and not item.db_id.is_empty():
 		item.focus = item.db_id in FOCUS_BASE_IDS
 	var raw_charges: Variant = data.get("charges")
@@ -146,6 +170,12 @@ static func from_dict(data: Dictionary) -> ItemInstance:
 			and int(item.charges.get("max", 0)) <= 1:
 		item.charges = null
 	item.equipped = bool(data.get("equipped", false))
+	## Старые сохранения не знали отдельной настройки: считаем её
+	## действующей у экипированных предметов с требованием настройки.
+	if data.has("attuned"):
+		item.attuned = bool(data.get("attuned", false))
+	else:
+		item.attuned = item.equipped and item.attunement
 	item.effects = _merged_effects(data.get("effects", {}))
 	item.magic_bonus = clampi(int(data.get("magic_bonus", 0)), 0, MAX_MAGIC_BONUS)
 	item.sync_magic_bonus()
@@ -186,6 +216,7 @@ func to_dict() -> Dictionary:
 		"name": name,
 		"db_id": db_id,
 		"category": category,
+		"item_type": item_type,
 		"rarity": rarity,
 		"weight_lb": weight_lb,
 		"count": count,
@@ -196,6 +227,11 @@ func to_dict() -> Dictionary:
 		"consumable": consumable,
 		"charges": charges,
 		"equipped": equipped,
+		"attuned": attuned,
+		"container": container,
+		"fixed_weight": fixed_weight,
+		"weight_includes_contents": weight_includes_contents,
+		"contents": _contents_to_dict(),
 		"focus": focus,
 		"tags": tags.duplicate(),
 		"effects": effects.duplicate(true),
@@ -223,6 +259,38 @@ func total_weight() -> float:
 	if weight_lb == null:
 		return 0.0
 	return float(weight_lb) * maxi(0, count)
+
+
+## Вес в инвентаре: содержимое вложено; «включает содержимое» и сумка
+## хранения сохраняют собственный вес, обычный контейнер тяжелеет.
+func inventory_weight() -> float:
+	var total := total_weight()
+	if not container or fixed_weight or weight_includes_contents:
+		return total
+	for child in contents:
+		if child is ItemInstance:
+			total += (child as ItemInstance).inventory_weight()
+	return total
+
+
+func contents_weight() -> float:
+	var total := 0.0
+	for child in contents:
+		if child is ItemInstance:
+			total += (child as ItemInstance).inventory_weight()
+	return total
+
+
+func has_contents() -> bool:
+	return not contents.is_empty()
+
+
+func _contents_to_dict() -> Array:
+	var result: Array = []
+	for child in contents:
+		if child is ItemInstance:
+			result.append((child as ItemInstance).to_dict())
+	return result
 
 
 func has_charges() -> bool:
@@ -263,6 +331,7 @@ func copy_params_from(db_item: Dictionary) -> void:
 	weight_lb = db_item.get("weight_lb")
 	price_cp = db_item.get("price_cp")
 	category = str(db_item.get("category", category))
+	item_type = str(db_item.get("item_type", ""))
 	focus = bool(db_item.get("focus", false))
 	tags = _string_list(db_item.get("tags"))
 	effects = _merged_effects(db_item.get("effects", {}))
@@ -430,6 +499,10 @@ static func _base_kinds(base_name: String, tags: Array) -> Array:
 				break
 	if tags.has("Тяжёлый доспех"):
 		kinds.append("heavy_armor")
+	if tags.has("Средний доспех"):
+		kinds.append("medium_armor")
+	if low.contains("шкур"):
+		kinds.append("hide_armor")
 	if tags.has("Священный символ"):
 		kinds.append("cleric_focus")
 	return kinds
@@ -444,6 +517,12 @@ static func _base_filter_allows(modifier: Dictionary, base_name: String,
 	if filters.is_empty():
 		return true
 	var kinds := _base_kinds(base_name, tags)
+	## Исключение из правил базы: например, адамант без шкурного доспеха.
+	var excluded: Variant = modifier.get("base_exclude")
+	if excluded is Array:
+		for kind in excluded:
+			if kinds.has(str(kind)):
+				return false
 	for kind in filters:
 		if kinds.has(str(kind)):
 			return true

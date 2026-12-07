@@ -3,6 +3,8 @@ extends Control
 ## список с дрэгом и карточка предмета.
 
 const ROW_HEIGHT := 96
+## Компактная строка: без зарядов и без счётчика расхода.
+const COMPACT_ROW_HEIGHT := 52
 const ITEM_CARD_SCENE := preload("res://scenes/item_card.tscn")
 
 const CURRENCY_TITLES := {
@@ -51,6 +53,11 @@ var _ghost_label: Label
 var _ghost_center := Vector2.ZERO
 
 var _rows: Dictionary = {}
+## Блоки/строки контейнеров для определения цели перетаскивания.
+var _container_blocks: Dictionary = {}
+var _drop_container_id: String = ""
+## Свёрнутые контейнеры: быстрый тап скрывает/показывает содержимое.
+var _collapsed_containers: Dictionary = {}
 var _hold_timer: Timer
 var _pressed_id: String = ""
 var _press_global := Vector2.ZERO
@@ -725,13 +732,32 @@ func _refresh_summary() -> void:
 	_clear(_summary_box)
 	var character: CharacterState = App.character
 	var items: Array = App.inventory.items
-	_summary_box.add_child(_label("КД: %d" % Rules.armor_class(character, items), 26))
+	var content := HBoxContainer.new()
+	content.add_theme_constant_override("separation", 12)
+	_summary_box.add_child(content)
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.clip_contents = true
+	info.add_theme_constant_override("separation", 2)
+	content.add_child(info)
+	var shield := AcShield.new()
+	shield.setup(Rules.armor_class(character, items),
+			App.inventory.attunement_count(), character.attunement_limit,
+			_has_equipped_shield(items))
+	shield.size_flags_horizontal = Control.SIZE_SHRINK_END
+	shield.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	content.add_child(shield)
 
 	var stat := Rules.magic_stat(character)
 	if not stat.is_empty():
-		_summary_box.add_child(_label("Сл заклинаний: %d" % Rules.spell_dc(character, items), 20))
-		_summary_box.add_child(_label("Атака заклинанием: %s" % Rules.signed_number(
-				Rules.spell_attack(character, items)), 20))
+		var spell_flow := HFlowContainer.new()
+		spell_flow.add_theme_constant_override("h_separation", 5)
+		spell_flow.add_theme_constant_override("v_separation", 5)
+		spell_flow.add_child(_stat_badge("Сл заклинаний",
+				str(Rules.spell_dc(character, items))))
+		spell_flow.add_child(_stat_badge("Атака заклинанием",
+				Rules.signed_number(Rules.spell_attack(character, items))))
+		info.add_child(spell_flow)
 
 	for item in items:
 		if not (item is ItemInstance) or not item.equipped:
@@ -740,16 +766,30 @@ func _refresh_summary() -> void:
 			continue
 		var attack := Rules.weapon_attack(item, character)
 		var damage := Rules.weapon_damage_text(item, character)
-		_summary_box.add_child(_label("%s %s, %s" % [item.name, Rules.signed_number(attack), damage], 18))
+		info.add_child(_label(item.name, 17))
+		var weapon_flow := HFlowContainer.new()
+		weapon_flow.add_theme_constant_override("h_separation", 5)
+		weapon_flow.add_theme_constant_override("v_separation", 5)
+		weapon_flow.add_child(_stat_badge("Попадание", Rules.signed_number(attack)))
+		weapon_flow.add_child(_stat_badge("Урон", damage))
+		info.add_child(weapon_flow)
 
-	_summary_box.add_child(_label("Настройки: %d/%d" % [
-		App.inventory.attunement_count(), character.attunement_limit], 18))
 	var total_weight := App.inventory.total_weight(App.coins_have_weight)
 	var capacity := Rules.carry_capacity(character)
 	var weight_text := "Вес: %s / %s фнт" % [number_text(total_weight), number_text(capacity)]
 	if total_weight > capacity:
 		weight_text += " · перегружен"
-	_summary_box.add_child(_label(weight_text, 18))
+	info.add_child(_label(weight_text, 18))
+
+
+## Экипирован ли щит: точка в нижней части виджета КД.
+func _has_equipped_shield(items: Array) -> bool:
+	for item in items:
+		if not (item is ItemInstance) or not item.equipped:
+			continue
+		if item.category == "shield" or item.has_tag("Щит"):
+			return true
+	return false
 
 
 func _refresh_money() -> void:
@@ -766,6 +806,8 @@ func _rebuild_list() -> void:
 	var previous_scroll := _scroll.scroll_vertical
 	_clear(_list_box)
 	_rows.clear()
+	_container_blocks.clear()
+	_drop_container_id = ""
 	for item in App.inventory.items:
 		var row := _make_row(item)
 		_list_box.add_child(row)
@@ -775,11 +817,18 @@ func _rebuild_list() -> void:
 
 
 func _make_row(item: ItemInstance) -> Control:
+	var collapsed := item.container and bool(_collapsed_containers.get(item.id, false))
+	## Компактно — всё без зарядов и счётчика расхода, независимо от вложенности.
+	var compact := not item.has_charges() and not item.is_counted()
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(0, ROW_HEIGHT)
+	panel.custom_minimum_size = Vector2(0,
+			COMPACT_ROW_HEIGHT if compact else ROW_HEIGHT)
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	var margin := _margin()
+	if compact:
+		for side in ["left", "top", "right", "bottom"]:
+			margin.add_theme_constant_override("margin_" + side, 4)
 	panel.add_child(margin)
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override("separation", 2)
@@ -792,23 +841,34 @@ func _make_row(item: ItemInstance) -> Control:
 
 	var title := Label.new()
 	title.text = item.name
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.clip_text = true
+	title.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	## Без clip_text и overrun: иначе Label со сжатием получает нулевую ширину.
+	title.clip_text = false
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if compact:
+		title.add_theme_font_size_override("font_size", 16)
+	if item.container:
+		var arrow := Label.new()
+		arrow.text = "▸" if collapsed else "▾"
+		arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		arrow.add_theme_font_size_override("font_size", 16 if compact else 18)
+		arrow.add_theme_color_override("font_color", AppTheme.INK_SOFT)
+		arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(arrow)
 	row.add_child(title)
 
-	## Вес в списке — только у одиночных предметов; у товаров с количеством
-	## он виден в карточке (v1.11).
-	if item.count <= 1:
-		var weight := Label.new()
-		weight.text = _row_weight_text(item)
-		weight.custom_minimum_size = Vector2(110, 0)
-		weight.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		weight.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		weight.add_theme_font_size_override("font_size", 16)
-		weight.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(weight)
+	## Отметки состояния — слева от массы, чтобы не сдвигать её.
+	if item.equipped:
+		row.add_child(_status_mark("equipped"))
+	if item.attuned:
+		row.add_child(_status_mark("attuned"))
+
+	## Свободное место после названия и отметок; числа прижаты вправо.
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(spacer)
 
 	if item.has_charges():
 		## Заряды — обычная горизонтальная рельса отдельной строкой.
@@ -829,15 +889,52 @@ func _make_row(item: ItemInstance) -> Control:
 		_add_counter(row, str(item.count),
 				_change_count.bind(item.id, -1),
 				_change_count.bind(item.id, 1),
-				_open_count_entry.bind(item.id))
+				_open_count_entry.bind(item.id), compact)
 
-	if item.equipped:
-		row.add_child(_mark_dot(true))
-	if item.attunement:
-		row.add_child(_mark_dot(false))
+	## Масса — последняя в строке; отметки и счётчик её не двигают.
+	if item.count <= 1:
+		var weight := Label.new()
+		weight.text = _row_weight_text(item)
+		weight.custom_minimum_size = Vector2(80 if compact else 110, 0)
+		weight.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		weight.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		weight.add_theme_font_size_override("font_size", 14 if compact else 16)
+		weight.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(weight)
 
 	panel.gui_input.connect(_on_row_input.bind(item.id, panel))
-	return panel
+	var control: Control = _container_block(item, panel) \
+		if item.container and item.has_contents() and not collapsed else panel
+	if item.container:
+		_container_blocks[item.id] = control
+	return control
+
+
+## Контейнер большим блоком: строка предмета и вложенное содержимое
+## с отступом и вертикальной линией.
+func _container_block(item: ItemInstance, header: Control) -> Control:
+	var block := VBoxContainer.new()
+	block.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	block.add_theme_constant_override("separation", 2)
+	block.add_child(header)
+	var indent_panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0, 0, 0, 0)
+	style.border_color = Color(0.541, 0.427, 0.231, 0.45)
+	style.set_border_width_all(0)
+	style.border_width_left = 2
+	style.content_margin_left = 16.0
+	style.content_margin_top = 2.0
+	style.content_margin_bottom = 2.0
+	indent_panel.add_theme_stylebox_override("panel", style)
+	var children_box := VBoxContainer.new()
+	children_box.add_theme_constant_override("separation", 2)
+	for child in item.contents:
+		if child is ItemInstance:
+			children_box.add_child(_make_row(child))
+	indent_panel.add_child(children_box)
+	block.add_child(indent_panel)
+	return block
 
 
 func _on_row_input(event: InputEvent, item_id: String, row: Control) -> void:
@@ -923,6 +1020,7 @@ func _start_drag() -> void:
 	_drag_id = _pressed_id
 	_drag_axis = ""
 	_drag_delta = Vector2.ZERO
+	_set_drop_target("")
 	## Призрак стартует под текущим положением пальца, а не в точке нажатия.
 	_ghost_center = _clamp_to_screen(_pointer_global)
 	_ghost_label.text = item.name
@@ -943,11 +1041,66 @@ func _drag_motion(relative: Vector2) -> void:
 	_update_ghost_position()
 	var deleting := _is_delete_hover()
 	_ghost.modulate = Color(1.0, 0.45, 0.45) if (_drag_axis == "x" and deleting) else Color.WHITE
-	if _drag_axis == "y":
+	if _drag_axis == "x":
+		_set_drop_target("")
+		return
+	_set_drop_target(_container_under_pointer())
+	if _drop_container_id.is_empty():
 		_reorder_dragged_row()
 
 
+## Контейнер под пальцем: берём самый маленький блок (самый глубокий).
+func _container_under_pointer() -> String:
+	var dragged: ItemInstance = App.inventory.find_item(_drag_id)
+	if dragged == null:
+		return ""
+	var best := ""
+	var best_area := INF
+	for container_id in _container_blocks.keys():
+		if container_id == _drag_id:
+			continue
+		if _item_contains(dragged, str(container_id)):
+			continue
+		var control: Variant = _container_blocks[container_id]
+		if not (control is Control) or not is_instance_valid(control):
+			continue
+		var rect := (control as Control).get_global_rect()
+		if not rect.has_point(_pointer_global):
+			continue
+		var area := rect.size.x * rect.size.y
+		if area < best_area:
+			best_area = area
+			best = str(container_id)
+	return best
+
+
+func _item_contains(container: ItemInstance, item_id: String) -> bool:
+	for child in container.contents:
+		if not (child is ItemInstance):
+			continue
+		if child.id == item_id or _item_contains(child, item_id):
+			return true
+	return false
+
+
+func _set_drop_target(container_id: String) -> void:
+	if container_id == _drop_container_id:
+		return
+	if not _drop_container_id.is_empty():
+		var old: Variant = _container_blocks.get(_drop_container_id)
+		if old is Control and is_instance_valid(old):
+			(old as Control).modulate = Color.WHITE
+	_drop_container_id = container_id
+	if not container_id.is_empty():
+		var target: Variant = _container_blocks.get(container_id)
+		if target is Control and is_instance_valid(target):
+			(target as Control).modulate = Color(1.0, 0.94, 0.62)
+
+
 func _reorder_dragged_row() -> void:
+	## Вложенные предметы не переставляются внутри контейнера.
+	if App.inventory.parent_of(_drag_id) != null:
+		return
 	var target := _target_index(_ghost_center.y)
 	var current: int = App.inventory.index_of(_drag_id)
 	if target >= 0 and target != current:
@@ -976,18 +1129,50 @@ func _finish_press() -> void:
 	var deleting := _is_delete_hover()
 	var pressed := _pressed_id
 	var moved := _drag_delta.length()
+	var drop_id := _drop_container_id
+	var target_index := _target_index(_ghost_center.y)
 	_reset_press()
 	if was_dragging:
 		if axis == "x" and deleting and not drag_id.is_empty():
 			App.delete_item(drag_id)
 			_refresh()
-		else:
+			return
+		## Долгое нажатие без движения — открыть карточку.
+		if moved <= 12.0 and axis.is_empty() and not deleting:
+			var held: ItemInstance = App.inventory.find_item(drag_id)
+			if held != null:
+				_open_card(held)
+			return
+		var parent: ItemInstance = App.inventory.parent_of(drag_id)
+		if not drop_id.is_empty():
+			if parent == null or parent.id != drop_id:
+				App.inventory.move_item_to_container(drag_id, drop_id)
+				_collapsed_containers.erase(drop_id)
 			App.notify_changed()
+			return
+		if parent != null:
+			App.inventory.move_item_to_top(drag_id, target_index)
+			App.notify_changed()
+			return
+		App.notify_changed()
 		return
 	if not pressed.is_empty() and moved <= 12.0:
 		var item: ItemInstance = App.inventory.find_item(pressed)
-		if item != null:
+		if item == null:
+			return
+		if item.container:
+			_toggle_container(item.id)
+		else:
 			_open_card(item)
+
+
+## Быстрый тап по контейнеру: показать/скрыть содержимое.
+func _toggle_container(item_id: String) -> void:
+	if bool(_collapsed_containers.get(item_id, false)):
+		_collapsed_containers.erase(item_id)
+	else:
+		_collapsed_containers[item_id] = true
+	_rebuild_list()
 
 
 func _reset_press() -> void:
@@ -996,6 +1181,7 @@ func _reset_press() -> void:
 	_dragging = false
 	_drag_axis = ""
 	_drag_delta = Vector2.ZERO
+	_set_drop_target("")
 	_ghost.visible = false
 	_ghost.modulate = Color.WHITE
 
@@ -1088,7 +1274,7 @@ func _open_dictionary() -> void:
 	if _pending_modifier.is_empty():
 		entries = App.library_entries()
 	else:
-		title = "Выберите основу для «%s»" % str(_pending_source.get("name", ""))
+		title = _modifier_prompt(_pending_source).trim_suffix(":")
 		for entry in App.item_db.items:
 			if not (entry is Dictionary):
 				continue
@@ -1123,12 +1309,22 @@ func _start_modifier(entry: Dictionary) -> void:
 	_maybe_show_modifier_hint()
 	_pending_modifier = ItemInstance.modifier_of(entry).duplicate(true)
 	_pending_source = entry
-	_pending_label.text = "Выберите основу для «%s»:" % str(entry.get("name", ""))
+	_pending_label.text = _modifier_prompt(entry)
 	_pending_box.visible = true
 	_search_edit.placeholder_text = "Название базового предмета"
 	_search_edit.text = ""
 	_search_edit.grab_focus()
 	_update_suggestions("")
+
+
+## «Выберите основу для «Доспех моряка» (лёгкий, средний или тяжёлый доспех):» —
+## база улучшения из базы данных показывается рядом с названием.
+func _modifier_prompt(entry: Dictionary) -> String:
+	var text := "Выберите основу для «%s»:" % str(entry.get("name", ""))
+	var base_label := str(ItemInstance.modifier_of(entry).get("base_label", ""))
+	if not base_label.is_empty():
+		text = "Выберите основу для «%s» (%s):" % [str(entry.get("name", "")), base_label]
+	return text
 
 
 ## При первом выборе улучшения — короткое окно-объяснение (v1.8).
@@ -1326,19 +1522,19 @@ func _set_charge_value(value: int, item_id: String) -> void:
 
 ## Общий вид счётчика: «− значение +», долгое нажатие — точный ввод.
 func _add_counter(row: HBoxContainer, text: String, on_minus: Callable,
-		on_plus: Callable, on_precise: Callable) -> void:
-	var minus := _mini_button("−")
+		on_plus: Callable, on_precise: Callable, compact: bool = false) -> void:
+	var minus := _mini_button("−", compact)
 	minus.pressed.connect(on_minus)
 	row.add_child(minus)
 	var value := Label.new()
 	value.text = text
-	value.custom_minimum_size = Vector2(64, 0)
+	value.custom_minimum_size = Vector2(44 if compact else 64, 0)
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	value.add_theme_font_size_override("font_size", 16)
+	value.add_theme_font_size_override("font_size", 14 if compact else 16)
 	row.add_child(value)
 	LongPress.attach_control(value, on_precise)
-	var plus := _mini_button("+")
+	var plus := _mini_button("+", compact)
 	plus.pressed.connect(on_plus)
 	row.add_child(plus)
 
@@ -1384,7 +1580,7 @@ func _on_card_closed() -> void:
 func _row_weight_text(item: ItemInstance) -> String:
 	if item.weight_lb == null:
 		return "—" if item.count <= 1 else "— ×%d" % item.count
-	var weight := number_text(item.total_weight())
+	var weight := number_text(item.inventory_weight())
 	if item.count > 1:
 		return "%s фнт ×%d" % [weight, item.count]
 	return "%s фнт" % weight
@@ -1406,6 +1602,42 @@ func _margin() -> MarginContainer:
 	return margin
 
 
+## Плашка значения: подпись сверху, крупное значение снизу.
+func _stat_badge(caption: String, value: String) -> Control:
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.914, 0.847, 0.690, 0.55)
+	style.border_color = Color(0.541, 0.427, 0.231, 0.45)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(8)
+	style.content_margin_left = 7.0
+	style.content_margin_right = 7.0
+	style.content_margin_top = 3.0
+	style.content_margin_bottom = 4.0
+	panel.add_theme_stylebox_override("panel", style)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 0)
+	var caption_label := Label.new()
+	caption_label.text = caption
+	caption_label.add_theme_font_size_override("font_size", 11)
+	caption_label.add_theme_color_override("font_color", AppTheme.INK_SOFT)
+	caption_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var value_label := Label.new()
+	value_label.text = value
+	## Формулу не переносим: «1к8+2» должна оставаться одной строкой.
+	value_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	value_label.custom_minimum_size = Vector2(52, 0)
+	value_label.add_theme_font_size_override("font_size", 18)
+	value_label.add_theme_font_override("font", AppTheme.bold_font())
+	value_label.add_theme_color_override("font_color", AppTheme.INK)
+	value_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(caption_label)
+	column.add_child(value_label)
+	panel.add_child(column)
+	return panel
+
+
 func _label(text: String, font_size: int) -> Label:
 	var label := Label.new()
 	label.text = text
@@ -1415,26 +1647,18 @@ func _label(text: String, font_size: int) -> Label:
 	return label
 
 
-func _mark_dot(filled: bool) -> Control:
-	## ⬤ экипировки и ⊛ настройки рисуем StyleBox: в шрифте темы этих глифов нет.
-	var dot := PanelContainer.new()
-	dot.custom_minimum_size = Vector2(28, 28)
-	dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = AppTheme.BRASS if filled else Color(0.0, 0.0, 0.0, 0.0)
-	style.border_color = AppTheme.BRASS
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(14)
-	dot.add_theme_stylebox_override("panel", style)
-	return dot
+func _status_mark(mode: String) -> Control:
+	var mark := StatusMark.new()
+	mark.setup(mode)
+	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return mark
 
 
-func _mini_button(text: String) -> Button:
+func _mini_button(text: String, compact: bool = false) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.custom_minimum_size = Vector2(64, 64)
-	button.add_theme_font_size_override("font_size", 18)
+	button.custom_minimum_size = Vector2(40, 40) if compact else Vector2(64, 64)
+	button.add_theme_font_size_override("font_size", 14 if compact else 18)
 	return button
 
 

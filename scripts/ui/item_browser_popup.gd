@@ -19,12 +19,51 @@ const CATEGORY_NAMES := {
 
 var _title: Label
 var _search: LineEdit
-var _filter_row: HFlowContainer
+var _filter_scroll: ScrollContainer
+var _filters_box: VBoxContainer
 var _list: ItemList
 var _margin: MarginContainer
 var _entries: Array = []
-var _selected_tags: Array = []
+## Нормализованные синонимы каждой записи, параллельно _entries.
+var _syn_cache: Array = []
+## Выбранные значения фильтров: ключ блока → массив меток.
+var _selected: Dictionary = {}
+var _block_checks: Dictionary = {}
+var _block_chips: Dictionary = {}
 var _base_title := "Словарь предметов"
+
+## Блоки фильтров: внутри блока варианты по ИЛИ, между блоками — по И.
+const FILTER_BLOCKS := [
+	{"key": "rarity", "title": "Редкость"},
+	{"key": "type", "title": "Тип предмета"},
+	{"key": "attunement", "title": "Настройка"},
+	{"key": "consumable", "title": "Расходуемый при использовании"},
+	{"key": "charges", "title": "Есть заряды"},
+	{"key": "curse", "title": "Проклятие"},
+]
+
+## Порядок чипов редкости; «базовый» — все немагические базы.
+const RARITY_ORDER := ["обычный", "необычный", "редкий", "очень редкий",
+		"легендарный", "артефакт", "редкость не определена",
+		"редкость варьируется", "базовый"]
+
+## Порядок типов: сверху общий тип, ниже его подтипы (плоский список).
+const TYPE_ORDER := [
+		"оружие", "рукопашное оружие", "простое рукопашное оружие",
+		"воинское рукопашное оружие", "экзотическое рукопашное оружие",
+		"дальнобойное оружие", "простое дальнобойное оружие",
+		"воинское дальнобойное оружие", "экзотическое дальнобойное оружие",
+		"огнестрельное оружие",
+		"доспех", "лёгкий доспех", "средний доспех", "тяжёлый доспех",
+		"щит",
+		"фокусировка", "магическая фокусировка", "волшебная палочка", "жезл",
+		"посох", "кристалл", "сфера",
+		"священный символ", "амулет", "эмблема", "реликварий",
+		"фокусировка друида", "веточка омелы", "тотем",
+		"тисовая палочка",
+		"кольцо", "свиток", "зелье", "боеприпасы", "чудесный предмет",
+		"снаряжение", "метательное", "инструмент", "расходуемый предмет",
+		"магический предмет"]
 
 
 func _ready() -> void:
@@ -38,7 +77,13 @@ func open(title: String, entries: Array) -> void:
 		_build()
 	_base_title = title
 	_entries = entries
-	_selected_tags.clear()
+	_syn_cache.clear()
+	for entry in _entries:
+		if entry is Dictionary:
+			_syn_cache.append(ItemDB.normalized_synonyms(entry))
+		else:
+			_syn_cache.append(PackedStringArray())
+	_selected.clear()
 	_build_filters()
 	visible = true
 	_search.text = ""
@@ -108,15 +153,20 @@ func _build() -> void:
 	_search.text_submitted.connect(func(_text: String) -> void: _choose_selected())
 	column.add_child(_search)
 
-	## Чипы-фильтры по тегам (оружие, доспех, контейнеры…).
-	_filter_row = HFlowContainer.new()
-	_filter_row.add_theme_constant_override("h_separation", 4)
-	_filter_row.add_theme_constant_override("v_separation", 4)
-	column.add_child(_filter_row)
+	## Фильтры — отдельными блоками в прокручиваемой области.
+	_filter_scroll = ScrollContainer.new()
+	_filter_scroll.custom_minimum_size = Vector2(0, 220)
+	_filter_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_filter_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(_filter_scroll)
+	_filters_box = VBoxContainer.new()
+	_filters_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_filters_box.add_theme_constant_override("separation", 6)
+	_filter_scroll.add_child(_filters_box)
 
 	var list_wrap := Control.new()
 	list_wrap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	list_wrap.custom_minimum_size = Vector2(0, 480)
+	list_wrap.custom_minimum_size = Vector2(0, 300)
 	column.add_child(list_wrap)
 	_list = ItemList.new()
 	_list.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -158,76 +208,279 @@ func _refresh(text: String) -> void:
 		return
 	_list.clear()
 	var norm := ItemDB.normalize(text.strip_edges())
-	for entry in _entries:
+	## Сначала совпадения по названию, ниже — по синонимам (скрытое поле).
+	var exact: Array = []
+	var by_synonym: Array = []
+	for index in _entries.size():
+		var entry: Variant = _entries[index]
 		if not (entry is Dictionary):
 			continue
-		var item_name := str(entry.get("name", ""))
-		if not norm.is_empty() and not ItemDB.normalize(item_name).contains(norm):
+		if not _matches_filters(entry):
 			continue
-		if not _matches_tags(entry):
-			continue
-		var category := str(entry.get("category", ""))
-		var suffix := ""
-		if CATEGORY_NAMES.has(category):
-			suffix = "  ·  " + str(CATEGORY_NAMES[category])
-		var index := _list.add_item(item_name + suffix)
-		_list.set_item_metadata(index, entry)
+		if norm.is_empty() or _name_matches(entry, norm):
+			exact.append(entry)
+		elif _synonym_matches(index, norm):
+			by_synonym.append(entry)
+	for entry in exact:
+		_add_entry_row(entry)
+	for entry in by_synonym:
+		_add_entry_row(entry)
 	_title.text = "%s (%d)" % [_base_title, _list.item_count]
 
 
-func _matches_tags(entry: Dictionary) -> bool:
-	if _selected_tags.is_empty():
-		return true
-	var entry_tags: Variant = entry.get("tags", [])
-	if not (entry_tags is Array):
-		return false
-	for tag in _selected_tags:
-		if entry_tags.has(tag):
+## Совпадение по собственным именам записи: русское, английское, алиасы.
+func _name_matches(entry: Dictionary, norm: String) -> bool:
+	for candidate in _name_candidates(entry):
+		if ItemDB.normalize(candidate).contains(norm):
 			return true
 	return false
 
 
+func _name_candidates(entry: Dictionary) -> Array:
+	var result: Array = [str(entry.get("name", "")), str(entry.get("name_eng", ""))]
+	var aliases: Variant = entry.get("aliases")
+	if aliases is Array:
+		for alias in aliases:
+			result.append(str(alias))
+	return result
+
+
+func _synonym_matches(index: int, norm: String) -> bool:
+	if index < 0 or index >= _syn_cache.size():
+		return false
+	var synonyms: Variant = _syn_cache[index]
+	if not (synonyms is PackedStringArray):
+		return false
+	for candidate in synonyms:
+		if candidate.contains(norm):
+			return true
+	return false
+
+
+func _add_entry_row(entry: Dictionary) -> void:
+	var item_name := str(entry.get("name", ""))
+	var suffix := ""
+	var type_name := _item_type_of(entry)
+	if not type_name.is_empty():
+		suffix = "  ·  " + type_name
+	var index := _list.add_item(item_name + suffix)
+	_list.set_item_metadata(index, entry)
+
+
+func _matches_filters(entry: Dictionary) -> bool:
+	for block in FILTER_BLOCKS:
+		var key := str(block["key"])
+		var selected: Array = _selected.get(key, [])
+		if selected.is_empty():
+			continue
+		if not _entry_matches(entry, key, selected):
+			return false
+	return true
+
+
+func _entry_matches(entry: Dictionary, key: String, selected: Array) -> bool:
+	match key:
+		"rarity":
+			var is_base := _is_base_entry(entry)
+			if selected.has("базовый") and is_base:
+				return true
+			if is_base:
+				return false
+			return selected.has(_rarity_label(entry))
+		"type":
+			var path := _type_path(entry)
+			for value in selected:
+				if path.has(value):
+					return true
+			return false
+		"attunement":
+			return selected.has("требуется" if bool(entry.get("attunement", false))
+					else "не требуется")
+		"consumable":
+			return selected.has("да" if bool(entry.get("consumable", false)) else "нет")
+		"charges":
+			var maximum: Variant = entry.get("charges_max")
+			var has_charges := maximum != null and int(maximum) > 0
+			return selected.has("да" if has_charges else "нет")
+		"curse":
+			return selected.has("да" if bool(entry.get("cursed", false)) else "нет")
+	return true
+
+
+## «Базовый» — немагическая запись без редкости и без правила улучшения.
+func _is_base_entry(entry: Dictionary) -> bool:
+	return str(entry.get("category", "")) != "magic" \
+			and _rarity_text(entry).is_empty() \
+			and ItemInstance.modifier_of(entry).is_empty()
+
+
+## Редкость может быть null — str(null) даёт «<null>», поэтому проверяем явно.
+func _rarity_text(entry: Dictionary) -> String:
+	var raw: Variant = entry.get("rarity")
+	if raw == null:
+		return ""
+	return str(raw).strip_edges()
+
+
+func _rarity_label(entry: Dictionary) -> String:
+	var rarity := _rarity_text(entry)
+	if rarity == "разная":
+		return "редкость варьируется"
+	if rarity.is_empty():
+		return "редкость не определена"
+	return rarity
+
+
+## Путь типа из базы: выбор родителя находит все подтипы.
+## У старых записей пути нет — считаем типом сам лист.
+func _type_path(entry: Dictionary) -> Array:
+	var raw: Variant = entry.get("type_path")
+	if raw is Array and not raw.is_empty():
+		return raw
+	var item_type := _item_type_of(entry)
+	return [item_type] if not item_type.is_empty() else []
+
+
+## Тип предмета: поле сборки, для своих предметов — по категории.
+func _item_type_of(entry: Dictionary) -> String:
+	var raw: Variant = entry.get("item_type")
+	var item_type := "" if raw == null else str(raw).strip_edges()
+	if not item_type.is_empty():
+		return item_type
+	match str(entry.get("category", "")):
+		"weapon":
+			return "оружие"
+		"armor":
+			return "доспех"
+		"shield":
+			return "щит"
+		"ammo":
+			return "аммуниция"
+		"tool":
+			return "инструмент"
+		"consumable":
+			return "расходуемый предмет"
+		"magic":
+			return "магический предмет"
+	return "снаряжение"
+
+
 func _build_filters() -> void:
-	if _filter_row == null:
+	if _filters_box == null:
 		return
-	_clear_children(_filter_row)
-	var available: Array = []
+	_clear_children(_filters_box)
+	_block_checks.clear()
+	_block_chips.clear()
+	var options := _filter_options()
+	for block in FILTER_BLOCKS:
+		var key := str(block["key"])
+		var values: Array = options.get(key, [])
+		if values.is_empty():
+			continue
+		_filters_box.add_child(_filter_block(key, str(block["title"]), values))
+	if _selected_any():
+		var reset := Button.new()
+		reset.text = "Сбросить фильтры"
+		reset.custom_minimum_size = Vector2(0, 40)
+		reset.add_theme_font_size_override("font_size", 14)
+		reset.pressed.connect(_clear_filters)
+		_filters_box.add_child(reset)
+
+
+## Доступные значения каждого блока — только реально встречающиеся.
+func _filter_options() -> Dictionary:
+	var rarity_present := {}
+	var type_present := {}
+	var has_base := false
 	for entry in _entries:
 		if not (entry is Dictionary):
 			continue
-		var entry_tags: Variant = entry.get("tags", [])
-		if not (entry_tags is Array):
-			continue
-		for tag in entry_tags:
-			if not available.has(tag):
-				available.append(tag)
-	available.sort_custom(_tag_order)
-	for tag in available:
-		var chip := Button.new()
-		chip.text = str(tag)
-		chip.toggle_mode = true
-		chip.custom_minimum_size = Vector2(0, 36)
-		chip.add_theme_font_size_override("font_size", 13)
-		chip.add_theme_stylebox_override("normal",
-				_chip_style(Color(0.91, 0.86, 0.74), Color(0.541, 0.427, 0.231, 0.45)))
-		chip.add_theme_stylebox_override("hover",
-				_chip_style(Color(0.95, 0.90, 0.79), Color(0.541, 0.427, 0.231, 0.65)))
-		chip.add_theme_stylebox_override("pressed",
-				_chip_style(Color(0.58, 0.46, 0.28), Color(0.42, 0.33, 0.18)))
-		chip.add_theme_color_override("font_color", AppTheme.INK)
-		chip.add_theme_color_override("font_hover_color", AppTheme.INK)
-		chip.add_theme_color_override("font_pressed_color", Color(1, 1, 1))
-		chip.set_pressed_no_signal(_selected_tags.has(tag))
-		chip.toggled.connect(_on_tag_toggled.bind(str(tag)))
-		_filter_row.add_child(chip)
-	if not available.is_empty():
-		var reset := Button.new()
-		reset.text = "Сбросить"
-		reset.custom_minimum_size = Vector2(0, 36)
-		reset.add_theme_font_size_override("font_size", 13)
-		reset.pressed.connect(_clear_tags)
-		_filter_row.add_child(reset)
-	_filter_row.visible = not available.is_empty()
+		if _is_base_entry(entry):
+			has_base = true
+		else:
+			rarity_present[_rarity_label(entry)] = true
+		for value in _type_path(entry):
+			type_present[str(value)] = true
+	var rarities: Array = []
+	for label in RARITY_ORDER:
+		if rarity_present.has(label) or (label == "базовый" and has_base):
+			rarities.append(label)
+	var types: Array = type_present.keys()
+	types.sort_custom(_type_order)
+	return {
+		"rarity": rarities,
+		"type": types,
+		"attunement": ["требуется", "не требуется"],
+		"consumable": ["да", "нет"],
+		"charges": ["да", "нет"],
+		"curse": ["да", "нет"],
+	}
+
+
+func _filter_block(key: String, title: String, values: Array) -> Control:
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.95, 0.91, 0.82, 0.45)
+	style.border_color = Color(0.541, 0.427, 0.231, 0.35)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(8)
+	style.content_margin_left = 8.0
+	style.content_margin_right = 8.0
+	style.content_margin_top = 6.0
+	style.content_margin_bottom = 6.0
+	panel.add_theme_stylebox_override("panel", style)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 4)
+	panel.add_child(column)
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 6)
+	column.add_child(header)
+	var label := Label.new()
+	label.text = title
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 14)
+	label.add_theme_color_override("font_color", AppTheme.INK)
+	header.add_child(label)
+	var check := CheckBox.new()
+	check.text = "Выбрать все"
+	check.add_theme_font_size_override("font_size", 13)
+	header.add_child(check)
+	_block_checks[key] = check
+	var flow := HFlowContainer.new()
+	flow.add_theme_constant_override("h_separation", 4)
+	flow.add_theme_constant_override("v_separation", 4)
+	column.add_child(flow)
+	var chips: Array = []
+	for value in values:
+		var chip := _filter_chip(str(value), key)
+		flow.add_child(chip)
+		chips.append(chip)
+	_block_chips[key] = chips
+	check.toggled.connect(_on_select_all.bind(key))
+	_sync_block_check(key)
+	return panel
+
+
+func _filter_chip(value: String, key: String) -> Button:
+	var chip := Button.new()
+	chip.text = value
+	chip.toggle_mode = true
+	chip.custom_minimum_size = Vector2(0, 36)
+	chip.add_theme_font_size_override("font_size", 13)
+	chip.add_theme_stylebox_override("normal",
+			_chip_style(Color(0.91, 0.86, 0.74), Color(0.541, 0.427, 0.231, 0.45)))
+	chip.add_theme_stylebox_override("hover",
+			_chip_style(Color(0.95, 0.90, 0.79), Color(0.541, 0.427, 0.231, 0.65)))
+	chip.add_theme_stylebox_override("pressed",
+			_chip_style(Color(0.58, 0.46, 0.28), Color(0.42, 0.33, 0.18)))
+	chip.add_theme_color_override("font_color", AppTheme.INK)
+	chip.add_theme_color_override("font_hover_color", AppTheme.INK)
+	chip.add_theme_color_override("font_pressed_color", Color(1, 1, 1))
+	var selected: Array = _selected.get(key, [])
+	chip.set_pressed_no_signal(selected.has(value))
+	chip.toggled.connect(_on_filter_toggled.bind(key, value))
+	return chip
 
 
 func _chip_style(bg: Color, border: Color) -> StyleBoxFlat:
@@ -243,27 +496,70 @@ func _chip_style(bg: Color, border: Color) -> StyleBoxFlat:
 	return style
 
 
-func _tag_order(left: Variant, right: Variant) -> bool:
-	var left_index := ItemInstance.TAG_VOCABULARY.find(str(left))
-	var right_index := ItemInstance.TAG_VOCABULARY.find(str(right))
+func _type_order(left: Variant, right: Variant) -> bool:
+	var left_index := TYPE_ORDER.find(str(left))
+	var right_index := TYPE_ORDER.find(str(right))
 	if left_index < 0:
-		left_index = ItemInstance.TAG_VOCABULARY.size()
+		left_index = TYPE_ORDER.size()
 	if right_index < 0:
-		right_index = ItemInstance.TAG_VOCABULARY.size()
+		right_index = TYPE_ORDER.size()
+	if left_index == right_index:
+		return str(left) < str(right)
 	return left_index < right_index
 
 
-func _on_tag_toggled(pressed: bool, tag: String) -> void:
+func _on_filter_toggled(pressed: bool, key: String, value: String) -> void:
+	var list: Array = _selected.get(key, [])
 	if pressed:
-		if not _selected_tags.has(tag):
-			_selected_tags.append(tag)
+		if not list.has(value):
+			list.append(value)
 	else:
-		_selected_tags.erase(tag)
+		list.erase(value)
+	if list.is_empty():
+		_selected.erase(key)
+	else:
+		_selected[key] = list
+	_sync_block_check(key)
 	_refresh(_search.text)
 
 
-func _clear_tags() -> void:
-	_selected_tags.clear()
+func _on_select_all(pressed: bool, key: String) -> void:
+	var list: Array = []
+	for chip in _block_chips.get(key, []):
+		var button: Button = chip
+		button.set_pressed_no_signal(pressed)
+		if pressed:
+			list.append(button.text)
+	if list.is_empty():
+		_selected.erase(key)
+	else:
+		_selected[key] = list
+	_refresh(_search.text)
+
+
+func _sync_block_check(key: String) -> void:
+	var check: Variant = _block_checks.get(key)
+	if not (check is CheckBox):
+		return
+	var chips: Array = _block_chips.get(key, [])
+	var all_selected := not chips.is_empty()
+	for chip in chips:
+		if not (chip as Button).button_pressed:
+			all_selected = false
+			break
+	(check as CheckBox).set_pressed_no_signal(all_selected)
+
+
+func _selected_any() -> bool:
+	for key in _selected.keys():
+		var list: Variant = _selected[key]
+		if list is Array and not list.is_empty():
+			return true
+	return false
+
+
+func _clear_filters() -> void:
+	_selected.clear()
 	_build_filters()
 	_refresh(_search.text)
 
@@ -272,6 +568,28 @@ func _clear_children(node: Node) -> void:
 	for child in node.get_children():
 		node.remove_child(child)
 		child.queue_free()
+
+
+## Строка об основе улучшения, как в базе данных сайта:
+## «Улучшение доспеха (лёгкий, средний или тяжёлый доспех)».
+func base_info_line(entry: Dictionary) -> String:
+	var modifier := ItemInstance.modifier_of(entry)
+	if modifier.is_empty():
+		return ""
+	var target_name: Variant = {
+		"weapon": "оружия",
+		"armor": "доспеха",
+		"shield": "щита",
+		"ammo": "боеприпасов",
+		"focus": "фокуса",
+	}.get(str(modifier.get("target", "")))
+	if target_name == null:
+		return ""
+	var line := "Улучшение " + str(target_name)
+	var base_label := str(modifier.get("base_label", ""))
+	if not base_label.is_empty():
+		line += " (" + base_label + ")"
+	return line
 
 
 func _choose_selected() -> void:
@@ -322,13 +640,16 @@ func _show_entry_info(index: int) -> void:
 	title.text = str(entry.get("name", ""))
 	column.add_child(title)
 
-	var meta := str(CATEGORY_NAMES.get(str(entry.get("category", "")), ""))
+	var meta := _item_type_of(entry)
 	if bool(entry.get("custom", false)):
 		meta = "Свой предмет" + (" · " + meta if not meta.is_empty() else "")
 	if entry.get("rarity") != null and str(entry.get("rarity", "")) != "":
 		meta += " · " + str(entry.get("rarity"))
 	if not meta.is_empty():
 		column.add_child(_meta_label(meta))
+	var base_line := base_info_line(entry)
+	if not base_line.is_empty():
+		column.add_child(_meta_label(base_line))
 
 	var scroll := AutoScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL

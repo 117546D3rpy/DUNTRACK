@@ -549,3 +549,16 @@ func test_charge_tens_rail_changes_ten_at_once() -> bool:
 	assert_eq(number.value, 45, "единицы двигают на 1")
 	number.free()
 	return true
+
+
+func test_single_digit_charge_rail_stops_at_max() -> bool:
+	var number := RailNumber.new()
+	number.setup(3, 2, 12)
+	assert_eq(number.get_child_count(), 1, "3 — одна рельса")
+	var rail: HorizontalRail = number.get_child(0)
+	assert_eq(rail.max_value, 3, "рельса 0…3, а не 0…9")
+	assert_eq(number.value, 2, "текущее значение на месте")
+	number.call("_on_digit_changed", 3, 0)
+	assert_eq(number.value, 3, "последняя лунка доступна")
+	number.free()
+	return true

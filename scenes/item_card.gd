@@ -14,6 +14,17 @@ const CATEGORY_NAMES := {
 	"magic": "Магический предмет",
 }
 
+## Теги иерархии типов: тип уже показан в шапке, отдельные чипы не нужны.
+const TYPE_TAGS := {
+	"Оружие": true, "Простое оружие": true, "Воинское оружие": true,
+	"Экзотическое оружие": true, "Рукопашное оружие": true,
+	"Дальнобойное оружие": true, "Огнестрельное оружие": true,
+	"Доспех": true, "Лёгкий доспех": true, "Средний доспех": true,
+	"Тяжёлый доспех": true, "Щит": true,
+	"Магическая фокусировка": true, "Фокусировка друидов": true,
+	"Священный символ": true, "Боеприпасы": true, "Снаряжение": true,
+}
+
 var _body: VBoxContainer
 var _scroll: ScrollContainer
 var _buttons: VBoxContainer
@@ -147,6 +158,18 @@ func _tags_row(tags: Array) -> HFlowContainer:
 	return row
 
 
+## Теги-свойства без иерархии типов (Метательное, Контейнеры, Товары…).
+func _visible_tags() -> Array:
+	var result: Array = []
+	var type_low := _item.item_type.to_lower()
+	for tag in _item.tags:
+		var text := str(tag)
+		if TYPE_TAGS.has(text) or text.to_lower() == type_low:
+			continue
+		result.append(tag)
+	return result
+
+
 func _tag_chip(text: String) -> Control:
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
@@ -174,12 +197,16 @@ func _tag_chip(text: String) -> Control:
 func _build_view() -> void:
 	_scroll.custom_minimum_size = Vector2(0, 400)
 	_body.add_child(_heading(_item.name, 28))
-	var meta := str(CATEGORY_NAMES.get(_item.category, _item.category))
+	var meta := _item.item_type.strip_edges()
+	if meta.is_empty():
+		meta = str(CATEGORY_NAMES.get(_item.category, _item.category))
 	if _item.rarity != null and not str(_item.rarity).is_empty():
 		meta += " · " + str(_item.rarity)
 	_body.add_child(_text_label(meta, 18, AppTheme.INK_SOFT))
 	if not _item.tags.is_empty():
-		_body.add_child(_tags_row(_item.tags))
+		var visible_tags := _visible_tags()
+		if not visible_tags.is_empty():
+			_body.add_child(_tags_row(visible_tags))
 
 	var description := _item.description.strip_edges()
 	if description.is_empty():
@@ -189,8 +216,24 @@ func _build_view() -> void:
 	if not _item.formula.is_empty():
 		_body.add_child(_text_label("Формула: " + _item.formula, 18, AppTheme.INK))
 	_body.add_child(_text_label("Требует настройки: " + ("да" if _item.attunement else "нет"), 18, AppTheme.INK))
+	if _item.attunement:
+		_body.add_child(_text_label("Настройка: " + ("есть" if _item.attuned else "нет"),
+				18, AppTheme.INK))
 	_body.add_child(_text_label("Цена: " + _price_text(_item.price_cp), 18, AppTheme.INK))
-	_body.add_child(_text_label("Вес: " + _weight_text(_item.weight_lb), 18, AppTheme.INK))
+	if _item.container:
+		_body.add_child(_text_label("Вес: " + _weight_text(_item.inventory_weight()),
+				18, AppTheme.INK))
+	else:
+		_body.add_child(_text_label("Вес: " + _weight_text(_item.weight_lb),
+				18, AppTheme.INK))
+	if _item.container and _item.has_contents():
+		_body.add_child(_text_label("Содержимое:", 18, AppTheme.INK_SOFT))
+		for child in _item.contents:
+			if child is ItemInstance:
+				var line := "• %s" % child.name
+				if child.count > 1:
+					line += " ×%d" % child.count
+				_body.add_child(_text_label(line, 17, AppTheme.INK))
 
 	var count_row := HBoxContainer.new()
 	count_row.add_theme_constant_override("separation", 6)
@@ -240,7 +283,25 @@ func _build_view() -> void:
 			App.notify_changed())
 		charge_block.add_child(charge_rail)
 
-	_buttons.add_child(_wide_button("Снять" if _item.equipped else "Экипировать", _toggle_equip))
+	var equip_text := "Снять" if _item.equipped else "Экипировать"
+	if _item.container:
+		var actions := HBoxContainer.new()
+		actions.add_theme_constant_override("separation", 6)
+		var equip_button := _wide_button(equip_text, _toggle_equip)
+		equip_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		actions.add_child(equip_button)
+		var unload_button := _wide_button("Перенести в инвентарь", _unload_container)
+		unload_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		unload_button.add_theme_font_size_override("font_size", 18)
+		unload_button.disabled = not _item.has_contents()
+		actions.add_child(unload_button)
+		_buttons.add_child(actions)
+	else:
+		_buttons.add_child(_wide_button(equip_text, _toggle_equip))
+	if _item.attunement:
+		_buttons.add_child(_wide_button(
+				"Снять настройку" if _item.attuned else "Настроиться",
+				_toggle_attune))
 	_buttons.add_child(_wide_button("Изменить", _start_edit))
 	var delete_button := _wide_button("Удалить", _delete_item)
 	delete_button.theme_type_variation = "DangerButton"
@@ -253,6 +314,18 @@ func _toggle_equip() -> void:
 		App.unequip_item(_item.id)
 	else:
 		var result: Dictionary = App.equip_item(_item.id)
+		if not bool(result.get("ok", false)):
+			_show_message(str(result.get("message", "")))
+			return
+	_rebuild()
+
+
+## Настройка отдельно от экипировки.
+func _toggle_attune() -> void:
+	if _item.attuned:
+		App.unattune_item(_item.id)
+	else:
+		var result: Dictionary = App.attune_item(_item.id)
 		if not bool(result.get("ok", false)):
 			_show_message(str(result.get("message", "")))
 			return
@@ -325,6 +398,13 @@ func _start_edit() -> void:
 func _delete_item() -> void:
 	App.delete_item(_item.id)
 	_close()
+
+
+## Опустошить контейнер: всё содержимое уходит в обычный инвентарь.
+func _unload_container() -> void:
+	if App.empty_container(_item.id) > 0:
+		App.show_message("Содержимое «%s» перенесено в инвентарь" % _item.name)
+	_rebuild()
 
 
 # --- Редактор ---------------------------------------------------------------
@@ -576,6 +656,8 @@ func _save_editor() -> void:
 	_item.description = _edit_description.text
 	_item.formula = _edit_formula.text.strip_edges()
 	_item.attunement = int(_edit_attune.value) >= 1
+	if not _item.attunement:
+		_item.attuned = false
 	_item.consumable = int(_edit_consumable.value) >= 1
 	_item.charges = charges
 	_item.category = category

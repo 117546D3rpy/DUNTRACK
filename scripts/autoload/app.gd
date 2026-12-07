@@ -272,6 +272,76 @@ func _load_profile(profile: Dictionary) -> void:
 	custom_items = _sanitize_custom_items(profile.get("custom_items"))
 	character_started = bool(profile.get("started", true))
 	Rules.sync_character(character)
+	_migrate_item_types()
+
+
+## Переименования типов между версиями.
+const TYPE_RENAMES := {
+	"бросаемое": "метательное",
+	"деревянный посох": "посох",
+}
+
+
+## Старые сохранения: тип из словаря и переименования тегов.
+func _migrate_item_types() -> void:
+	if inventory == null:
+		return
+	var spilled: Array = []
+	for item in inventory.items:
+		if item is ItemInstance:
+			_migrate_item(item, spilled)
+	for child in spilled:
+		if child is ItemInstance:
+			inventory.items.append(child)
+	for entry in custom_items:
+		if not (entry is Dictionary):
+			continue
+		entry["item_type"] = _migrated_type(str(entry.get("item_type", "")))
+		var tags: Variant = entry.get("tags")
+		if tags is Array:
+			_migrate_item_tags(tags)
+
+
+func _migrate_item(item: ItemInstance, spilled: Array) -> void:
+	item.item_type = _migrated_type(item.item_type)
+	_migrate_item_tags(item.tags)
+	var entry := {}
+	if item_db != null and not item.db_id.is_empty():
+		entry = item_db.get_by_id(item.db_id)
+	if not entry.is_empty():
+		if item.item_type.is_empty():
+			item.item_type = _migrated_type(str(entry.get("item_type", "")))
+		item.container = bool(entry.get("container", false))
+		item.fixed_weight = bool(entry.get("fixed_weight", false))
+		item.weight_includes_contents = bool(
+				entry.get("weight_includes_contents", false))
+		var entry_tags: Variant = entry.get("tags")
+		if entry_tags is Array:
+			item.tags = (entry_tags as Array).duplicate()
+		if item.container and item.contents.is_empty():
+			_fill_item_contents(item, entry, 0)
+	var children: Array = item.contents.duplicate()
+	if not item.container:
+		## Старый сосуд мог остаться контейнером: вытряхиваем содержимое.
+		item.contents.clear()
+		for child in children:
+			if child is ItemInstance:
+				_migrate_item(child, spilled)
+				spilled.append(child)
+	else:
+		for child in children:
+			if child is ItemInstance:
+				_migrate_item(child, spilled)
+
+
+func _migrated_type(value: String) -> String:
+	return str(TYPE_RENAMES.get(value.to_lower(), value))
+
+
+func _migrate_item_tags(tags: Array) -> void:
+	for index in tags.size():
+		if str(tags[index]) == "Бросаемое":
+			tags[index] = "Метательное"
 
 
 func _is_blank_character(profile: Dictionary) -> bool:
@@ -385,6 +455,7 @@ func load_game(path: String = SAVE_PATH) -> bool:
 		character = CharacterState.from_dict(raw_character)
 		inventory = InventoryState.from_dict(raw_inventory)
 		custom_items = _sanitize_custom_items(parsed.get("custom_items"))
+		_migrate_item_types()
 		var migrated_name := character.char_name.strip_edges()
 		if migrated_name.is_empty():
 			migrated_name = "Новый персонаж"
@@ -502,9 +573,39 @@ func set_coins_have_weight(value: bool) -> void:
 
 func add_item_from_db(db_item: Dictionary) -> ItemInstance:
 	var item := ItemInstance.from_db(db_item)
+	_fill_item_contents(item, db_item, 0)
 	inventory.add_item(item)
 	notify_changed()
 	return item
+
+
+## Наборы и сумки получают описанное содержимое из словаря.
+func _fill_item_contents(item: ItemInstance, db_item: Dictionary,
+		depth: int = 0) -> void:
+	_fill_refs(item, db_item.get("contents"), depth)
+
+
+## Ссылки могут содержать собственное вложенное содержимое (набор → рюкзак).
+func _fill_refs(item: ItemInstance, raw: Variant, depth: int) -> void:
+	if depth > 4 or not (raw is Array):
+		return
+	for reference in raw:
+		if not (reference is Dictionary):
+			continue
+		var content_id := str(reference.get("id", ""))
+		if content_id.is_empty():
+			continue
+		var content_db := item_db.get_by_id(content_id) if item_db != null else {}
+		if content_db.is_empty():
+			continue
+		var child := ItemInstance.from_db(content_db)
+		child.count = maxi(1, int(reference.get("count", 1)))
+		var nested: Variant = reference.get("contents")
+		if nested is Array:
+			_fill_refs(child, nested, depth + 1)
+		else:
+			_fill_item_contents(child, content_db, depth + 1)
+		item.contents.append(child)
 
 
 func add_item(item: ItemInstance) -> void:
@@ -515,6 +616,14 @@ func add_item(item: ItemInstance) -> void:
 func delete_item(item_id: String) -> void:
 	if inventory.remove_item(item_id):
 		notify_changed()
+
+
+## Вытряхнуть содержимое контейнера в инвентарь.
+func empty_container(item_id: String) -> int:
+	var moved := inventory.empty_container_into_items(item_id)
+	if moved > 0:
+		notify_changed()
+	return moved
 
 
 # --- Локальная библиотека своих предметов (v1.9) ---------------------------
@@ -576,6 +685,7 @@ func _custom_entry_of(item: ItemInstance, entry_id: String) -> Dictionary:
 		"id": entry_id,
 		"name": item.name,
 		"category": item.category,
+		"item_type": item.item_type,
 		"rarity": item.rarity,
 		"weight_lb": item.weight_lb,
 		"price_cp": item.price_cp,
@@ -621,12 +731,26 @@ func _migrate_custom_items() -> void:
 
 
 func equip_item(item_id: String) -> Dictionary:
-	var result := inventory.equip(item_id, character.attunement_limit)
+	var result := inventory.equip(item_id)
 	if result.get("ok", false):
 		notify_changed()
 	else:
 		show_message(str(result.get("message", "")))
 	return result
+
+
+func attune_item(item_id: String) -> Dictionary:
+	var result := inventory.attune(item_id, character.attunement_limit)
+	if result.get("ok", false):
+		notify_changed()
+	else:
+		show_message(str(result.get("message", "")))
+	return result
+
+
+func unattune_item(item_id: String) -> void:
+	inventory.unattune(item_id)
+	notify_changed()
 
 
 func unequip_item(item_id: String) -> void:
