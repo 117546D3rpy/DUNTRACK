@@ -1,12 +1,13 @@
 extends Control
-## Оболочка приложения: три страницы и нижняя панель вкладок.
+## Оболочка приложения: четыре страницы и нижняя панель вкладок.
 
 const PAGE_PATHS := [
 	"res://scenes/tracker_page.tscn",
+	"res://scenes/spells_page.tscn",
 	"res://scenes/inventory_page.tscn",
 	"res://scenes/settings_page.tscn",
 ]
-const TAB_TITLES := ["Трекер", "Инвентарь", "Настройки"]
+const TAB_TITLES := ["Трекер", "Заклинания", "Инвентарь", "Настройки"]
 
 var _pages: Array[Control] = []
 var _tab_buttons: Array[Button] = []
@@ -61,7 +62,7 @@ func _ready() -> void:
 		tab.toggle_mode = true
 		tab.custom_minimum_size = Vector2(0, 88)
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tab.add_theme_font_size_override("font_size", 20)
+		tab.add_theme_font_size_override("font_size", 15)
 		tab.pressed.connect(_select_tab.bind(index))
 		tabs.add_child(tab)
 		_tab_buttons.append(tab)
@@ -74,7 +75,7 @@ func _ready() -> void:
 
 	App.message.connect(_show_toast)
 	_build_welcome_dialog()
-	_select_tab(2 if App.is_first_launch else 0)
+	_select_tab(3 if App.is_first_launch else 0)
 	if App.is_first_launch and not OS.has_feature("headless"):
 		DialogFit.popup(_welcome_dialog, self)
 

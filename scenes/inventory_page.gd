@@ -2,9 +2,7 @@ extends Control
 ## Вкладка «Инвентарь»: панель «Вывод», деньги, добавление предметов,
 ## список с дрэгом и карточка предмета.
 
-const ROW_HEIGHT := 96
-## Компактная строка: без зарядов и без счётчика расхода.
-const COMPACT_ROW_HEIGHT := 52
+## Высота строки задаётся в настройках (App.ui_row_height).
 const ITEM_CARD_SCENE := preload("res://scenes/item_card.tscn")
 
 const CURRENCY_TITLES := {
@@ -814,18 +812,26 @@ func _rebuild_list() -> void:
 		_rows[item.id] = row
 	_scroll.scroll_vertical = previous_scroll
 	_scroll.set_deferred("scroll_vertical", previous_scroll)
+	## Пересобранные строки могли не попасть под первичный обход фильтров.
+	var swipe := _list_box.get_parent()
+	if swipe is ScrollSwipe:
+		(swipe as ScrollSwipe).call_deferred("_relax_tree")
 
 
 func _make_row(item: ItemInstance) -> Control:
 	var collapsed := item.container and bool(_collapsed_containers.get(item.id, false))
-	## Компактно — всё без зарядов и счётчика расхода, независимо от вложенности.
-	var compact := not item.has_charges() and not item.is_counted()
+	## Счётчик показываем и у стопок без пометки «расходник» (факелы, рационы).
+	var show_counter := item.is_counted() or item.count > 1
+	## Компактно — всё без зарядов и счётчика, независимо от вложенности.
+	var compact := not item.has_charges() and not show_counter
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(0,
-			COMPACT_ROW_HEIGHT if compact else ROW_HEIGHT)
+	panel.custom_minimum_size = Vector2(0, App.ui_row_height)
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	var margin := _margin()
+	## Новые строки создаются уже после первичного «расслабления» свайпа:
+	## пропускаем касания к прокрутке сами, не дожидаясь повторного обхода.
+	margin.mouse_filter = Control.MOUSE_FILTER_PASS
 	if compact:
 		for side in ["left", "top", "right", "bottom"]:
 			margin.add_theme_constant_override("margin_" + side, 4)
@@ -884,15 +890,16 @@ func _make_row(item: ItemInstance) -> Control:
 		var charge_row := AdaptiveRailRow.new()
 		charge_row.setup(charge_label, charge_rail, App.rail_spacing)
 		content.add_child(charge_row)
-	elif item.is_counted():
-		# Количество: боеприпасы, зелья, еда, фляги (§5).
+	elif show_counter:
+		# Количество: боеприпасы, зелья, еда, факелы, стопки (§5).
 		_add_counter(row, str(item.count),
 				_change_count.bind(item.id, -1),
 				_change_count.bind(item.id, 1),
 				_open_count_entry.bind(item.id), compact)
 
-	## Масса — последняя в строке; отметки и счётчик её не двигают.
-	if item.count <= 1:
+	## Масса — только у предметов без счётчика; у расходников,
+	## боеприпасов и стопок она видна в карточке.
+	if not show_counter and item.count <= 1:
 		var weight := Label.new()
 		weight.text = _row_weight_text(item)
 		weight.custom_minimum_size = Vector2(80 if compact else 110, 0)
@@ -916,8 +923,10 @@ func _container_block(item: ItemInstance, header: Control) -> Control:
 	var block := VBoxContainer.new()
 	block.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	block.add_theme_constant_override("separation", 2)
+	block.mouse_filter = Control.MOUSE_FILTER_PASS
 	block.add_child(header)
 	var indent_panel := PanelContainer.new()
+	indent_panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0, 0, 0, 0)
 	style.border_color = Color(0.541, 0.427, 0.231, 0.45)
@@ -929,6 +938,7 @@ func _container_block(item: ItemInstance, header: Control) -> Control:
 	indent_panel.add_theme_stylebox_override("panel", style)
 	var children_box := VBoxContainer.new()
 	children_box.add_theme_constant_override("separation", 2)
+	children_box.mouse_filter = Control.MOUSE_FILTER_PASS
 	for child in item.contents:
 		if child is ItemInstance:
 			children_box.add_child(_make_row(child))

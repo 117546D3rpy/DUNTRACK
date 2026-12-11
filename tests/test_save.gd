@@ -18,7 +18,11 @@ func test_character_roundtrip() -> bool:
 	hero.exhaustion = 3
 	hero.death_success = 2
 	hero.death_fail = 1
-	hero.third_caster = {"eldritch_knight": 3, "arcane_trickster": 1}
+	hero.class_subclasses = {"wizard": "wizard/evocation"}
+	hero.known = {"wizard": ["fireball", "magic_missile"]}
+	hero.prepared = {"wizard": ["fireball"]}
+	hero.spellbook = {"wizard": ["fireball", "magic_missile"]}
+	hero.level_seen = {"wizard": 3}
 	hero.hit_dice = {"d6": 3, "d8": 1, "d10": 0, "d12": 0}
 	hero.attunement_limit = 2
 	hero.cast_stat = "int"
@@ -33,7 +37,14 @@ func test_character_roundtrip() -> bool:
 	var restored := CharacterState.from_dict(parsed)
 	assert_eq(restored.char_name, "Иван", "имя")
 	assert_eq(restored.classes, {"wizard": 3, "cleric": 1}, "классы")
-	assert_eq(restored.third_caster["eldritch_knight"], 0, "EK без воина клампится к 0")
+	assert_eq(restored.subclass_of("wizard"), "wizard/evocation", "подкласс")
+	assert_eq(restored.spell_list("known", "wizard"),
+			["fireball", "magic_missile"], "известные заклинания")
+	assert_eq(restored.spell_list("prepared", "wizard"), ["fireball"],
+			"подготовленные заклинания")
+	assert_eq(restored.spell_list("spellbook", "wizard"),
+			["fireball", "magic_missile"], "книга заклинаний")
+	assert_eq(restored.level_seen_for("wizard"), 3, "подсказка уровня")
 	assert_eq(restored.stats["int"], 16, "характеристики")
 	assert_eq(restored.size, "small", "размер")
 	assert_eq(restored.hp_max, 24, "максимум HP")
@@ -70,8 +81,11 @@ func test_defaults_when_empty() -> bool:
 	assert_eq(hero.death_fail, 0, "провалы спасбросков по умолчанию")
 	assert_eq(hero.hit_dice, {"d6": 0, "d8": 0, "d10": 0, "d12": 0},
 			"кости хитов без классов — нули")
-	assert_eq(hero.third_caster, {"eldritch_knight": 0, "arcane_trickster": 0},
-			"подклассы-кастеры по умолчанию 0")
+	assert_eq(hero.class_subclasses, {}, "подклассов по умолчанию нет")
+	assert_eq(hero.known, {}, "известных заклинаний нет")
+	assert_eq(hero.prepared, {}, "подготовленных заклинаний нет")
+	assert_eq(hero.spellbook, {}, "книги заклинаний нет")
+	assert_eq(hero.level_seen, {}, "подсказок уровня нет")
 	return true
 
 
@@ -90,6 +104,8 @@ func test_app_saves_and_loads_file() -> bool:
 	app.character.death_fail = 1
 	app.inventory = InventoryState.new()
 	app.inventory.money["gp"] = 42
+	app.ui_row_height = 88
+	app.set_spell_book_filters(["PHB"])
 	var sword := ItemInstance.from_db({
 		"id": "longsword", "name": "Длинный меч", "category": "weapon",
 		"weight_lb": 3.0, "price_cp": 1500, "description": "",
@@ -104,7 +120,7 @@ func test_app_saves_and_loads_file() -> bool:
 	var raw_save: Variant = JSON.parse_string(FileAccess.get_file_as_string(TEMP_SAVE))
 	assert_true(raw_save is Dictionary, "сейв читается как JSON")
 	if raw_save is Dictionary:
-		assert_eq(int(raw_save.get("version", 0)), 5, "версия сейва — 5")
+		assert_eq(int(raw_save.get("version", 0)), 6, "версия сейва — 6")
 
 	app.character = CharacterState.new()
 	app.inventory = InventoryState.new()
@@ -120,6 +136,9 @@ func test_app_saves_and_loads_file() -> bool:
 	assert_eq(app.inventory.items.size(), 1, "предметы восстановлены")
 	assert_eq(app.inventory.items[0].name, "Длинный меч", "предмет тот же")
 	assert_eq(int(app.inventory.money["gp"]), 42, "деньги восстановлены")
+	assert_eq(app.ui_row_height, 88, "высота строк списков восстановлена")
+	assert_true(app.spell_book_filters.has("PHB"),
+			"фильтр книг пережил перезапуск")
 
 	assert_false(app.load_game("user://нет_такого_файла.json"), "отсутствие файла — не ошибка загрузки")
 	_remove_save()
@@ -166,8 +185,7 @@ func test_v1_save_migrates_to_v5() -> bool:
 	assert_eq(app.character.exhaustion, 0, "exhaustion — дефолт")
 	assert_eq(app.character.death_success, 0, "death_success — дефолт")
 	assert_eq(app.character.death_fail, 0, "death_fail — дефолт")
-	assert_eq(app.character.third_caster, {"eldritch_knight": 0, "arcane_trickster": 0},
-			"третьи кастеры — дефолт 0")
+	assert_eq(app.character.class_subclasses, {}, "подклассов — дефолт нет")
 	assert_eq(int(app.character.hit_dice["d6"]), 3, "HD волшебника 3 = максимум")
 	assert_eq(int(app.character.hit_dice["d8"]), 0, "других костей нет")
 	var restoration: Dictionary = app.character.find_resource("cls:wizard:arcane_recovery")
@@ -219,7 +237,7 @@ func test_v2_save_migrates_to_v5() -> bool:
 	app.inventory = InventoryState.new()
 	assert_true(app.load_game(path), "сейв v2 загружается")
 	assert_eq(app.character.temp_hp, 5, "temp_hp v2 сохранён")
-	assert_eq(app.character.third_caster["eldritch_knight"], 0, "third_caster — дефолт")
+	assert_eq(app.character.class_subclasses, {}, "подклассов — дефолт нет")
 	assert_eq(int(app.character.hit_dice["d6"]), 3, "HD к6 по волшебнику")
 	assert_eq(int(app.character.hit_dice["d8"]), 2, "HD к8 по жрецу")
 	assert_eq(app.character.hit_dice["d10"], 0, "HD к10 нет")
@@ -251,7 +269,7 @@ func test_save_now_on_close_notification() -> bool:
 	assert_true(FileAccess.file_exists(TEMP_SAVE), "сейв записан при закрытии окна")
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(TEMP_SAVE))
 	if parsed is Dictionary:
-		assert_eq(int(parsed.get("version", 0)), 5, "сейв при закрытии — v5")
+		assert_eq(int(parsed.get("version", 0)), 6, "сейв при закрытии — v6")
 
 	var directory := DirAccess.open("user://")
 	if directory != null and directory.file_exists("test_dungeon_tracker_save.json"):

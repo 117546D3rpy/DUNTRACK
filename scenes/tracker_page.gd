@@ -437,7 +437,7 @@ func _build_slots(parent: VBoxContainer) -> void:
 
 
 func _refresh_slots(character: CharacterState) -> void:
-	var maximums := Rules.spell_slots(character.classes, character.third_caster)
+	var maximums := Rules.spell_slots(character.classes, character.class_subclasses)
 	var pact := Rules.pact_magic(character.class_level("warlock"))
 	var pact_count := int(pact["count"])
 	var has_slots := false

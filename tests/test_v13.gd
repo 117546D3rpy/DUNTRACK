@@ -120,7 +120,7 @@ func test_settings_defaults_and_save() -> bool:
 	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(SETTINGS_SAVE))
 	assert_true(raw is Dictionary, "сейв читается как JSON")
 	if raw is Dictionary:
-		assert_eq(int(raw.get("version", 0)), 5, "версия сейва — 5")
+		assert_eq(int(raw.get("version", 0)), 6, "версия сейва — 6")
 		var settings: Variant = raw.get("settings")
 		assert_true(settings is Dictionary, "ключ settings в сейве")
 		if settings is Dictionary:

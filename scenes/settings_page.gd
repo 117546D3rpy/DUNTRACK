@@ -4,6 +4,7 @@ extends Control
 
 const THICKNESS_LEVELS := [12, 16, 20, 24, 28, 32, 36, 40, 44, 48]
 const SPACING_LEVELS := [0, 5, 10, 15, 20, 25, 30, 35, 40, 48]
+const ROW_HEIGHT_LEVELS := [48, 56, 64, 72, 80, 88, 96, 104, 112, 120]
 const VIBRATION_LEVELS := [0, 10, 20, 30, 40, 50, 60, 70, 80, 100]
 
 const CAST_BUTTONS := [
@@ -16,7 +17,11 @@ const CAST_BUTTONS := [
 var _name_edit: LineEdit
 var _class_labels: Dictionary = {}
 var _total_level_label: Label
-var _third_labels: Dictionary = {}
+var _subclass_selects: Dictionary = {}
+var _subclass_options: Dictionary = {}
+var _subclass_names: Dictionary = {}
+var _subclass_classes: Array = []
+var _subclass_popup: Control = null
 var _stat_labels: Dictionary = {}
 var _stat_mod_labels: Dictionary = {}
 var _size_buttons: Dictionary = {}
@@ -45,19 +50,16 @@ var _creating_new := false
 var _new_profile_name := ""
 var _thickness_rail: HorizontalRail
 var _spacing_rail: HorizontalRail
+var _row_height_rail: HorizontalRail
 var _vibration_rail: HorizontalRail
 var _app_settings_column: VBoxContainer
 var _thickness_block: AdaptiveRailRow
 var _spacing_block: AdaptiveRailRow
+var _row_height_block: AdaptiveRailRow
 var _vibration_block: AdaptiveRailRow
 var _coins_weight_row: AdaptiveRailRow
 var _coins_weight_rail: HorizontalRail
 var _updating := false
-
-const THIRD_CASTER_ROWS := [
-	{"key": "eldritch_knight", "label": "Мистический рыцарь (воин)"},
-	{"key": "arcane_trickster", "label": "Мистический трикстер (плут)"},
-]
 
 
 func _ready() -> void:
@@ -161,19 +163,23 @@ func _build() -> void:
 	_total_level_label = _title("")
 	classes_column.add_child(_total_level_label)
 	for class_id in Rules.classes_order():
+		var block := VBoxContainer.new()
+		block.add_theme_constant_override("separation", 2)
+		classes_column.add_child(block)
 		var built := _stepper_row(Rules.class_name_ru(class_id), func(delta: int) -> void:
 			_bump_class(class_id, delta))
 		_class_labels[class_id] = built["value"]
-		classes_column.add_child(built["row"])
-
-	# Подклассы-кастеры (v1.2, §8.3): вклад floor(суммы / 3) в уровень заклинателя.
-	classes_column.add_child(_hint("Сначала возьмите уровни класса — только после этого можно брать уровни подкласса здесь."))
-	for entry in THIRD_CASTER_ROWS:
-		var subclass_id := str(entry["key"])
-		var built := _stepper_row(str(entry["label"]), func(delta: int) -> void:
-			_bump_third_caster(subclass_id, delta))
-		_third_labels[subclass_id] = built["value"]
-		classes_column.add_child(built["row"])
+		block.add_child(built["row"])
+		## Подкласс выбирается прямо под строкой класса, когда он доступен.
+		var select := Button.new()
+		select.text = "— базовый класс"
+		select.custom_minimum_size = Vector2(0, 64)
+		select.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		select.add_theme_font_size_override("font_size", 17)
+		select.visible = false
+		select.pressed.connect(_open_subclass_picker.bind(class_id))
+		block.add_child(select)
+		_subclass_selects[class_id] = select
 
 	# Характеристики
 	var stats_panel := _make_panel()
@@ -271,7 +277,7 @@ func _build() -> void:
 	var app_column := _panel_column(app_panel)
 	_app_settings_column = app_column
 	app_column.add_child(_title("Настройки приложения"))
-	app_column.add_child(_hint("Толщина рельс 12–48 px; отступ между рельсами 0–48 px; сила вибрации 0–100 с шагом 5 (0 — выключено)."))
+	app_column.add_child(_hint("Толщина рельс 12–48 px; отступ между рельсами 0–48 px; высота строк списков 48–120 px; сила вибрации 0–100 с шагом 5 (0 — выключено)."))
 	var thickness_row := _slider_setting_row("Толщина рельс",
 			THICKNESS_LEVELS, App.rail_thickness,
 			func(value: int) -> void:
@@ -290,6 +296,15 @@ func _build() -> void:
 	_spacing_rail = spacing_row["rail"]
 	_spacing_block = spacing_row["block"]
 	app_column.add_child(spacing_row["row"])
+	var row_height_row := _slider_setting_row("Высота строк списков",
+			ROW_HEIGHT_LEVELS, App.ui_row_height,
+			func(value: int) -> void:
+				App.set_ui_row_height(value)
+				_row_height_rail.set_value(_nearest_level(ROW_HEIGHT_LEVELS,
+						App.ui_row_height)))
+	_row_height_rail = row_height_row["rail"]
+	_row_height_block = row_height_row["block"]
+	app_column.add_child(row_height_row["row"])
 	var vibration_row := _slider_setting_row("Сила вибрации",
 			VIBRATION_LEVELS, int(App.vibration),
 			func(value: int) -> void:
@@ -358,10 +373,8 @@ func _refresh() -> void:
 	for class_id in _class_labels.keys():
 		var label: Label = _class_labels[class_id]
 		label.text = str(character.class_level(class_id))
-	for subclass_id in _third_labels.keys():
-		var third_label: Label = _third_labels[subclass_id]
-		third_label.text = str(character.third_caster_level(subclass_id))
 	_total_level_label.text = "Итоговый уровень: %d" % character.total_level()
+	_sync_subclasses()
 	for stat_key in CharacterState.STAT_KEYS:
 		var value_label: Label = _stat_labels[stat_key]
 		value_label.text = str(character.stat(stat_key))
@@ -391,10 +404,14 @@ func _refresh() -> void:
 	if _spacing_rail != null:
 		_spacing_rail.set_thickness(App.rail_thickness)
 		_spacing_rail.set_value(_nearest_level(SPACING_LEVELS, App.rail_spacing))
+	if _row_height_rail != null:
+		_row_height_rail.set_thickness(App.rail_thickness)
+		_row_height_rail.set_value(_nearest_level(ROW_HEIGHT_LEVELS, App.ui_row_height))
 	if _vibration_rail != null:
 		_vibration_rail.set_thickness(App.rail_thickness)
 		_vibration_rail.set_value(_nearest_level(VIBRATION_LEVELS, int(App.vibration)))
-	for block in [_thickness_block, _spacing_block, _vibration_block, _coins_weight_row]:
+	for block in [_thickness_block, _spacing_block, _row_height_block,
+			_vibration_block, _coins_weight_row]:
 		if block != null:
 			block.refresh_layout()
 	if _coins_weight_rail != null:
@@ -663,9 +680,138 @@ func _bump_class(class_id: String, delta: int) -> void:
 	App.set_class_level(class_id, App.character.class_level(class_id) + delta)
 
 
-func _bump_third_caster(subclass_id: String, delta: int) -> void:
-	App.set_third_caster(subclass_id,
-			App.character.third_caster_level(subclass_id) + delta)
+## Кнопки подклассов для классов с уровнем выше 0.
+func _sync_subclasses() -> void:
+	var active: Array = []
+	for class_id in Rules.classes_order():
+		var select: Button = _subclass_selects.get(class_id)
+		if select == null:
+			continue
+		var level := App.character.class_level(class_id)
+		var threshold := int(Rules.class_info(class_id).get("subclass_level", 3))
+		var subclasses: Variant = Rules.class_info(class_id).get("subclasses", [])
+		var has_subclasses := subclasses is Array and not (subclasses as Array).is_empty()
+		var show := level >= threshold and has_subclasses
+		select.visible = show
+		if not show:
+			select.text = "— базовый класс"
+			continue
+		if not _subclass_options.has(class_id):
+			_build_subclass_options(class_id)
+		var options: Array = _subclass_options.get(class_id, [])
+		var names: Array = _subclass_names.get(class_id, [])
+		var wanted := App.character.subclass_of(class_id)
+		var index := maxi(0, options.find(wanted))
+		if index < names.size():
+			select.text = str(names[index])
+		active.append(class_id)
+	_subclass_classes = active
+
+
+func _build_subclass_options(class_id: String) -> void:
+	var options: Array = [""]
+	var names: Array = ["— базовый класс"]
+	var subclasses: Variant = Rules.class_info(class_id).get("subclasses", [])
+	if subclasses is Array:
+		for entry in subclasses:
+			if not (entry is Dictionary):
+				continue
+			var subclass_id := str(entry.get("id", ""))
+			if subclass_id.is_empty():
+				continue
+			options.append(subclass_id)
+			names.append(str(entry.get("name", subclass_id)))
+	_subclass_options[class_id] = options
+	_subclass_names[class_id] = names
+
+
+## Список подклассов — прокручиваемая панель не выше 80% экрана.
+func _open_subclass_picker(class_id: String) -> void:
+	_close_subclass_picker()
+	var options: Array = _subclass_options.get(class_id, [])
+	var names: Array = _subclass_names.get(class_id, [])
+	if options.is_empty():
+		return
+	var root := Control.new()
+	root.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(root)
+	_subclass_popup = root
+
+	var dismiss := Button.new()
+	dismiss.flat = true
+	dismiss.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dismiss.add_theme_stylebox_override("normal", _dim_style())
+	dismiss.add_theme_stylebox_override("hover", _dim_style())
+	dismiss.add_theme_stylebox_override("pressed", _dim_style())
+	dismiss.pressed.connect(_close_subclass_picker)
+	root.add_child(dismiss)
+
+	var screen := get_viewport_rect().size
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(center)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(minf(520.0, screen.x - 24.0), 0)
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	center.add_child(panel)
+	var margin := MarginContainer.new()
+	for side in ["left", "top", "right", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 10)
+	panel.add_child(margin)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	margin.add_child(column)
+	var title := _title("Подкласс: " + Rules.class_name_ru(class_id))
+	title.add_theme_font_size_override("font_size", 19)
+	column.add_child(title)
+
+	var row_height := App.ui_row_height
+	var content_height := (row_height + 4) * options.size()
+	var list_limit := maxf(row_height * 2.0, screen.y * 0.8 - 96.0)
+	var list_wrap := Control.new()
+	list_wrap.custom_minimum_size = Vector2(0, minf(content_height, list_limit))
+	list_wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_child(list_wrap)
+	var list := ItemList.new()
+	list.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	list.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	list.add_theme_font_size_override("font_size", 18)
+	list.add_theme_constant_override("v_separation",
+			int(maxi(0, App.ui_row_height - 26) / 2))
+	list_wrap.add_child(list)
+	var current := App.character.subclass_of(class_id)
+	for index in options.size():
+		var mark := "✓ " if str(options[index]) == current else ""
+		list.add_item(mark + str(names[index]))
+		list.set_item_metadata(index, str(options[index]))
+	list.select(maxi(0, options.find(current)))
+	## Оверлей листает список пальцем даже при касании строки.
+	var overlay := SwipeListOverlay.new()
+	overlay.list = list
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	list_wrap.add_child(overlay)
+	overlay.tapped.connect(func(index: int) -> void:
+		list.select(index)
+		_choose_subclass(class_id, str(options[index])))
+
+
+func _choose_subclass(class_id: String, subclass_id: String) -> void:
+	_close_subclass_picker()
+	App.set_class_subclass(class_id, subclass_id)
+
+
+func _close_subclass_picker() -> void:
+	if _subclass_popup != null and is_instance_valid(_subclass_popup):
+		_subclass_popup.queue_free()
+	_subclass_popup = null
+
+
+func _dim_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0, 0, 0, 0.6)
+	return style
 
 
 func _bump_stat(stat_key: String, delta: int) -> void:

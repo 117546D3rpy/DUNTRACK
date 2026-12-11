@@ -72,6 +72,8 @@ func test_container_weight_rules() -> bool:
 	var kit_rope := ItemInstance.from_db(_db_item({
 		"id": "rope3", "name": "Верёвка", "category": "gear",
 		"weight_lb": 10.0}))
+	## Описанное содержимое уже входит в вес набора.
+	kit_rope.included_in_weight = true
 	kit.contents.append(kit_rope)
 	assert_eq(kit.inventory_weight(), 35.0, "вес набора уже включает содержимое")
 
@@ -251,7 +253,9 @@ func test_container_collapses_and_expands_on_tap() -> bool:
 	return true
 
 
-func test_row_height_follows_charges_and_counter() -> bool:
+func test_row_height_follows_setting() -> bool:
+	var saved_height := App.ui_row_height
+	App.ui_row_height = 84
 	var tree := Engine.get_main_loop() as SceneTree
 	var page: Node = load("res://scenes/inventory_page.tscn").instantiate()
 	tree.root.add_child(page)
@@ -268,14 +272,15 @@ func test_row_height_follows_charges_and_counter() -> bool:
 	var plain_row: Control = page.call("_make_row", plain)
 	var potion_row: Control = page.call("_make_row", potion)
 	var wand_row: Control = page.call("_make_row", wand)
-	assert_eq(plain_row.custom_minimum_size.y, 52.0,
-			"предмет без зарядов и счётчика — компактный")
-	assert_eq(potion_row.custom_minimum_size.y, 96.0,
-			"расходуемый предмет — полный размер")
-	assert_eq(wand_row.custom_minimum_size.y, 96.0,
-			"предмет с зарядами — полный размер")
+	assert_eq(plain_row.custom_minimum_size.y, 84.0,
+			"обычный предмет — высота из настроек")
+	assert_eq(potion_row.custom_minimum_size.y, 84.0,
+			"расходуемый предмет — та же высота")
+	assert_eq(wand_row.custom_minimum_size.y, 84.0,
+			"предмет с зарядами — та же высота")
 	tree.root.remove_child(page)
 	page.free()
+	App.ui_row_height = saved_height
 	return true
 
 
@@ -495,6 +500,118 @@ func test_liquid_vessel_is_not_container() -> bool:
 	flask.contents.append(rope)
 	assert_eq(flask.inventory_weight(), flask.total_weight(),
 			"содержимое не влияет на вес не-контейнера")
+	return true
+
+
+func test_nested_container_keeps_weight() -> bool:
+	var saved_inventory := App.inventory
+	var saved_character := App.character
+	App.inventory = InventoryState.new()
+	App.character = CharacterState.new()
+	var kit_db: Dictionary = App.item_db.find_exact("Набор путешественника")
+	var kit: ItemInstance = App.add_item_from_db(kit_db)
+	var before := kit.inventory_weight()
+	assert_eq(before, float(kit_db.get("weight_lb", 0.0)),
+			"набор весит как в словаре")
+	var chest := ItemInstance.from_db(_db_item({
+		"id": "nested_chest", "name": "Сундук", "category": "gear",
+		"weight_lb": 25.0, "container": true}))
+	App.inventory.add_item(chest)
+	var backpack: ItemInstance = kit.contents[0]
+	assert_true(App.inventory.move_item_to_container(chest.id, backpack.id),
+			"сундук вложен в рюкзак набора")
+	assert_eq(kit.inventory_weight(), before + 25.0,
+			"вложенный контейнер не теряет вес")
+	App.inventory = saved_inventory
+	App.character = saved_character
+	return true
+
+
+func test_extra_item_keeps_weight_after_reload() -> bool:
+	var saved_inventory := App.inventory
+	var saved_character := App.character
+	App.inventory = InventoryState.new()
+	App.character = CharacterState.new()
+	var kit_db: Dictionary = App.item_db.find_exact("Набор путешественника")
+	var kit: ItemInstance = App.add_item_from_db(kit_db)
+	var before := kit.inventory_weight()
+	var chest := ItemInstance.from_db(_db_item({
+		"id": "reload_chest", "name": "Сундук", "category": "gear",
+		"weight_lb": 25.0, "container": true}))
+	App.inventory.add_item(chest)
+	App.inventory.move_item_to_container(chest.id, kit.id)
+	assert_eq(kit.inventory_weight(), before + 25.0,
+			"добавленный предмет увеличивает вес набора")
+	## Загрузка сейва повторяет миграцию: чужая вещь не должна
+	## считаться описанной в словаре и терять свой вес.
+	var spilled: Array = []
+	App.call("_migrate_item", kit, spilled)
+	assert_eq(kit.inventory_weight(), before + 25.0,
+			"после перезагрузки добавленный предмет по-прежнему весит")
+	App.inventory = saved_inventory
+	App.character = saved_character
+	return true
+
+
+func test_counted_item_hides_weight_in_row() -> bool:
+	var saved_inventory := App.inventory
+	var saved_character := App.character
+	App.inventory = InventoryState.new()
+	App.character = CharacterState.new()
+	var potion := ItemInstance.from_db(_db_item({
+		"id": "potion_row", "name": "Зелье", "category": "gear",
+		"weight_lb": 0.5, "consumable": true}))
+	App.inventory.add_item(potion)
+	var tree := Engine.get_main_loop() as SceneTree
+	var page: Node = load("res://scenes/inventory_page.tscn").instantiate()
+	tree.root.add_child(page)
+	var list: VBoxContainer = page.get("_list_box")
+	var panel: Control = list.get_child(0)
+	var has_weight := false
+	for node in panel.find_children("*", "Label", true, false):
+		if (node as Label).text.contains("фнт"):
+			has_weight = true
+	assert_false(has_weight, "у расходника с счётчиком нет массы в строке")
+	tree.root.remove_child(page)
+	page.free()
+	App.inventory = saved_inventory
+	App.character = saved_character
+	return true
+
+
+func test_stacked_item_gets_counter_in_row() -> bool:
+	var saved_inventory := App.inventory
+	var saved_character := App.character
+	App.inventory = InventoryState.new()
+	App.character = CharacterState.new()
+	var torch := ItemInstance.from_db(_db_item({
+		"id": "torch_row", "name": "Факел", "category": "gear",
+		"weight_lb": 1.0}))
+	torch.count = 5
+	App.inventory.add_item(torch)
+	var tree := Engine.get_main_loop() as SceneTree
+	var page: Node = load("res://scenes/inventory_page.tscn").instantiate()
+	tree.root.add_child(page)
+	var list: VBoxContainer = page.get("_list_box")
+	var panel: Control = list.get_child(0)
+	var has_minus := false
+	var has_plus := false
+	var has_weight := false
+	for node in panel.find_children("*", "Button", true, false):
+		var button := node as Button
+		if button.text == "−":
+			has_minus = true
+		elif button.text == "+":
+			has_plus = true
+	for node in panel.find_children("*", "Label", true, false):
+		if (node as Label).text.contains("фнт"):
+			has_weight = true
+	assert_true(has_minus and has_plus, "у стопки есть кнопки количества")
+	assert_false(has_weight, "вес стопки виден только в карточке")
+	tree.root.remove_child(page)
+	page.free()
+	App.inventory = saved_inventory
+	App.character = saved_character
 	return true
 
 

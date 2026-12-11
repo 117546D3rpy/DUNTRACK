@@ -6,7 +6,6 @@ extends RefCounted
 const STAT_KEYS := ["str", "dex", "con", "int", "wis", "cha"]
 const SIZE_KEYS := ["tiny", "small", "medium", "large", "huge", "gargantuan"]
 const CAST_STAT_KEYS := ["", "int", "wis", "cha"]
-const THIRD_CASTER_KEYS := ["eldritch_knight", "arcane_trickster"]
 const HIT_DIE_KEYS := ["d6", "d8", "d10", "d12"]
 const RECHARGE_KEYS := ["short", "long", "none"]
 const TEMP_HP_MAX := 99
@@ -17,8 +16,17 @@ const HP_CUR_MAX := 999
 
 var char_name: String = ""
 var classes: Dictionary = {}
-## Уровни подклассов-кастеров (Мистический рыцарь, Мистический трикстер), §8.3.
-var third_caster: Dictionary = {"eldritch_knight": 0, "arcane_trickster": 0}
+## Подкласс для каждого класса: {class_id: "class/subclass"} (v1.15).
+var class_subclasses: Dictionary = {}
+## Заклинания персонажа по классам (v1.15, §4):
+## известные, подготовленные и книга волшебника — массивы id из data/spells.json.
+var known: Dictionary = {}
+var prepared: Dictionary = {}
+var spellbook: Dictionary = {}
+## Ручное закрепление заклинаний (v1.15): не занимают лимит подготовки.
+var pinned: Dictionary = {}
+## Последний уровень класса, для которого показана подсказка о новых заклинаниях.
+var level_seen: Dictionary = {}
 var stats: Dictionary = {"str": 10, "dex": 10, "con": 10, "int": 10, "wis": 10, "cha": 10}
 var size: String = "medium"
 var hp_max: int = 10
@@ -47,27 +55,88 @@ func set_class_level(class_id: String, level: int) -> void:
 	var clamped := clampi(level, 0, 20)
 	if clamped <= 0:
 		classes.erase(class_id)
+		class_subclasses.erase(class_id)
 	else:
 		classes[class_id] = clamped
 
 
-## Уровень подкласса-кастера ограничен уровнем своего класса (§6).
-func third_caster_host_level(subclass_id: String) -> int:
-	if subclass_id == "eldritch_knight":
-		return class_level("fighter")
-	if subclass_id == "arcane_trickster":
-		return class_level("rogue")
-	return 0
+## Подкласс выбранного класса; пусто = базовый класс.
+func subclass_of(class_id: String) -> String:
+	if class_level(class_id) <= 0:
+		return ""
+	return str(class_subclasses.get(class_id, ""))
 
 
-func set_third_caster(subclass_id: String, level: int) -> void:
-	if not (subclass_id in THIRD_CASTER_KEYS):
+func set_class_subclass(class_id: String, subclass_id: String) -> void:
+	var clean := subclass_id.strip_edges()
+	if class_level(class_id) <= 0 or clean.is_empty():
+		class_subclasses.erase(class_id)
 		return
-	third_caster[subclass_id] = clampi(level, 0, third_caster_host_level(subclass_id))
+	if not clean.contains("/"):
+		clean = class_id + "/" + clean
+	class_subclasses[class_id] = clean
 
 
-func third_caster_level(subclass_id: String) -> int:
-	return maxi(0, int(third_caster.get(subclass_id, 0)))
+## Списки заклинаний по классам. bucket: known / prepared / spellbook.
+func spell_list(bucket: String, class_id: String) -> Array:
+	var source := _spell_bucket(bucket)
+	var raw: Variant = source.get(class_id, [])
+	return raw.duplicate() if raw is Array else []
+
+
+func set_spell_list(bucket: String, class_id: String, values: Array) -> void:
+	var source := _spell_bucket(bucket)
+	if values.is_empty():
+		source.erase(class_id)
+		return
+	source[class_id] = values.duplicate()
+
+
+func has_spell(bucket: String, class_id: String, spell_id: String) -> bool:
+	return spell_list(bucket, class_id).has(spell_id)
+
+
+func add_spell(bucket: String, class_id: String, spell_id: String) -> bool:
+	var clean := spell_id.strip_edges()
+	if clean.is_empty() or has_spell(bucket, class_id, clean):
+		return false
+	var values := spell_list(bucket, class_id)
+	values.append(clean)
+	set_spell_list(bucket, class_id, values)
+	return true
+
+
+func remove_spell(bucket: String, class_id: String, spell_id: String) -> bool:
+	var values := spell_list(bucket, class_id)
+	if not values.has(spell_id):
+		return false
+	values.erase(spell_id)
+	set_spell_list(bucket, class_id, values)
+	return true
+
+
+func _spell_bucket(bucket: String) -> Dictionary:
+	match bucket:
+		"known":
+			return known
+		"prepared":
+			return prepared
+		"spellbook":
+			return spellbook
+		"pinned":
+			return pinned
+	return {}
+
+
+func level_seen_for(class_id: String) -> int:
+	return maxi(0, int(level_seen.get(class_id, 0)))
+
+
+func mark_level_seen(class_id: String, level: int) -> void:
+	if level > 0:
+		level_seen[class_id] = clampi(level, 0, 20)
+	else:
+		level_seen.erase(class_id)
 
 
 func hit_die_remaining(key: String) -> int:
@@ -223,11 +292,57 @@ func set_resource_recharge(resource_id: String, recharge: String) -> void:
 	resource["recharge"] = recharge if recharge in RECHARGE_KEYS else "long"
 
 
+## Подклассы и списки заклинаний; старый сейв с third_caster мигрирует (v1.15).
+static func _read_spell_state(champion: CharacterState, data: Dictionary) -> void:
+	var raw_subs: Variant = data.get("class_subclasses")
+	if raw_subs is Dictionary:
+		for key in raw_subs.keys():
+			var class_id := str(key)
+			var subclass_id := str(raw_subs[key]).strip_edges()
+			champion.set_class_subclass(class_id, subclass_id)
+	## Сейвы до v1.15 хранили уровни подклассов-кастеров отдельно.
+	var raw_third: Variant = data.get("third_caster")
+	if raw_third is Dictionary:
+		if int(raw_third.get("eldritch_knight", 0)) > 0 \
+				and champion.class_level("fighter") > 0:
+			champion.set_class_subclass("fighter", "eldritch_knight")
+		if int(raw_third.get("arcane_trickster", 0)) > 0 \
+				and champion.class_level("rogue") > 0:
+			champion.set_class_subclass("rogue", "arcane_trickster")
+	for bucket in ["known", "prepared", "spellbook", "pinned"]:
+		var raw: Variant = data.get(bucket)
+		if not (raw is Dictionary):
+			continue
+		for key in raw.keys():
+			var class_id := str(key)
+			if champion.class_level(class_id) <= 0:
+				continue
+			var values: Array = []
+			var raw_values: Variant = raw[key]
+			if raw_values is Array:
+				for value in raw_values:
+					var spell_id := str(value).strip_edges()
+					if not spell_id.is_empty() and not values.has(spell_id):
+						values.append(spell_id)
+			champion.set_spell_list(bucket, class_id, values)
+	var raw_seen: Variant = data.get("level_seen")
+	if raw_seen is Dictionary:
+		for key in raw_seen.keys():
+			var class_id := str(key)
+			if champion.class_level(class_id) > 0:
+				champion.mark_level_seen(class_id, int(raw_seen[key]))
+
+
 func to_dict() -> Dictionary:
 	return {
 		"name": char_name,
 		"classes": classes.duplicate(),
-		"third_caster": third_caster.duplicate(),
+		"class_subclasses": class_subclasses.duplicate(),
+		"known": known.duplicate(true),
+		"prepared": prepared.duplicate(true),
+		"spellbook": spellbook.duplicate(true),
+		"pinned": pinned.duplicate(true),
+		"level_seen": level_seen.duplicate(),
 		"stats": stats.duplicate(),
 		"size": size,
 		"hp_max": hp_max,
@@ -274,12 +389,7 @@ static func from_dict(data: Dictionary) -> CharacterState:
 	champion.death_success = clampi(int(data.get("death_success", 0)), 0, DEATH_SAVE_MAX)
 	champion.death_fail = clampi(int(data.get("death_fail", 0)), 0, DEATH_SAVE_MAX)
 
-	var raw_third: Variant = data.get("third_caster")
-	for key in THIRD_CASTER_KEYS:
-		var level := 0
-		if raw_third is Dictionary:
-			level = int(raw_third.get(key, 0))
-		champion.third_caster[key] = clampi(level, 0, champion.third_caster_host_level(key))
+	_read_spell_state(champion, data)
 
 	var hd_maximums := Rules.hit_dice_max(champion.classes)
 	var raw_hit_dice: Variant = data.get("hit_dice")

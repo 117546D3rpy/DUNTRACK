@@ -27,6 +27,8 @@ var attuned: bool = false
 var container: bool = false
 var fixed_weight: bool = false
 var weight_includes_contents: bool = false
+## Предмет уже учтён в весе контейнера (описанное содержимое набора).
+var included_in_weight: bool = false
 var contents: Array = []
 ## Базовый заклинательный фокус (кристалл, посох, палочка…) — цель для «фокуса +N».
 var focus: bool = false
@@ -151,6 +153,7 @@ static func from_dict(data: Dictionary) -> ItemInstance:
 	item.fixed_weight = bool(data.get("fixed_weight", false))
 	item.weight_includes_contents = bool(
 			data.get("weight_includes_contents", false))
+	item.included_in_weight = bool(data.get("included_in_weight", false))
 	var raw_contents: Variant = data.get("contents")
 	if raw_contents is Array:
 		for raw in raw_contents:
@@ -231,6 +234,7 @@ func to_dict() -> Dictionary:
 		"container": container,
 		"fixed_weight": fixed_weight,
 		"weight_includes_contents": weight_includes_contents,
+		"included_in_weight": included_in_weight,
 		"contents": _contents_to_dict(),
 		"focus": focus,
 		"tags": tags.duplicate(),
@@ -265,11 +269,29 @@ func total_weight() -> float:
 ## хранения сохраняют собственный вес, обычный контейнер тяжелеет.
 func inventory_weight() -> float:
 	var total := total_weight()
-	if not container or fixed_weight or weight_includes_contents:
+	if not container:
 		return total
+	if fixed_weight:
+		return total
+	if weight_includes_contents:
+		return total + extra_contents_weight()
 	for child in contents:
 		if child is ItemInstance:
 			total += (child as ItemInstance).inventory_weight()
+	return total
+
+
+## Вес того, что добавлено сверх описанного содержимого набора.
+func extra_contents_weight() -> float:
+	var total := 0.0
+	for child in contents:
+		if not (child is ItemInstance):
+			continue
+		var item := child as ItemInstance
+		if item.included_in_weight:
+			total += item.extra_contents_weight()
+		else:
+			total += item.inventory_weight()
 	return total
 
 

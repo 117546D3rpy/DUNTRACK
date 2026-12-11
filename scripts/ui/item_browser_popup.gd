@@ -206,6 +206,9 @@ func _build() -> void:
 func _refresh(text: String) -> void:
 	if _list == null:
 		return
+	## Единая высота строк списков: ItemList добирает её отступом.
+	var extra := maxi(0, App.ui_row_height - 30)
+	_list.add_theme_constant_override("v_separation", int(extra / 2))
 	_list.clear()
 	var norm := ItemDB.normalize(text.strip_edges())
 	## Сначала совпадения по названию, ниже — по синонимам (скрытое поле).

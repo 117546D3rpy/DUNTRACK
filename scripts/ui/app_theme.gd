@@ -148,6 +148,15 @@ static func build() -> Theme:
 	menu_hover.set_corner_radius_all(4)
 	theme.set_stylebox("hover", "PopupMenu", menu_hover)
 
+	# Списки словаря: выбранная строка мягко подсвечена латунью.
+	var list_selected := StyleBoxFlat.new()
+	list_selected.bg_color = Color(0.541, 0.427, 0.231, 0.26)
+	list_selected.set_corner_radius_all(6)
+	theme.set_stylebox("selected", "ItemList", list_selected)
+	theme.set_stylebox("selected_focus", "ItemList", list_selected)
+	theme.set_color("font_color", "ItemList", INK)
+	theme.set_color("font_selected_color", "ItemList", INK)
+
 	return theme
 
 

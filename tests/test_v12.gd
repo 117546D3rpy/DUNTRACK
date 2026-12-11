@@ -26,29 +26,32 @@ func _res_recharge(resources: Array, resource_id: String) -> String:
 
 
 func test_caster_level_third_casters() -> bool:
-	assert_eq(Rules.caster_level({"fighter": 3}, {"eldritch_knight": 3}), 1,
+	assert_eq(Rules.caster_level({"fighter": 3},
+			{"fighter": "fighter/eldritch_knight"}), 1,
 			"EK 3 даёт +1")
 	assert_eq(Rules.caster_level({"fighter": 2, "rogue": 1},
-			{"eldritch_knight": 2, "arcane_trickster": 1}), 1,
+			{"fighter": "fighter/eldritch_knight",
+			 "rogue": "rogue/arcane_trickster"}), 1,
 			"EK 2 + AT 1 даёт +1")
-	assert_eq(Rules.caster_level({"fighter": 2}, {"eldritch_knight": 2}), 0,
+	assert_eq(Rules.caster_level({"fighter": 2},
+			{"fighter": "fighter/eldritch_knight"}), 0,
 			"EK 2 не даёт уровня")
-	assert_eq(Rules.caster_level({"wizard": 5, "fighter": 3}, {"eldritch_knight": 3}), 6,
+	assert_eq(Rules.caster_level({"wizard": 5, "fighter": 3},
+			{"fighter": "fighter/eldritch_knight"}), 6,
 			"EK прибавляется к полному кастеру")
-	assert_eq(Rules.caster_level({"fighter": 2}, {"eldritch_knight": 5}), 1,
-			"лишний уровень EK не ломает формулу")
 	return true
 
 
 func test_spell_slots_include_third_casters() -> bool:
-	var with_ek := Rules.spell_slots({"fighter": 3}, {"eldritch_knight": 3})
+	var with_ek := Rules.spell_slots({"fighter": 3},
+			{"fighter": "fighter/eldritch_knight"})
 	assert_eq(with_ek[0], 2, "EK 3 даёт ячейки 1-го круга")
 	var without := Rules.spell_slots({"fighter": 3}, {})
 	assert_eq(without, [0, 0, 0, 0, 0, 0, 0, 0, 0], "без подкласса ячеек нет")
 	var champion := CharacterState.new()
-	champion.classes["fighter"] = 3
-	champion.set_third_caster("eldritch_knight", 3)
-	assert_eq(Rules.spell_slots(champion.classes, champion.third_caster)[0], 2,
+	champion.set_class_level("fighter", 3)
+	champion.set_class_subclass("fighter", "eldritch_knight")
+	assert_eq(Rules.spell_slots(champion.classes, champion.class_subclasses)[0], 2,
 			"ячейки персонажа учитывают EK")
 	champion.slots_used[0] = 1
 	Rules.sync_character(champion)
@@ -59,19 +62,17 @@ func test_spell_slots_include_third_casters() -> bool:
 	return true
 
 
-func test_third_caster_clamped_to_class_level() -> bool:
+func test_subclass_bound_to_class_level() -> bool:
 	var champion := CharacterState.new()
 	champion.set_class_level("fighter", 3)
-	champion.set_third_caster("eldritch_knight", 5)
-	assert_eq(champion.third_caster_level("eldritch_knight"), 3, "EK не выше воина")
-	champion.set_third_caster("arcane_trickster", 2)
-	assert_eq(champion.third_caster_level("arcane_trickster"), 0, "AT без плута — 0")
-	champion.set_class_level("fighter", 1)
+	champion.set_class_subclass("fighter", "eldritch_knight")
+	assert_eq(champion.subclass_of("fighter"), "fighter/eldritch_knight",
+			"подкласс нормализуется с префиксом класса")
+	champion.set_class_subclass("rogue", "arcane_trickster")
+	assert_eq(champion.subclass_of("rogue"), "", "без уровней плута подкласс не берётся")
+	champion.set_class_level("fighter", 0)
 	Rules.sync_character(champion)
-	assert_eq(champion.third_caster_level("eldritch_knight"), 1,
-			"снижение воина клампит EK")
-	assert_eq(champion.third_caster_level("arcane_trickster"), 0,
-			"AT остаётся нулём")
+	assert_eq(champion.subclass_of("fighter"), "", "снятие класса убирает подкласс")
 	return true
 
 

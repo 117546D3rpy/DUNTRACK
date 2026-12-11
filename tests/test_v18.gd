@@ -47,7 +47,7 @@ func test_first_launch_opens_settings() -> bool:
 	App.is_first_launch = true
 	var main_first: Node = load("res://scenes/main.tscn").instantiate()
 	tree.root.add_child(main_first)
-	assert_eq(int(main_first.get("_current")), 2, "первый запуск — настройки")
+	assert_eq(int(main_first.get("_current")), 3, "первый запуск — настройки")
 	var welcome: AcceptDialog = main_first.get("_welcome_dialog")
 	assert_not_null(welcome, "окно «Соберите персонажа» создано")
 	if welcome != null:

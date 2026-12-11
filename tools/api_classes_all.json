@@ -1,0 +1,3315 @@
+{
+ "bard": {
+  "name_rus": "Бард",
+  "name_eng": "Bard",
+  "url": "/classes/bard",
+  "spellcasterType": "FULL",
+  "spellAbility": "CHARISMA",
+  "archetypes": [
+   {
+    "rus": "Коллегия Доблести",
+    "eng": "Valor",
+    "url": "/classes/bard/valor",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Коллегия Знаний",
+    "eng": "Lore",
+    "url": "/classes/bard/lore",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Коллегия Мечей",
+    "eng": "Swords",
+    "url": "/classes/bard/swords",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Коллегия Очарования",
+    "eng": "Glamour",
+    "url": "/classes/bard/glamour",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Коллегия Шёпотов",
+    "eng": "Whispers",
+    "url": "/classes/bard/whispers",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Коллегия Древних",
+    "eng": "Ancient",
+    "url": "/classes/bard/ancient",
+    "source": "PG",
+    "group": "HB"
+   },
+   {
+    "rus": "Коллегия Ключей",
+    "eng": "Keys",
+    "url": "/classes/bard/keys",
+    "source": "MMCfAA",
+    "group": "HB"
+   },
+   {
+    "rus": "Коллегия  Раздора",
+    "eng": "Discord",
+    "url": "/classes/bard/discord",
+    "source": "LPZAE",
+    "group": "HB"
+   },
+   {
+    "rus": "Коллегия  Скорби",
+    "eng": "Mourning",
+    "url": "/classes/bard/mourning",
+    "source": "LPZAE",
+    "group": "HB"
+   },
+   {
+    "rus": "Коллегия Сатиры",
+    "eng": "Satire",
+    "url": "/classes/bard/satire",
+    "source": "UA16KoO",
+    "group": "UA"
+   },
+   {
+    "rus": "Коллегия Созидания",
+    "eng": "Creation",
+    "url": "/classes/bard/creation",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Коллегия Красноречия",
+    "eng": "Eloquence",
+    "url": "/classes/bard/eloquence",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Коллегия Эпической Поэзии",
+    "eng": "Epic",
+    "url": "/classes/bard/epic",
+    "source": "ODL",
+    "group": "HB"
+   },
+   {
+    "rus": "Коллегия Духов",
+    "eng": "Spirits",
+    "url": "/classes/bard/spirits",
+    "source": "VRGR",
+    "group": "Basic"
+   },
+   {
+    "rus": "Коллегия Воспевателей",
+    "eng": "Cryers",
+    "url": "/classes/bard/cryers",
+    "source": "EB",
+    "group": "HB"
+   },
+   {
+    "rus": "Коллегия Трагедии",
+    "eng": "Tragedy",
+    "url": "/classes/bard/tragedy",
+    "source": "TDCS",
+    "group": "HB"
+   },
+   {
+    "rus": "Коллегия Зелёного Листа",
+    "eng": "Greenleaf",
+    "url": "/classes/bard/greenleaf",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Коллегия Энтропии",
+    "eng": "Entropy",
+    "url": "/classes/bard/entropy",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Коллегия Авантюристов",
+    "eng": "Adventurers",
+    "url": "/classes/bard/adventurers",
+    "source": "GHtPG",
+    "group": "HB"
+   },
+   {
+    "rus": "Коллегия Реквиемов",
+    "eng": "Requiems",
+    "url": "/classes/bard/requiems",
+    "source": "GHtPG",
+    "group": "HB"
+   },
+   {
+    "rus": "Маг Лорхолда",
+    "eng": "Mage of Lorehold",
+    "url": "/classes/bard/mage_of_lorehold",
+    "source": "UAMoS",
+    "group": "UA"
+   },
+   {
+    "rus": "Маг Сильверквилла",
+    "eng": "Mage of Silverquill",
+    "url": "/classes/bard/mage_of_silverquill",
+    "source": "UAMoS",
+    "group": "UA"
+   }
+  ]
+ },
+ "wizard": {
+  "name_rus": "Волшебник",
+  "name_eng": "Wizard",
+  "url": "/classes/wizard",
+  "spellcasterType": "FULL",
+  "spellAbility": "INTELLIGENCE",
+  "archetypes": [
+   {
+    "rus": "Школа Воплощения",
+    "eng": "Evocation",
+    "url": "/classes/wizard/evocation",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Школа Вызова",
+    "eng": "Conjuration",
+    "url": "/classes/wizard/conjuration",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Школа Иллюзии",
+    "eng": "Illusion",
+    "url": "/classes/wizard/illusion",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Школа Некромантии",
+    "eng": "Necromancy",
+    "url": "/classes/wizard/necromancy",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Школа Ограждения",
+    "eng": "Abjuration",
+    "url": "/classes/wizard/abjuration",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Школа Очарования",
+    "eng": "Enchantment",
+    "url": "/classes/wizard/enchantment",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Школа Преобразования",
+    "eng": "Transmutation",
+    "url": "/classes/wizard/transmutation",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Школа Прорицания",
+    "eng": "Divination",
+    "url": "/classes/wizard/divination",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Военная Магия",
+    "eng": "Warmage",
+    "url": "/classes/wizard/warmage",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Охотник На Магов",
+    "eng": "Mage Hunter",
+    "url": "/classes/wizard/mage_hunter",
+    "source": "LPZAE",
+    "group": "HB"
+   },
+   {
+    "rus": "Песнь Клинка",
+    "eng": "Bladesong",
+    "url": "/classes/wizard/bladesong",
+    "source": "SCAG",
+    "group": "Basic"
+   },
+   {
+    "rus": "Хрономаг",
+    "eng": "Chronurgy",
+    "url": "/classes/wizard/chronurgy",
+    "source": "EGtW",
+    "group": "Basic"
+   },
+   {
+    "rus": "Гравитационный Маг",
+    "eng": "Graviturgy",
+    "url": "/classes/wizard/graviturgy",
+    "source": "EGtW",
+    "group": "Basic"
+   },
+   {
+    "rus": "Ономантия",
+    "eng": "Onomancy",
+    "url": "/classes/wizard/onomancy",
+    "source": "UACDW",
+    "group": "UA"
+   },
+   {
+    "rus": "Песнь Клинка",
+    "eng": "Bladesinging",
+    "url": "/classes/wizard/bladesinging",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Орден Писцов",
+    "eng": "Scribes",
+    "url": "/classes/wizard/scribes",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Школа Восстановления",
+    "eng": "Reconstruction",
+    "url": "/classes/wizard/reconstruction",
+    "source": "LPZAE",
+    "group": "HB"
+   },
+   {
+    "rus": "Школа Обмана",
+    "eng": "Beguiler",
+    "url": "/classes/wizard/beguiler",
+    "source": "LPZAE",
+    "group": "HB"
+   },
+   {
+    "rus": "Философ Академии",
+    "eng": "Academy Philosopher",
+    "url": "/classes/wizard/academy_philosopher",
+    "source": "ODL",
+    "group": "HB"
+   },
+   {
+    "rus": "Маг Часовых Механизмов",
+    "eng": "Clockwork Magician",
+    "url": "/classes/wizard/clockwork_magician",
+    "source": "AMCM",
+    "group": "HB"
+   },
+   {
+    "rus": "Глаголящий Пустоту",
+    "eng": "Speek Void",
+    "url": "/classes/wizard/speek_void",
+    "source": "AMCM",
+    "group": "HB"
+   },
+   {
+    "rus": "Магия Крови",
+    "eng": "Blood Magic",
+    "url": "/classes/wizard/blood_magic",
+    "source": "TDCS",
+    "group": "HB"
+   },
+   {
+    "rus": "Создатель Рун",
+    "eng": "Rune",
+    "url": "/classes/wizard/rune",
+    "source": "UA22GO",
+    "group": "UA"
+   },
+   {
+    "rus": "Ангельский Писарь",
+    "eng": "Angelic Scribe",
+    "url": "/classes/wizard/angelic_scribe",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Школа Часовых Механизмов",
+    "eng": "Clockwork",
+    "url": "/classes/wizard/clockwork",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Накликающий Рок",
+    "eng": "Doom Croaker",
+    "url": "/classes/wizard/doom_croaker",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Драконьи Маски",
+    "eng": "Dragon Masks",
+    "url": "/classes/wizard/dragon_masks",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Элементалист",
+    "eng": "Elementalist",
+    "url": "/classes/wizard/elementalist",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Эльфийская Высшая Магия",
+    "eng": "Elven High Magic",
+    "url": "/classes/wizard/elven_high_magic",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Энтропия",
+    "eng": "Entropy",
+    "url": "/classes/wizard/entropy",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Геомант",
+    "eng": "Geomancy",
+    "url": "/classes/wizard/geomancy",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Иллюминация",
+    "eng": "Illumination",
+    "url": "/classes/wizard/illumination",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Некрофагия",
+    "eng": "Necrophagy",
+    "url": "/classes/wizard/necrophagy",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Хранитель Кольца",
+    "eng": "Ring Warden",
+    "url": "/classes/wizard/ring_warden",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Мастерство Знаний",
+    "eng": "Lore Mastery",
+    "url": "/classes/wizard/lore_mastery",
+    "source": "UAWW",
+    "group": "UA"
+   },
+   {
+    "rus": "Чумной Доктор",
+    "eng": "Plague Doctor",
+    "url": "/classes/wizard/plague_doctor",
+    "source": "GHtPG",
+    "group": "HB"
+   },
+   {
+    "rus": "Школа Сангромантии",
+    "eng": "Sangromancy",
+    "url": "/classes/wizard/sangromancy",
+    "source": "GHtPG",
+    "group": "HB"
+   }
+  ]
+ },
+ "druid": {
+  "name_rus": "Друид",
+  "name_eng": "Druid",
+  "url": "/classes/druid",
+  "spellcasterType": "FULL",
+  "spellAbility": "WISDOM",
+  "archetypes": [
+   {
+    "rus": "Круг Земли",
+    "eng": "Land",
+    "url": "/classes/druid/land",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Круг Луны",
+    "eng": "Moon",
+    "url": "/classes/druid/moon",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Круг Пастыря",
+    "eng": "Shepherd",
+    "url": "/classes/druid/shepherd",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Круг Снов",
+    "eng": "Dreams",
+    "url": "/classes/druid/dreams",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Круг Плодородия",
+    "eng": "Fertility",
+    "url": "/classes/druid/fertility",
+    "source": "PG",
+    "group": "HB"
+   },
+   {
+    "rus": "Круг Спор",
+    "eng": "Spores GGR",
+    "url": "/classes/druid/spores_ggr",
+    "source": "GGR",
+    "group": "Basic"
+   },
+   {
+    "rus": "Круг Спор",
+    "eng": "Spores",
+    "url": "/classes/druid/spores",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Круг Звезд",
+    "eng": "Stars",
+    "url": "/classes/druid/stars",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Круг Дикого Огня",
+    "eng": "Wildfire",
+    "url": "/classes/druid/wildfire",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Круг Владыки Духов",
+    "eng": "Spiritlords",
+    "url": "/classes/druid/spiritlords",
+    "source": "LPZAE",
+    "group": "HB"
+   },
+   {
+    "rus": "Круг Сезонов",
+    "eng": "Seasons",
+    "url": "/classes/druid/seasons",
+    "source": "LPZAE",
+    "group": "HB"
+   },
+   {
+    "rus": "Круг Жертвоприношений",
+    "eng": "Sacrifice",
+    "url": "/classes/druid/sacrifice",
+    "source": "ODL",
+    "group": "HB"
+   },
+   {
+    "rus": "Круг Кованых",
+    "eng": "Warforged",
+    "url": "/classes/druid/warforged",
+    "source": "EB",
+    "group": "HB"
+   },
+   {
+    "rus": "Круг Зараженных",
+    "eng": "Blighted",
+    "url": "/classes/druid/blighted",
+    "source": "TDCS",
+    "group": "HB"
+   },
+   {
+    "rus": "Круг Первозданных",
+    "eng": "Primary",
+    "url": "/classes/druid/primary",
+    "source": "UA22GO",
+    "group": "UA"
+   },
+   {
+    "rus": "Круг Камней",
+    "eng": "Stones",
+    "url": "/classes/druid/stones",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Круг Крови",
+    "eng": "Blood",
+    "url": "/classes/druid/blood",
+    "source": "GHtPG",
+    "group": "HB"
+   },
+   {
+    "rus": "Круг Мутации",
+    "eng": "Mutation",
+    "url": "/classes/druid/mutation",
+    "source": "GHtPG",
+    "group": "HB"
+   }
+  ]
+ },
+ "cleric": {
+  "name_rus": "Жрец",
+  "name_eng": "Cleric",
+  "url": "/classes/cleric",
+  "spellcasterType": "FULL",
+  "spellAbility": "WISDOM",
+  "archetypes": [
+   {
+    "rus": "Домен Бури",
+    "eng": "Tempest",
+    "url": "/classes/cleric/tempest",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Домен Войны",
+    "eng": "War",
+    "url": "/classes/cleric/war",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Домен Жизни",
+    "eng": "Life",
+    "url": "/classes/cleric/life",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Домен Знаний",
+    "eng": "Knowledge",
+    "url": "/classes/cleric/knowledge",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Домен Обмана",
+    "eng": "Trickery",
+    "url": "/classes/cleric/trickery",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Домен Природы",
+    "eng": "Nature",
+    "url": "/classes/cleric/nature",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Домен Света",
+    "eng": "Light",
+    "url": "/classes/cleric/light",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Домен Кузни",
+    "eng": "Forge",
+    "url": "/classes/cleric/forge",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Домен Упокоения",
+    "eng": "Grave",
+    "url": "/classes/cleric/grave",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Домен Магии",
+    "eng": "Arcana",
+    "url": "/classes/cleric/arcana",
+    "source": "SCAG",
+    "group": "Basic"
+   },
+   {
+    "rus": "Домен Смерти",
+    "eng": "Death",
+    "url": "/classes/cleric/death",
+    "source": "DMG",
+    "group": "Basic"
+   },
+   {
+    "rus": "Домен Энтропии",
+    "eng": "Entropy",
+    "url": "/classes/cleric/entropy",
+    "source": "LSM",
+    "group": "HB"
+   },
+   {
+    "rus": "Домен Порядка",
+    "eng": "Order",
+    "url": "/classes/cleric/order",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Домен Мира",
+    "eng": "Peace",
+    "url": "/classes/cleric/peace",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Домен Сумрака",
+    "eng": "Twilight",
+    "url": "/classes/cleric/twilight",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Домен Пророчества",
+    "eng": "Prophecy",
+    "url": "/classes/cleric/prophecy",
+    "source": "ODL",
+    "group": "HB"
+   },
+   {
+    "rus": "Домен Часовых Механизмов",
+    "eng": "Clock Mechanisms",
+    "url": "/classes/cleric/clock_mechanisms",
+    "source": "AMCM",
+    "group": "HB"
+   },
+   {
+    "rus": "Домен Разума",
+    "eng": "Intelligence",
+    "url": "/classes/cleric/intelligence",
+    "source": "EB",
+    "group": "HB"
+   },
+   {
+    "rus": "Домен Крови",
+    "eng": "Blood",
+    "url": "/classes/cleric/blood",
+    "source": "TDCS",
+    "group": "HB"
+   },
+   {
+    "rus": "Домен Луны",
+    "eng": "Moon",
+    "url": "/classes/cleric/moon",
+    "source": "TDCS",
+    "group": "HB"
+   },
+   {
+    "rus": "Домен Апокалипсиса",
+    "eng": "Apocalypse",
+    "url": "/classes/cleric/apocalypse",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Домен Пива",
+    "eng": "Beer",
+    "url": "/classes/cleric/beer",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Домен Кошки",
+    "eng": "Cat",
+    "url": "/classes/cleric/cat",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Домен Часовых Механизмов",
+    "eng": "Clockwork",
+    "url": "/classes/cleric/clockwork",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Домен Тьмы",
+    "eng": "Darkness",
+    "url": "/classes/cleric/darkness",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Домен Дракона",
+    "eng": "Dragon",
+    "url": "/classes/cleric/dragon",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Домен Голода",
+    "eng": "Hunger",
+    "url": "/classes/cleric/hunger",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Домен Охоты",
+    "eng": "Hunting",
+    "url": "/classes/cleric/hunting",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Домен Правосудия",
+    "eng": "Justice",
+    "url": "/classes/cleric/justice",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Домен Лабиринта",
+    "eng": "Labyrinth",
+    "url": "/classes/cleric/labyrinth",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Домен Луны",
+    "eng": "Moon MHH",
+    "url": "/classes/cleric/moon_mhh",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Домен Горы",
+    "eng": "Mountain",
+    "url": "/classes/cleric/mountain",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Домен Океана",
+    "eng": "Ocean",
+    "url": "/classes/cleric/ocean",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Домен Предсказания",
+    "eng": "Prophecy MHH",
+    "url": "/classes/cleric/prophecy_mhh",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Домен Скорости",
+    "eng": "Speed",
+    "url": "/classes/cleric/speed",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Домен Путешествия",
+    "eng": "Travel",
+    "url": "/classes/cleric/travel",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Домен Пустоты",
+    "eng": "Void",
+    "url": "/classes/cleric/void",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Окетра: Домен Сплочённости",
+    "eng": "Oketra Solidarity",
+    "url": "/classes/cleric/oketra_solidarity",
+    "source": "PSA",
+    "group": "HB"
+   },
+   {
+    "rus": "Ронас: Домен Силы",
+    "eng": "Rhonas Strength",
+    "url": "/classes/cleric/rhonas_strength",
+    "source": "PSA",
+    "group": "HB"
+   },
+   {
+    "rus": "Бонту: Домен Амбиций",
+    "eng": "Bontu Ambition",
+    "url": "/classes/cleric/bontu_ambition",
+    "source": "PSA",
+    "group": "HB"
+   },
+   {
+    "rus": "Хазорет: Домен Рвения",
+    "eng": "Hazoret Zeal",
+    "url": "/classes/cleric/hazoret_zeal",
+    "source": "PSA",
+    "group": "HB"
+   },
+   {
+    "rus": "Домен Ужаса",
+    "eng": "Eldritch",
+    "url": "/classes/cleric/eldritch",
+    "source": "GHtPG",
+    "group": "HB"
+   },
+   {
+    "rus": "Домен Инквизиции",
+    "eng": "Inquisition",
+    "url": "/classes/cleric/inquisition",
+    "source": "GHtPG",
+    "group": "HB"
+   }
+  ]
+ },
+ "warlock": {
+  "name_rus": "Колдун",
+  "name_eng": "Warlock",
+  "url": "/classes/warlock",
+  "spellcasterType": "PARTLY",
+  "spellAbility": "CHARISMA",
+  "archetypes": [
+   {
+    "rus": "Архифея",
+    "eng": "Archfey",
+    "url": "/classes/warlock/archfey",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Исчадие",
+    "eng": "Fiend",
+    "url": "/classes/warlock/fiend",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Великий Древний",
+    "eng": "Great Old One",
+    "url": "/classes/warlock/great_old_one",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Ведьмовской Клинок",
+    "eng": "Hexblade",
+    "url": "/classes/warlock/hexblade",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Небожитель",
+    "eng": "Celestial",
+    "url": "/classes/warlock/celestial",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Бессмертный",
+    "eng": "Undying",
+    "url": "/classes/warlock/undying",
+    "source": "SCAG",
+    "group": "Basic"
+   },
+   {
+    "rus": "Бездонный",
+    "eng": "Fathomless",
+    "url": "/classes/warlock/fathomless",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Гений",
+    "eng": "Genie",
+    "url": "/classes/warlock/genie",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Хаос",
+    "eng": "Chaos",
+    "url": "/classes/warlock/chaos",
+    "source": "LPZAE",
+    "group": "HB"
+   },
+   {
+    "rus": "Мойры",
+    "eng": "Moira",
+    "url": "/classes/warlock/moira",
+    "source": "ODL",
+    "group": "HB"
+   },
+   {
+    "rus": "Бог-машина",
+    "eng": "Deus Ex Machina",
+    "url": "/classes/warlock/deus_ex_machina",
+    "source": "AMCM",
+    "group": "HB"
+   },
+   {
+    "rus": "Нежить",
+    "eng": "Undead",
+    "url": "/classes/warlock/undead",
+    "source": "VRGR",
+    "group": "Basic"
+   },
+   {
+    "rus": "Владыка Гениев",
+    "eng": "Genie Lord",
+    "url": "/classes/warlock/genie_lord",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Бог-машина",
+    "eng": "The Great Machine",
+    "url": "/classes/warlock/the_great_machine",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Пожиратель Света",
+    "eng": "The Light Eater",
+    "url": "/classes/warlock/the_light_eater",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Колдовской Клинок",
+    "eng": "Hexblade UA",
+    "url": "/classes/warlock/hexblade_ua",
+    "source": "UAWW",
+    "group": "UA"
+   },
+   {
+    "rus": "Королева Воронов",
+    "eng": "The Raven Queen",
+    "url": "/classes/warlock/the_raven_queen",
+    "source": "UAWW",
+    "group": "UA"
+   },
+   {
+    "rus": "Первородный Вампир",
+    "eng": "The First Vampire",
+    "url": "/classes/warlock/the_first_vampire",
+    "source": "GHtPG",
+    "group": "HB"
+   },
+   {
+    "rus": "Паразит",
+    "eng": "The Parasite",
+    "url": "/classes/warlock/the_parasite",
+    "source": "GHtPG",
+    "group": "HB"
+   }
+  ]
+ },
+ "paladin": {
+  "name_rus": "Паладин",
+  "name_eng": "Paladin",
+  "url": "/classes/paladin",
+  "spellcasterType": "HALF",
+  "spellAbility": "CHARISMA",
+  "archetypes": [
+   {
+    "rus": "Клятва Преданности",
+    "eng": "Devotion",
+    "url": "/classes/paladin/devotion",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Клятва Древних",
+    "eng": "Ancients",
+    "url": "/classes/paladin/ancients",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Клятва Мести",
+    "eng": "Vengeance",
+    "url": "/classes/paladin/vengeance",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Клятва Искупления",
+    "eng": "Redemption",
+    "url": "/classes/paladin/redemption",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Клятва Покорения",
+    "eng": "Conquest",
+    "url": "/classes/paladin/conquest",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Клятвопреступник",
+    "eng": "Oathbreaker",
+    "url": "/classes/paladin/oathbreaker",
+    "source": "DMG",
+    "group": "Basic"
+   },
+   {
+    "rus": "Клятва Короны",
+    "eng": "Crown",
+    "url": "/classes/paladin/crown",
+    "source": "SCAG",
+    "group": "Basic"
+   },
+   {
+    "rus": "Клятва Славы",
+    "eng": "Glory",
+    "url": "/classes/paladin/glory",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Клятва Смотрителей",
+    "eng": "Watchers",
+    "url": "/classes/paladin/watchers",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Клятва Предначертания",
+    "eng": "Providence",
+    "url": "/classes/paladin/providence",
+    "source": "LPZAE",
+    "group": "HB"
+   },
+   {
+    "rus": "Клятва Хищничества",
+    "eng": "Predation",
+    "url": "/classes/paladin/predation",
+    "source": "LPZAE",
+    "group": "HB"
+   },
+   {
+    "rus": "Присяга Повелителя Драконов",
+    "eng": "Dragonlords Oath",
+    "url": "/classes/paladin/dragonlords_oath",
+    "source": "ODL",
+    "group": "HB"
+   },
+   {
+    "rus": "Клятва Открытого Моря",
+    "eng": "Open Sea",
+    "url": "/classes/paladin/open_sea",
+    "source": "TDCS",
+    "group": "HB"
+   },
+   {
+    "rus": "Клятва Сияния",
+    "eng": "Oath of Radiance",
+    "url": "/classes/paladin/oath_of_radiance",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Клятва Грому",
+    "eng": "Oath of Thunder",
+    "url": "/classes/paladin/oath_of_thunder",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Клятва Мора",
+    "eng": "Pestilence",
+    "url": "/classes/paladin/pestilence",
+    "source": "GHtPG",
+    "group": "HB"
+   },
+   {
+    "rus": "Клятва Рвения",
+    "eng": "Zeal",
+    "url": "/classes/paladin/zeal",
+    "source": "GHtPG",
+    "group": "HB"
+   },
+   {
+    "rus": "Клятва Плетения",
+    "eng": "Oaths of Weaving",
+    "url": "/classes/paladin/oaths_of_weaving",
+    "source": "TLtRW",
+    "group": "3rd"
+   }
+  ]
+ },
+ "ranger": {
+  "name_rus": "Следопыт",
+  "name_eng": "Ranger",
+  "url": "/classes/ranger",
+  "spellcasterType": "HALF",
+  "spellAbility": "WISDOM",
+  "archetypes": [
+   {
+    "rus": "Охотник",
+    "eng": "Hunter",
+    "url": "/classes/ranger/hunter",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Повелитель Зверей",
+    "eng": "Beast Master",
+    "url": "/classes/ranger/beast_master",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Странник Горизонта",
+    "eng": "Horizon Walker",
+    "url": "/classes/ranger/horizon_walker",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Сумрачный Охотник",
+    "eng": "Gloom Stalker",
+    "url": "/classes/ranger/gloom_stalker",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Убийца Монстров",
+    "eng": "Monster Slayer",
+    "url": "/classes/ranger/monster_slayer",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Повелитель Растений",
+    "eng": "Seedmaster",
+    "url": "/classes/ranger/seedmaster",
+    "source": "PG",
+    "group": "HB"
+   },
+   {
+    "rus": "Странник Пустошей",
+    "eng": "Wasteland Wanderer",
+    "url": "/classes/ranger/wasteland_wanderer",
+    "source": "LPZAE",
+    "group": "HB"
+   },
+   {
+    "rus": "Городской Разведчик",
+    "eng": "Burghal Explorer",
+    "url": "/classes/ranger/burghal_explorer",
+    "source": "LPZAE",
+    "group": "HB"
+   },
+   {
+    "rus": "Фейский Странник",
+    "eng": "Fey Wanderer",
+    "url": "/classes/ranger/fey_wanderer",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Роевод",
+    "eng": "Swarmkeeper",
+    "url": "/classes/ranger/swarmkeeper",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Конклав Амазонок",
+    "eng": "Conclave of the Amazons",
+    "url": "/classes/ranger/conclave_of_the_amazons",
+    "source": "ODL",
+    "group": "HB"
+   },
+   {
+    "rus": "Дрейковод",
+    "eng": "Drakewarden",
+    "url": "/classes/ranger/drakewarden",
+    "source": "FTD",
+    "group": "Basic"
+   },
+   {
+    "rus": "Истребитель Вампиров",
+    "eng": "Vampire Slayer",
+    "url": "/classes/ranger/vampire_slayer",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Скаут Зобека",
+    "eng": "Zobecker Scout",
+    "url": "/classes/ranger/zobecker_scout",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Зелёный Жнец",
+    "eng": "Green Reaper",
+    "url": "/classes/ranger/green_reaper",
+    "source": "GHtPG",
+    "group": "HB"
+   },
+   {
+    "rus": "Повелитель Паразитов",
+    "eng": "Vermin Lord",
+    "url": "/classes/ranger/vermin_lord",
+    "source": "GHtPG",
+    "group": "HB"
+   }
+  ]
+ },
+ "sorcerer": {
+  "name_rus": "Чародей",
+  "name_eng": "Sorcerer",
+  "url": "/classes/sorcerer",
+  "spellcasterType": "FULL",
+  "spellAbility": "CHARISMA",
+  "archetypes": [
+   {
+    "rus": "Наследие Драконьей Крови",
+    "eng": "Draconic",
+    "url": "/classes/sorcerer/draconic",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Дикая Магия",
+    "eng": "Wild Magic",
+    "url": "/classes/sorcerer/wild_magic",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Божественная Душа",
+    "eng": "Divine Soul",
+    "url": "/classes/sorcerer/divine_soul",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Теневая Магия",
+    "eng": "Shadow",
+    "url": "/classes/sorcerer/shadow",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Штормовое Колдовство",
+    "eng": "Storm",
+    "url": "/classes/sorcerer/storm",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Отмеченный Порчей",
+    "eng": "Blighted",
+    "url": "/classes/sorcerer/blighted",
+    "source": "PG",
+    "group": "HB"
+   },
+   {
+    "rus": "Магия Фей",
+    "eng": "Fey Magic",
+    "url": "/classes/sorcerer/fey_magic",
+    "source": "LPZAE",
+    "group": "HB"
+   },
+   {
+    "rus": "Аберрантный Разум",
+    "eng": "Aberrant Mind",
+    "url": "/classes/sorcerer/aberrant_mind",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Заводная Душа",
+    "eng": "Clockwork Soul",
+    "url": "/classes/sorcerer/clockwork_soul",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Полубог",
+    "eng": "Demigod",
+    "url": "/classes/sorcerer/demigod",
+    "source": "ODL",
+    "group": "HB"
+   },
+   {
+    "rus": "Лунная Магия",
+    "eng": "Lunar Magic",
+    "url": "/classes/sorcerer/lunar_magic",
+    "source": "UA22HK",
+    "group": "UA"
+   },
+   {
+    "rus": "Дитя Рун",
+    "eng": "Runechild",
+    "url": "/classes/sorcerer/runechild",
+    "source": "TDCS",
+    "group": "HB"
+   },
+   {
+    "rus": "Рожденный В Лабиринте",
+    "eng": "Mazeborn",
+    "url": "/classes/sorcerer/mazeborn",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Наследник Теней",
+    "eng": "Shadow MHH",
+    "url": "/classes/sorcerer/shadow_mhh",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Маг Квандрикса",
+    "eng": "Mage of Quandrix",
+    "url": "/classes/sorcerer/mage_of_quandrix",
+    "source": "UAMoS",
+    "group": "UA"
+   },
+   {
+    "rus": "Маг Призмари",
+    "eng": "Mage of Prismari",
+    "url": "/classes/sorcerer/mage_of_prismari",
+    "source": "UAMoS",
+    "group": "UA"
+   },
+   {
+    "rus": "Преследуемый",
+    "eng": "Haunted",
+    "url": "/classes/sorcerer/haunted",
+    "source": "GHtPG",
+    "group": "HB"
+   },
+   {
+    "rus": "Проклятый Род",
+    "eng": "Wretched Bloodline",
+    "url": "/classes/sorcerer/wretched_bloodline",
+    "source": "GHtPG",
+    "group": "HB"
+   },
+   {
+    "rus": "Лунное Чародейство",
+    "eng": "Lunar",
+    "url": "/classes/sorcerer/lunar",
+    "source": "DSotDQ",
+    "group": "Basic"
+   }
+  ]
+ },
+ "barbarian": {
+  "name_rus": "Варвар",
+  "name_eng": "Barbarian",
+  "url": "/classes/barbarian",
+  "spellcasterType": "NONE",
+  "spellAbility": "CONSTITUTION",
+  "archetypes": [
+   {
+    "rus": "Путь Берсерка",
+    "eng": "Berserker",
+    "url": "/classes/barbarian/berserker",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Путь Тотемного Воина",
+    "eng": "Totem Warrior",
+    "url": "/classes/barbarian/totem_warrior",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Путь Буревестника",
+    "eng": "Storm Herald",
+    "url": "/classes/barbarian/storm_herald",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Путь Предка-хранителя",
+    "eng": "Ancestral Guardian",
+    "url": "/classes/barbarian/ancestral_guardian",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Путь Фанатика",
+    "eng": "Zealot",
+    "url": "/classes/barbarian/zealot",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Путь Кровавого Жнеца",
+    "eng": "Red Reaver",
+    "url": "/classes/barbarian/red_reaver",
+    "source": "LPZAE",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Священного Рода",
+    "eng": "Sacred Kin",
+    "url": "/classes/barbarian/sacred_kin",
+    "source": "LPZAE",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Бушующего В Бою",
+    "eng": "Battlerager",
+    "url": "/classes/barbarian/battlerager",
+    "source": "SCAG",
+    "group": "Basic"
+   },
+   {
+    "rus": "Путь Предков",
+    "eng": "Ancestors",
+    "url": "/classes/barbarian/ancestors",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Порчи",
+    "eng": "Spoilage",
+    "url": "/classes/barbarian/spoilage",
+    "source": "PG",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Зверя",
+    "eng": "Beast",
+    "url": "/classes/barbarian/beast",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Путь Дикой Магии",
+    "eng": "Wild Magic",
+    "url": "/classes/barbarian/wild_magic",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Путь Храброго Сердца",
+    "eng": "Courageous Heart",
+    "url": "/classes/barbarian/courageous_heart",
+    "source": "LPZAE",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Титана",
+    "eng": "Titanium",
+    "url": "/classes/barbarian/titanium",
+    "source": "ODL",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Джаггернаута",
+    "eng": "Juggernaut",
+    "url": "/classes/barbarian/juggernaut",
+    "source": "TDCS",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Гиганта",
+    "eng": "Giant UA22GO",
+    "url": "/classes/barbarian/giant_ua22go",
+    "source": "UA22GO",
+    "group": "UA"
+   },
+   {
+    "rus": "Путь Двуликого",
+    "eng": "Fractured",
+    "url": "/classes/barbarian/fractured",
+    "source": "GHtPG",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Первобытного Духа",
+    "eng": "Primal Spirit",
+    "url": "/classes/barbarian/primal_spirit",
+    "source": "GHtPG",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Великанов",
+    "eng": "Giant",
+    "url": "/classes/barbarian/giant",
+    "source": "BGG",
+    "group": "Basic"
+   }
+  ]
+ },
+ "fighter": {
+  "name_rus": "Воин",
+  "name_eng": "Fighter",
+  "url": "/classes/fighter",
+  "spellcasterType": "NONE",
+  "spellAbility": "INTELLIGENCE",
+  "archetypes": [
+   {
+    "rus": "Мастер Боевых Искусств",
+    "eng": "Battle Master",
+    "url": "/classes/fighter/battle_master",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Мистический Рыцарь",
+    "eng": "Eldritch Knight",
+    "url": "/classes/fighter/eldritch_knight",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Чемпион",
+    "eng": "Champion",
+    "url": "/classes/fighter/champion",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Кавалерист",
+    "eng": "Cavalier",
+    "url": "/classes/fighter/cavalier",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Мистический Лучник",
+    "eng": "Arcane Archer",
+    "url": "/classes/fighter/arcane_archer",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Самурай",
+    "eng": "Samurai",
+    "url": "/classes/fighter/samurai",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Драгун",
+    "eng": "Dragoon",
+    "url": "/classes/fighter/dragoon",
+    "source": "LPZAE",
+    "group": "HB"
+   },
+   {
+    "rus": "Рунный Рыцарь",
+    "eng": "Runeguard",
+    "url": "/classes/fighter/runeguard",
+    "source": "LPZAE",
+    "group": "HB"
+   },
+   {
+    "rus": "Рыцарь Пурпурного Дракона",
+    "eng": "Purple Dragon",
+    "url": "/classes/fighter/purple_dragon",
+    "source": "SCAG",
+    "group": "Basic"
+   },
+   {
+    "rus": "Рыцарь Эхо",
+    "eng": "Echo",
+    "url": "/classes/fighter/echo",
+    "source": "EGtW",
+    "group": "Basic"
+   },
+   {
+    "rus": "Авангардист",
+    "eng": "Avant-gardist",
+    "url": "/classes/fighter/avant-gardist",
+    "source": "AW",
+    "group": "HB"
+   },
+   {
+    "rus": "Атлет",
+    "eng": "Athlete",
+    "url": "/classes/fighter/athlete",
+    "source": "AW",
+    "group": "HB"
+   },
+   {
+    "rus": "Громила",
+    "eng": "Brute",
+    "url": "/classes/fighter/brute",
+    "source": "AW",
+    "group": "HB"
+   },
+   {
+    "rus": "Безликий",
+    "eng": "Faceless",
+    "url": "/classes/fighter/faceless",
+    "source": "AW",
+    "group": "HB"
+   },
+   {
+    "rus": "Боевой Разум",
+    "eng": "Warmind",
+    "url": "/classes/fighter/warmind",
+    "source": "AW",
+    "group": "HB"
+   },
+   {
+    "rus": "Боевой Волхв",
+    "eng": "Warmagi",
+    "url": "/classes/fighter/warmagi",
+    "source": "AW",
+    "group": "HB"
+   },
+   {
+    "rus": "Певец Битвы",
+    "eng": "Battlesinger",
+    "url": "/classes/fighter/battlesinger",
+    "source": "AW",
+    "group": "HB"
+   },
+   {
+    "rus": "Военный Санитар",
+    "eng": "Military Orderly",
+    "url": "/classes/fighter/military_orderly",
+    "source": "AW",
+    "group": "HB"
+   },
+   {
+    "rus": "Гладиатор",
+    "eng": "Gladiator",
+    "url": "/classes/fighter/gladiator",
+    "source": "AW",
+    "group": "HB"
+   },
+   {
+    "rus": "Мирмидон",
+    "eng": "Myrmidon",
+    "url": "/classes/fighter/myrmidon",
+    "source": "AW",
+    "group": "HB"
+   },
+   {
+    "rus": "Рыцарь Рощи",
+    "eng": "Grove",
+    "url": "/classes/fighter/grove",
+    "source": "AW",
+    "group": "HB"
+   },
+   {
+    "rus": "Пси-воин",
+    "eng": "Psi Warrior",
+    "url": "/classes/fighter/psi_warrior",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Рунный Рыцарь",
+    "eng": "Rune Knight",
+    "url": "/classes/fighter/rune_knight",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Стрелок",
+    "eng": "Gunslinger",
+    "url": "/classes/fighter/gunslinger",
+    "source": "CR",
+    "group": "HB"
+   },
+   {
+    "rus": "Гоплит",
+    "eng": "Hoplite",
+    "url": "/classes/fighter/hoplite",
+    "source": "ODL",
+    "group": "HB"
+   },
+   {
+    "rus": "Фехтовальщик",
+    "eng": "Swordsman",
+    "url": "/classes/fighter/swordsman",
+    "source": "AW",
+    "group": "HB"
+   },
+   {
+    "rus": "Лязгающий Наёмник",
+    "eng": "Clanking Mercenary",
+    "url": "/classes/fighter/clanking_mercenary",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Иджит",
+    "eng": "Edjet",
+    "url": "/classes/fighter/edjet",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Призрачный Рыцарь",
+    "eng": "Ghost Knight",
+    "url": "/classes/fighter/ghost_knight",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Рыцарь Грифона",
+    "eng": "Griffon Knight",
+    "url": "/classes/fighter/griffon_knight",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Мастер Щитов",
+    "eng": "Shieldbearer",
+    "url": "/classes/fighter/shieldbearer",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Танцующий С Мечом",
+    "eng": "Sword-dancer",
+    "url": "/classes/fighter/sword-dancer",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Бастион",
+    "eng": "Bulwark Warrior",
+    "url": "/classes/fighter/bulwark_warrior",
+    "source": "GHtPG",
+    "group": "HB"
+   },
+   {
+    "rus": "Живое Горнило",
+    "eng": "Living Crucible",
+    "url": "/classes/fighter/living_crucible",
+    "source": "GHtPG",
+    "group": "HB"
+   },
+   {
+    "rus": "Истребитель",
+    "eng": "Slayer",
+    "url": "/classes/fighter/slayer",
+    "source": "MoE",
+    "group": "HB"
+   },
+   {
+    "rus": "Флибустьер",
+    "eng": "Filibuster",
+    "url": "/classes/fighter/filibuster",
+    "source": "AW",
+    "group": "HB"
+   },
+   {
+    "rus": "Стальной Рыцарь",
+    "eng": "Steel Knight",
+    "url": "/classes/fighter/steel_knight",
+    "source": "AW",
+    "group": "HB"
+   },
+   {
+    "rus": "Святой Рыцарь",
+    "eng": "Anointed Knight",
+    "url": "/classes/fighter/anointed_knight",
+    "source": "AW",
+    "group": "HB"
+   },
+   {
+    "rus": "Святой Охотник",
+    "eng": "Holy Hunter",
+    "url": "/classes/fighter/holy_hunter",
+    "source": "AW",
+    "group": "HB"
+   },
+   {
+    "rus": "Костяной Рыцарь",
+    "eng": "Bone Knight",
+    "url": "/classes/fighter/bone_knight",
+    "source": "AW",
+    "group": "HB"
+   }
+  ]
+ },
+ "monk": {
+  "name_rus": "Монах",
+  "name_eng": "Monk",
+  "url": "/classes/monk",
+  "spellcasterType": "NONE",
+  "spellAbility": "CONSTITUTION",
+  "archetypes": [
+   {
+    "rus": "Путь Открытой Ладони",
+    "eng": "Open Hand",
+    "url": "/classes/monk/open_hand",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Путь Тени",
+    "eng": "Shadow",
+    "url": "/classes/monk/shadow",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Путь Четырёх Стихий",
+    "eng": "Four Elements",
+    "url": "/classes/monk/four_elements",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Путь Кенсэя",
+    "eng": "Kensei",
+    "url": "/classes/monk/kensei",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Путь Пьяного Мастера",
+    "eng": "Drunken Master",
+    "url": "/classes/monk/drunken_master",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Путь Солнечной Души",
+    "eng": "Sun Soul",
+    "url": "/classes/monk/sun_soul",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Путь Шипов",
+    "eng": "Thorns",
+    "url": "/classes/monk/thorns",
+    "source": "PG",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Долгой Смерти",
+    "eng": "Long Death",
+    "url": "/classes/monk/long_death",
+    "source": "SCAG",
+    "group": "Basic"
+   },
+   {
+    "rus": "Путь Милосердия",
+    "eng": "Mercy",
+    "url": "/classes/monk/mercy",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Путь Астрального Я",
+    "eng": "Astral self",
+    "url": "/classes/monk/astral_self",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Путь Искупления",
+    "eng": "Atonement",
+    "url": "/classes/monk/atonement",
+    "source": "LPZAE",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Сочувствия",
+    "eng": "Empathy",
+    "url": "/classes/monk/empathy",
+    "source": "LPZAE",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Щита",
+    "eng": "Shield",
+    "url": "/classes/monk/shield",
+    "source": "ODL",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Живого Оружия",
+    "eng": "Living Weapon",
+    "url": "/classes/monk/living_weapon",
+    "source": "EB",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Восходящего Дракона",
+    "eng": "Ascendant Dragon",
+    "url": "/classes/monk/ascendant_dragon",
+    "source": "FTD",
+    "group": "Basic"
+   },
+   {
+    "rus": "Путь Кобальтовой Души",
+    "eng": "Cobalt Soul",
+    "url": "/classes/monk/cobalt_soul",
+    "source": "TDCS",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Свинцовой Короны",
+    "eng": "Leaden Crown",
+    "url": "/classes/monk/leaden_crown",
+    "source": "GHtPG",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Гордости",
+    "eng": "Pride",
+    "url": "/classes/monk/pride",
+    "source": "GHtPG",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Демона",
+    "eng": "Demon",
+    "url": "/classes/monk/demon",
+    "source": "MoE",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Умиротворения",
+    "eng": "Tranquility",
+    "url": "/classes/monk/tranquility",
+    "source": "UAM",
+    "group": "UA"
+   }
+  ]
+ },
+ "rogue": {
+  "name_rus": "Плут",
+  "name_eng": "Rogue",
+  "url": "/classes/rogue",
+  "spellcasterType": "NONE",
+  "spellAbility": "INTELLIGENCE",
+  "archetypes": [
+   {
+    "rus": "Вор",
+    "eng": "Thief",
+    "url": "/classes/rogue/thief",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Убийца",
+    "eng": "Assassin",
+    "url": "/classes/rogue/assassin",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Мистический Ловкач",
+    "eng": "Arcane Trickster",
+    "url": "/classes/rogue/arcane_trickster",
+    "source": "PHB",
+    "group": "Basic"
+   },
+   {
+    "rus": "Дуэлянт",
+    "eng": "Swashbuckler",
+    "url": "/classes/rogue/swashbuckler",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Комбинатор",
+    "eng": "Mastermind",
+    "url": "/classes/rogue/mastermind",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Скаут",
+    "eng": "Scout",
+    "url": "/classes/rogue/scout",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Сыщик",
+    "eng": "Inquisitive",
+    "url": "/classes/rogue/inquisitive",
+    "source": "XGE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Археолог",
+    "eng": "Archaeologist",
+    "url": "/classes/rogue/archaeologist",
+    "source": "ATH",
+    "group": "HB"
+   },
+   {
+    "rus": "Корсар",
+    "eng": "Corsair",
+    "url": "/classes/rogue/corsair",
+    "source": "ATH",
+    "group": "HB"
+   },
+   {
+    "rus": "Ниндзя",
+    "eng": "Ninja",
+    "url": "/classes/rogue/ninja",
+    "source": "ATH",
+    "group": "HB"
+   },
+   {
+    "rus": "Самозванец",
+    "eng": "Impostor",
+    "url": "/classes/rogue/impostor",
+    "source": "ATH",
+    "group": "HB"
+   },
+   {
+    "rus": "Тенеплёт",
+    "eng": "Shadowlet",
+    "url": "/classes/rogue/shadowlet",
+    "source": "ATH",
+    "group": "HB"
+   },
+   {
+    "rus": "Шут",
+    "eng": "Jester",
+    "url": "/classes/rogue/jester",
+    "source": "ATH",
+    "group": "HB"
+   },
+   {
+    "rus": "Фантом",
+    "eng": "Phantom",
+    "url": "/classes/rogue/phantom",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Клинок Души",
+    "eng": "Soulknife",
+    "url": "/classes/rogue/soulknife",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Божественный Вестник",
+    "eng": "Divine Herald",
+    "url": "/classes/rogue/divine_herald",
+    "source": "LPZAE",
+    "group": "HB"
+   },
+   {
+    "rus": "Одиссеец",
+    "eng": "Odyssey",
+    "url": "/classes/rogue/odyssey",
+    "source": "ODL",
+    "group": "HB"
+   },
+   {
+    "rus": "Задира",
+    "eng": "Duelist",
+    "url": "/classes/rogue/duelist",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Посредник",
+    "eng": "Fixer",
+    "url": "/classes/rogue/fixer",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Шепчущий",
+    "eng": "Whisper",
+    "url": "/classes/rogue/whisper",
+    "source": "MHH",
+    "group": "HB"
+   },
+   {
+    "rus": "Всадник С Большой Дороги",
+    "eng": "Highway Rider",
+    "url": "/classes/rogue/highway_rider",
+    "source": "GHtPG",
+    "group": "HB"
+   },
+   {
+    "rus": "Вестник Несчастья",
+    "eng": "Misfortune Bringer",
+    "url": "/classes/rogue/misfortune_bringer",
+    "source": "GHtPG",
+    "group": "HB"
+   }
+  ]
+ },
+ "artificer": {
+  "name_rus": "Изобретатель",
+  "name_eng": "Artificer",
+  "url": "/classes/artificer",
+  "spellcasterType": "HALF",
+  "spellAbility": "INTELLIGENCE",
+  "archetypes": [
+   {
+    "rus": "Алхимик",
+    "eng": "Alchemist",
+    "url": "/classes/artificer/alchemist",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Артиллерист",
+    "eng": "Artillerist",
+    "url": "/classes/artificer/artillerist",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Боевой Кузнец",
+    "eng": "Battle Smith",
+    "url": "/classes/artificer/battle_smith",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Бронник",
+    "eng": "Armorer",
+    "url": "/classes/artificer/armorer",
+    "source": "TCE",
+    "group": "Basic"
+   },
+   {
+    "rus": "Мастер Кузнечного Дела",
+    "eng": "Forming",
+    "url": "/classes/artificer/forming",
+    "source": "EB",
+    "group": "HB"
+   },
+   {
+    "rus": "Инакомыслящий",
+    "eng": "Dissenter",
+    "url": "/classes/artificer/dissenter",
+    "source": "EB",
+    "group": "HB"
+   }
+  ]
+ },
+ "blood_hunter": {
+  "name_rus": "Кровавый охотник",
+  "name_eng": "Blood Hunter",
+  "url": "/classes/blood_hunter",
+  "spellcasterType": "NONE",
+  "spellAbility": "WISDOM",
+  "archetypes": [
+   {
+    "rus": "Орден Призрачных Убийц",
+    "eng": "Ghostslayer",
+    "url": "/classes/blood_hunter/ghostslayer",
+    "source": "CR",
+    "group": "HB"
+   },
+   {
+    "rus": "Орден Осквернённых Душ",
+    "eng": "Profane Soul",
+    "url": "/classes/blood_hunter/profane_soul",
+    "source": "CR",
+    "group": "HB"
+   },
+   {
+    "rus": "Орден Мутантов",
+    "eng": "Mutant",
+    "url": "/classes/blood_hunter/mutant",
+    "source": "CR",
+    "group": "HB"
+   },
+   {
+    "rus": "Орден Ликантропов",
+    "eng": "Lycan",
+    "url": "/classes/blood_hunter/lycan",
+    "source": "CR",
+    "group": "HB"
+   }
+  ]
+ },
+ "alchemist": {
+  "name_rus": "Алхимик",
+  "name_eng": "Alchemist",
+  "url": "/classes/alchemist",
+  "spellcasterType": "NONE",
+  "spellAbility": "INTELLIGENCE",
+  "archetypes": [
+   {
+    "rus": "Аморист",
+    "eng": "Amorist",
+    "url": "/classes/alchemist/amorist",
+    "source": "VSoS",
+    "group": "HB"
+   },
+   {
+    "rus": "Апотекарий",
+    "eng": "Apothecary",
+    "url": "/classes/alchemist/apothecary",
+    "source": "VSoS",
+    "group": "HB"
+   },
+   {
+    "rus": "Безумный Бомбометатель",
+    "eng": "Mad Bomber",
+    "url": "/classes/alchemist/mad_bomber",
+    "source": "VSoS",
+    "group": "HB"
+   },
+   {
+    "rus": "Динамо-инженер",
+    "eng": "Dynamo Engineer",
+    "url": "/classes/alchemist/dynamo_engineer",
+    "source": "VSoS",
+    "group": "HB"
+   },
+   {
+    "rus": "Ксенохимик",
+    "eng": "Xenoalchemist",
+    "url": "/classes/alchemist/xenoalchemist",
+    "source": "VSoS",
+    "group": "HB"
+   },
+   {
+    "rus": "Мастер Ядов",
+    "eng": "Venomsmith",
+    "url": "/classes/alchemist/venomsmith",
+    "source": "VSoS",
+    "group": "HB"
+   },
+   {
+    "rus": "Мутагенетик",
+    "eng": "Mutagenist",
+    "url": "/classes/alchemist/mutagenist",
+    "source": "VSoS",
+    "group": "HB"
+   },
+   {
+    "rus": "Разводчик Слизи",
+    "eng": "Ooze Rancher",
+    "url": "/classes/alchemist/ooze_rancher",
+    "source": "VSoS",
+    "group": "HB"
+   },
+   {
+    "rus": "Стрелок",
+    "eng": "Bowgunner",
+    "url": "/classes/alchemist/bowgunner",
+    "source": "CAB",
+    "group": "HB"
+   },
+   {
+    "rus": "Миксолог",
+    "eng": "Mixologist",
+    "url": "/classes/alchemist/mixologist",
+    "source": "TaT",
+    "group": "HB"
+   }
+  ]
+ },
+ "mystic": {
+  "name_rus": "Мистик",
+  "name_eng": "Mystic",
+  "url": "/classes/mystic",
+  "spellcasterType": "NONE",
+  "spellAbility": "INTELLIGENCE",
+  "archetypes": [
+   {
+    "rus": "Орден Аватара",
+    "eng": "Order of the Avatar",
+    "url": "/classes/mystic/order_of_the_avatar",
+    "source": "UAMC",
+    "group": "UA"
+   },
+   {
+    "rus": "Орден Бессмертных",
+    "eng": "Order of the Immortal",
+    "url": "/classes/mystic/order_of_the_immortal",
+    "source": "UAMC",
+    "group": "UA"
+   },
+   {
+    "rus": "Орден Ву Дзень",
+    "eng": "Order of the Wu Jen",
+    "url": "/classes/mystic/order_of_the_wu_jen",
+    "source": "UAMC",
+    "group": "UA"
+   },
+   {
+    "rus": "Орден Духовного Лезвия",
+    "eng": "Order of the Soul Knife",
+    "url": "/classes/mystic/order_of_the_soul_knife",
+    "source": "UAMC",
+    "group": "UA"
+   },
+   {
+    "rus": "Орден Пробуждённых",
+    "eng": "Order of the Awakened",
+    "url": "/classes/mystic/order_of_the_awakened",
+    "source": "UAMC",
+    "group": "UA"
+   },
+   {
+    "rus": "Орден Странников",
+    "eng": "Order of the Nomad",
+    "url": "/classes/mystic/order_of_the_nomad",
+    "source": "UAMC",
+    "group": "UA"
+   }
+  ]
+ },
+ "savant": {
+  "name_rus": "Савант",
+  "name_eng": "Savant",
+  "url": "/classes/savant",
+  "spellcasterType": "NONE",
+  "spellAbility": "INTELLIGENCE",
+  "archetypes": [
+   {
+    "rus": "Археолог",
+    "eng": "Archaeologist",
+    "url": "/classes/savant/archaeologist",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Натуралист",
+    "eng": "Naturalist",
+    "url": "/classes/savant/naturalist",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Следователь",
+    "eng": "Investigator",
+    "url": "/classes/savant/investigator",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Тактик",
+    "eng": "Tactician",
+    "url": "/classes/savant/tactician",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Врач",
+    "eng": "Physician",
+    "url": "/classes/savant/physician",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Кулинар",
+    "eng": "Culinarian",
+    "url": "/classes/savant/culinarian",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Оратор",
+    "eng": "Orator",
+    "url": "/classes/savant/orator",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Философ",
+    "eng": "Philosopher",
+    "url": "/classes/savant/philosopher",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Рунописец",
+    "eng": "Rune Scribe",
+    "url": "/classes/savant/rune_scribe",
+    "source": "LH",
+    "group": "HB"
+   }
+  ]
+ },
+ "shaman": {
+  "name_rus": "Шаман",
+  "name_eng": "Shaman",
+  "url": "/classes/shaman",
+  "spellcasterType": "PARTLY",
+  "spellAbility": "WISDOM",
+  "archetypes": [
+   {
+    "rus": "Связующий Проклятия",
+    "eng": "Curse Binder",
+    "url": "/classes/shaman/curse_binder",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Воин Духа",
+    "eng": "Spirit Warrior",
+    "url": "/classes/shaman/spirit_warrior",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Чумной Доктор",
+    "eng": "Witch Doctor",
+    "url": "/classes/shaman/witch_doctor",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Дикое Сердце",
+    "eng": "Wild Heart",
+    "url": "/classes/shaman/wild_heart",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Элементалист",
+    "eng": "Elementalist",
+    "url": "/classes/shaman/elementalist",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Провидец",
+    "eng": "Far Seer",
+    "url": "/classes/shaman/far_seer",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Духовный Проводник",
+    "eng": "Spirit Guide",
+    "url": "/classes/shaman/spirit_guide",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Связанный С Драконом",
+    "eng": "Wyrmbound",
+    "url": "/classes/shaman/wyrmbound",
+    "source": "LH",
+    "group": "HB"
+   }
+  ]
+ },
+ "magus": {
+  "name_rus": "Магус",
+  "name_eng": "Magus",
+  "url": "/classes/magus",
+  "spellcasterType": "HALF",
+  "spellAbility": "INTELLIGENCE",
+  "archetypes": [
+   {
+    "rus": "Орден Демиургов",
+    "eng": "Arcanists",
+    "url": "/classes/magus/arcanists",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Орден Мистических Лучников",
+    "eng": "Arcane Archers",
+    "url": "/classes/magus/arcane_archers",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Орден Танцоров Клинка",
+    "eng": "Blade Dancers",
+    "url": "/classes/magus/blade_dancers",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Орден Полумрака",
+    "eng": "Shades",
+    "url": "/classes/magus/shades",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Орден Чешуи",
+    "eng": "Scales",
+    "url": "/classes/magus/scales",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Орден Стражей",
+    "eng": "Sentinels",
+    "url": "/classes/magus/sentinels",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Орден Чароборцев",
+    "eng": "Spellbreakers",
+    "url": "/classes/magus/spellbreakers",
+    "source": "LH",
+    "group": "HB"
+   }
+  ]
+ },
+ "the_lingering_soul": {
+  "name_rus": "Неупокоенная душа",
+  "name_eng": "The Lingering Soul",
+  "url": "/classes/the_lingering_soul",
+  "spellcasterType": "NONE",
+  "spellAbility": "CONSTITUTION",
+  "archetypes": [
+   {
+    "rus": "Зов Полтергейста",
+    "eng": "Calling of the Poltergeist",
+    "url": "/classes/the_lingering_soul/calling_of_the_poltergeist",
+    "source": "CR",
+    "group": "HB"
+   },
+   {
+    "rus": "Зов Призрака",
+    "eng": "Calling of the Wraith",
+    "url": "/classes/the_lingering_soul/calling_of_the_wraith",
+    "source": "CR",
+    "group": "HB"
+   },
+   {
+    "rus": "Зов Духовного Защитника",
+    "eng": "Calling of the Spirit Guardian",
+    "url": "/classes/the_lingering_soul/calling_of_the_spirit_guardian",
+    "source": "CR",
+    "group": "HB"
+   }
+  ]
+ },
+ "alternate_fighter": {
+  "name_rus": "Альтернативный воин",
+  "name_eng": "Alternate Fighter",
+  "url": "/classes/alternate_fighter",
+  "spellcasterType": "NONE",
+  "spellAbility": "INTELLIGENCE",
+  "archetypes": [
+   {
+    "rus": "Мистический  Рыцарь",
+    "eng": "Arcane Knight",
+    "url": "/classes/alternate_fighter/arcane_knight",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Чемпион",
+    "eng": "Champion",
+    "url": "/classes/alternate_fighter/champion",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Командир",
+    "eng": "Captain",
+    "url": "/classes/alternate_fighter/captain",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Меткий Стрелок",
+    "eng": "Marksman",
+    "url": "/classes/alternate_fighter/marksman",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Мастер Оружия",
+    "eng": "Master at Arms",
+    "url": "/classes/alternate_fighter/master_at_arms",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Странствующий Рыцарь",
+    "eng": "Knight Errant",
+    "url": "/classes/alternate_fighter/knight_errant",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Ронин",
+    "eng": "Ronin",
+    "url": "/classes/alternate_fighter/ronin",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Резчик Рун",
+    "eng": "Runecarver",
+    "url": "/classes/alternate_fighter/runecarver",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Танцор Теней",
+    "eng": "Shadowdancer",
+    "url": "/classes/alternate_fighter/shadowdancer",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Сильванский Лучник",
+    "eng": "Sylvan Archer",
+    "url": "/classes/alternate_fighter/sylvan_archer",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Крестоносец",
+    "eng": "Crusader",
+    "url": "/classes/alternate_fighter/crusader",
+    "source": "LHEX",
+    "group": "HB"
+   },
+   {
+    "rus": "Страж",
+    "eng": "Guardian",
+    "url": "/classes/alternate_fighter/guardian",
+    "source": "LHEX",
+    "group": "HB"
+   },
+   {
+    "rus": "Партизан",
+    "eng": "Guerrilla",
+    "url": "/classes/alternate_fighter/guerrilla",
+    "source": "LHEX",
+    "group": "HB"
+   },
+   {
+    "rus": "Мистик",
+    "eng": "Mystic",
+    "url": "/classes/alternate_fighter/mystic",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Мастер Гончих",
+    "eng": "Hound Master",
+    "url": "/classes/alternate_fighter/hound_master",
+    "source": "LHEX",
+    "group": "HB"
+   },
+   {
+    "rus": "Кулачник",
+    "eng": "Pugilist",
+    "url": "/classes/alternate_fighter/pugilist",
+    "source": "LHEX",
+    "group": "HB"
+   }
+  ]
+ },
+ "alternate_monk": {
+  "name_rus": "Альтернативный монах",
+  "name_eng": "Alternate Monk",
+  "url": "/classes/alternate_monk",
+  "spellcasterType": "NONE",
+  "spellAbility": "WISDOM",
+  "archetypes": [
+   {
+    "rus": "Путь Открытой Ладони",
+    "eng": "Open Hand",
+    "url": "/classes/alternate_monk/open_hand",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Тени",
+    "eng": "Shadow Arts",
+    "url": "/classes/alternate_monk/shadow_arts",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Ву Джен",
+    "eng": "Wu Jen",
+    "url": "/classes/alternate_monk/wu_jen",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Астрального Воина",
+    "eng": "Astral Warrior",
+    "url": "/classes/alternate_monk/astral_warrior",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Пьяного Кулака",
+    "eng": "Drunken Fist",
+    "url": "/classes/alternate_monk/drunken_fist",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Сияния",
+    "eng": "Radiance",
+    "url": "/classes/alternate_monk/radiance",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Жнеца",
+    "eng": "Reaper",
+    "url": "/classes/alternate_monk/reaper",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Восходящего Дракона",
+    "eng": "Rising Dragon",
+    "url": "/classes/alternate_monk/rising_dragon",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Ву Ся",
+    "eng": "Wuxia",
+    "url": "/classes/alternate_monk/wuxia",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Инь И Янь",
+    "eng": "Yin and Yang",
+    "url": "/classes/alternate_monk/yin_and_yang",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Валуна",
+    "eng": "Boulder",
+    "url": "/classes/alternate_monk/boulder",
+    "source": "LHEX",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Драчуна",
+    "eng": "Brawler",
+    "url": "/classes/alternate_monk/brawler",
+    "source": "LHEX",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Свирепости",
+    "eng": "Ferocity",
+    "url": "/classes/alternate_monk/ferocity",
+    "source": "LHEX",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Текущей Реки",
+    "eng": "Flowing River",
+    "url": "/classes/alternate_monk/flowing_river",
+    "source": "LHEX",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Урагана",
+    "eng": "Hurricane",
+    "url": "/classes/alternate_monk/hurricane",
+    "source": "LHEX",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Мистика",
+    "eng": "Mystic",
+    "url": "/classes/alternate_monk/mystic",
+    "source": "LHEX",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Священных Чернил",
+    "eng": "Sacred Inks",
+    "url": "/classes/alternate_monk/sacred_inks",
+    "source": "LHEX",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Линчевателя",
+    "eng": "Vigilante",
+    "url": "/classes/alternate_monk/vigilante",
+    "source": "LHEX",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Пустоты",
+    "eng": "Void",
+    "url": "/classes/alternate_monk/void",
+    "source": "LHEX",
+    "group": "HB"
+   }
+  ]
+ },
+ "pugilist": {
+  "name_rus": "Кулачник",
+  "name_eng": "Pugilist",
+  "url": "/classes/pugilist",
+  "spellcasterType": "NONE",
+  "spellAbility": "CONSTITUTION",
+  "archetypes": [
+   {
+    "rus": "Арена Рояль",
+    "eng": "Arena Royale",
+    "url": "/classes/pugilist/arena_royale",
+    "source": "tP",
+    "group": "3rd"
+   },
+   {
+    "rus": "Ищейки-громилы",
+    "eng": "Bloodhound Bruisers",
+    "url": "/classes/pugilist/bloodhound_bruisers",
+    "source": "tP",
+    "group": "3rd"
+   },
+   {
+    "rus": "Пёс И Гончая",
+    "eng": "Dog and Hound",
+    "url": "/classes/pugilist/dog_and_hound",
+    "source": "tP",
+    "group": "3rd"
+   },
+   {
+    "rus": "Длань Ужаса",
+    "eng": "Hand of Dread",
+    "url": "/classes/pugilist/hand_of_dread",
+    "source": "tP",
+    "group": "3rd"
+   },
+   {
+    "rus": "Злость И Яд",
+    "eng": "Piss and Vinegar",
+    "url": "/classes/pugilist/piss_and_vinegar",
+    "source": "tP",
+    "group": "3rd"
+   },
+   {
+    "rus": "Квадрат Ринга",
+    "eng": "The Squared Circle",
+    "url": "/classes/pugilist/the_squared_circle",
+    "source": "tP",
+    "group": "3rd"
+   },
+   {
+    "rus": "Благородное Искусство",
+    "eng": "The Sweet Science",
+    "url": "/classes/pugilist/the_sweet_science",
+    "source": "tP",
+    "group": "3rd"
+   }
+  ]
+ },
+ "warlord": {
+  "name_rus": "Военачальник",
+  "name_eng": "Warlord",
+  "url": "/classes/warlord",
+  "spellcasterType": "NONE",
+  "spellAbility": "CHARISMA",
+  "archetypes": [
+   {
+    "rus": "Академия Рыцарства",
+    "eng": "Academy of Chivalry",
+    "url": "/classes/warlord/academy_of_chivalry",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Академия Свирепости",
+    "eng": "Academy of Ferocity",
+    "url": "/classes/warlord/academy_of_ferocity",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Академия Интриг",
+    "eng": "Academy of Schemes",
+    "url": "/classes/warlord/academy_of_schemes",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Академия Скальдов",
+    "eng": "Academy of Skalds",
+    "url": "/classes/warlord/academy_of_skalds",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Академия Тактики",
+    "eng": "Academy of Tactics",
+    "url": "/classes/warlord/academy_of_tactics",
+    "source": "LH",
+    "group": "HB"
+   }
+  ]
+ },
+ "alternate_barbarian": {
+  "name_rus": "Альтернативный варвар",
+  "name_eng": "Alternate Barbarian",
+  "url": "/classes/alternate_barbarian",
+  "spellcasterType": "NONE",
+  "spellAbility": "CONSTITUTION",
+  "archetypes": [
+   {
+    "rus": "Путь Предков",
+    "eng": "Path of the Ancestors",
+    "url": "/classes/alternate_barbarian/path_of_the_ancestors",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Сердца Зверя",
+    "eng": "Path of the Beast Heart",
+    "url": "/classes/alternate_barbarian/path_of_the_beast_heart",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Берсерка",
+    "eng": "Path of the Berserker",
+    "url": "/classes/alternate_barbarian/path_of_the_berserker",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Крови И Железа",
+    "eng": "Path of Blood and Iron",
+    "url": "/classes/alternate_barbarian/path_of_blood_and_iron",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Громилы",
+    "eng": "Path of the Brute",
+    "url": "/classes/alternate_barbarian/path_of_the_brute",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Чемпиона",
+    "eng": "Path of the Champion",
+    "url": "/classes/alternate_barbarian/path_of_the_champion",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Стихийного Хаоса",
+    "eng": "Path of Elemental Chaos",
+    "url": "/classes/alternate_barbarian/path_of_elemental_chaos",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Ликана",
+    "eng": "Path of the Lycan",
+    "url": "/classes/alternate_barbarian/path_of_the_lycan",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Чародейства",
+    "eng": "Path of Sorcery",
+    "url": "/classes/alternate_barbarian/path_of_sorcery",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Путь Фанатика",
+    "eng": "Path of the Zealot",
+    "url": "/classes/alternate_barbarian/path_of_the_zealot",
+    "source": "LH",
+    "group": "HB"
+   }
+  ]
+ },
+ "alternate_rogue": {
+  "name_rus": "Альтернативный плут",
+  "name_eng": "Alternate Rogue",
+  "url": "/classes/alternate_rogue",
+  "spellcasterType": "NONE",
+  "spellAbility": "INTELLIGENCE",
+  "archetypes": [
+   {
+    "rus": "Мистический Ловкач",
+    "eng": "Arcane Trickster",
+    "url": "/classes/alternate_rogue/arcane_trickster",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Убийца",
+    "eng": "Assassin",
+    "url": "/classes/alternate_rogue/assassin",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Следователь",
+    "eng": "Investigator",
+    "url": "/classes/alternate_rogue/investigator",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Кукловод",
+    "eng": "Mastermind",
+    "url": "/classes/alternate_rogue/mastermind",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Фантом",
+    "eng": "Phantom",
+    "url": "/classes/alternate_rogue/phantom",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Псиклинок",
+    "eng": "Psiknife",
+    "url": "/classes/alternate_rogue/psiknife",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Скаут",
+    "eng": "Skout",
+    "url": "/classes/alternate_rogue/skout",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Дуэлянт",
+    "eng": "Swashbuckler",
+    "url": "/classes/alternate_rogue/swashbuckler",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Акробат",
+    "eng": "Acrobat",
+    "url": "/classes/alternate_rogue/acrobat",
+    "source": "LHEX",
+    "group": "HB"
+   },
+   {
+    "rus": "Мститель",
+    "eng": "Avenger",
+    "url": "/classes/alternate_rogue/avenger",
+    "source": "LHEX",
+    "group": "HB"
+   },
+   {
+    "rus": "Кровавый Клинок",
+    "eng": "Bloodknife",
+    "url": "/classes/alternate_rogue/bloodknife",
+    "source": "LHEX",
+    "group": "HB"
+   },
+   {
+    "rus": "Игрок",
+    "eng": "Gambler",
+    "url": "/classes/alternate_rogue/gambler",
+    "source": "LHEX",
+    "group": "HB"
+   },
+   {
+    "rus": "Громила",
+    "eng": "Ruffian",
+    "url": "/classes/alternate_rogue/ruffian",
+    "source": "LHEX",
+    "group": "HB"
+   },
+   {
+    "rus": "Диверсант",
+    "eng": "Saboteur",
+    "url": "/classes/alternate_rogue/saboteur",
+    "source": "LHEX",
+    "group": "HB"
+   },
+   {
+    "rus": "Искатель",
+    "eng": "Seeker",
+    "url": "/classes/alternate_rogue/seeker",
+    "source": "LHEX",
+    "group": "HB"
+   },
+   {
+    "rus": "Перевёртыш",
+    "eng": "Skinchanger",
+    "url": "/classes/alternate_rogue/skinchanger",
+    "source": "LHEX",
+    "group": "HB"
+   },
+   {
+    "rus": "Хирург",
+    "eng": "Surgeon",
+    "url": "/classes/alternate_rogue/surgeon",
+    "source": "LHEX",
+    "group": "HB"
+   },
+   {
+    "rus": "Взломщик",
+    "eng": "Burglar",
+    "url": "/classes/alternate_rogue/burglar",
+    "source": "LH",
+    "group": "HB"
+   }
+  ]
+ },
+ "commoner": {
+  "name_rus": "Обыватель",
+  "name_eng": "Commoner",
+  "url": "/classes/commoner",
+  "spellcasterType": "NONE",
+  "spellAbility": "CONSTITUTION",
+  "archetypes": [
+   {
+    "rus": "Фермер",
+    "eng": "Farmer",
+    "url": "/classes/commoner/farmer",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Трактирщик",
+    "eng": "Innkeeper",
+    "url": "/classes/commoner/innkeeper",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Рабочий",
+    "eng": "Bulky",
+    "url": "/classes/commoner/bulky",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Старожил",
+    "eng": "Old Timer",
+    "url": "/classes/commoner/old_timer",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Городской Стражник",
+    "eng": "Simple Exploits",
+    "url": "/classes/commoner/simple_exploits",
+    "source": "LH",
+    "group": "HB"
+   }
+  ]
+ },
+ "alternate_ranger": {
+  "name_rus": "Альтернативный следопыт",
+  "name_eng": "Alternate Ranger",
+  "url": "/classes/alternate_ranger",
+  "spellcasterType": "HALF",
+  "spellAbility": "WISDOM",
+  "archetypes": [
+   {
+    "rus": "Конклав Повелителя Зверей",
+    "eng": "Beast Master Conclave",
+    "url": "/classes/alternate_ranger/beast_master_conclave",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Конклав Охотника",
+    "eng": "Hunter Conclave",
+    "url": "/classes/alternate_ranger/hunter_conclave",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Конклав Истребителя Монстров",
+    "eng": "Monster Slayer Conclave",
+    "url": "/classes/alternate_ranger/monster_slayer_conclave",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Конклав Разрушителей Заклинаний",
+    "eng": "Spellbreaker Conclave",
+    "url": "/classes/alternate_ranger/spellbreaker_conclave",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Конклав Сталкера Глубин",
+    "eng": "Deep Stalker Conclave",
+    "url": "/classes/alternate_ranger/deep_stalker_conclave",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Конклав Стража Дракона",
+    "eng": "Drake Guard Conclave",
+    "url": "/classes/alternate_ranger/drake_guard_conclave",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Конклав Странника Фей",
+    "eng": "Fey Wanderer Conclave",
+    "url": "/classes/alternate_ranger/fey_wanderer_conclave",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Конклав Стража Планов",
+    "eng": "Planar Warden Conclave",
+    "url": "/classes/alternate_ranger/planar_warden_conclave",
+    "source": "LH",
+    "group": "HB"
+   },
+   {
+    "rus": "Конклав Хранителя Роя",
+    "eng": "Swarm Keeper Conclave",
+    "url": "/classes/alternate_ranger/swarm_keeper_conclave",
+    "source": "LH",
+    "group": "HB"
+   }
+  ]
+ },
+ "inventor": {
+  "name_rus": "Механист",
+  "name_eng": "Inventor",
+  "url": "/classes/inventor",
+  "spellcasterType": "HALF",
+  "spellAbility": "INTELLIGENCE",
+  "archetypes": [
+   {
+    "rus": "Гаджетник",
+    "eng": "Gadgetsmith",
+    "url": "/classes/inventor/gadgetsmith",
+    "source": "ICB",
+    "group": "HB"
+   }
+  ]
+ }
+}

@@ -225,6 +225,37 @@ func test_default_resources_per_class() -> bool:
 	return true
 
 
+func test_subclass_resources() -> bool:
+	var stats := {"str": 10, "dex": 10, "con": 10, "int": 16, "wis": 16, "cha": 10}
+	var divination := Rules.default_resources({"wizard": 5}, stats,
+			{"wizard": "wizard/divination"})
+	assert_eq(_res_max(divination, "cls:wizard:sub:a328_portent"), 2,
+			"волшебник прорицания: две кости знамения")
+	assert_eq(_res_max(divination, "cls:wizard:sub:a330_the_third_eye"), -1,
+			"третий глаз появляется с 10 уровня")
+	var high := Rules.default_resources({"wizard": 14}, stats,
+			{"wizard": "wizard/divination"})
+	assert_eq(_res_max(high, "cls:wizard:sub:a328_portent"), 3,
+			"великое знамение добавляет третью кость")
+
+	var grave := Rules.default_resources({"cleric": 6}, stats,
+			{"cleric": "cleric/grave"})
+	assert_eq(_res_max(grave, "cls:cleric:sub:a91_uses"), 3,
+			"глаза могилы: модификатор Мудрости")
+
+	var ancients := Rules.default_resources({"paladin": 6}, stats,
+			{"paladin": "paladin/ancients"})
+	assert_eq(_res_max(ancients, "cls:paladin:channel_divinity"), 1,
+			"проведение энергии остаётся базовым ресурсом")
+	var channel := 0
+	for entry in ancients:
+		if str(entry.get("name", "")).contains("канал") \
+				or str(entry.get("name", "")).contains("Проведение"):
+			channel += 1
+	assert_eq(channel, 1, "трата проведения не добавлена вторым ресурсом")
+	return true
+
+
 func test_sync_character_adds_and_removes_default_resources() -> bool:
 	var hero := _hero()
 	hero.classes["cleric"] = 1

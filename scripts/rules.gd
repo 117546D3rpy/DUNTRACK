@@ -30,9 +30,9 @@ const STAT_NAMES := {
 	"cha": "Харизма",
 }
 
-const FULL_CASTERS := ["bard", "cleric", "druid", "sorcerer", "wizard"]
-const HALF_CASTERS := ["paladin", "ranger", "artificer"]
 const PACT_CASTER := "warlock"
+## Классы, которые готовят заклинания (остальные известные — без лимита).
+const PREPARED_CLASSES := ["cleric", "druid", "wizard", "artificer"]
 
 ## Кости хитов классов, §8.13.
 const CLASS_HIT_DIE := {
@@ -118,15 +118,44 @@ static func total_level(classes: Dictionary) -> int:
 
 # --- Заклинатели и ячейки ---------------------------------------------------
 
-static func caster_level(classes: Dictionary, third_caster: Dictionary = {}) -> int:
+## Тип кастерства класса из data/classes.json (v1.15).
+static func caster_kind(class_id: String) -> String:
+	var kind := str(class_info(class_id).get("caster", "none"))
+	return kind if kind in ["full", "half", "third", "pact", "none"] else "none"
+
+
+static func subclass_entry(class_id: String, subclass_id: String) -> Dictionary:
+	if subclass_id.is_empty():
+		return {}
+	var subclasses: Variant = class_info(class_id).get("subclasses", [])
+	if not (subclasses is Array):
+		return {}
+	for entry in subclasses:
+		if entry is Dictionary and str(entry.get("id", "")) == subclass_id:
+			return entry
+	return {}
+
+
+static func caster_level(classes: Dictionary, subclasses: Dictionary = {}) -> int:
+	## Мультикласс: сначала складываем уровни по типам, затем делим суммы
+	## половинных на 2 и третьих на 3 (округление вниз).
 	var full := 0
-	for class_id in FULL_CASTERS:
-		full += int(classes.get(class_id, 0))
 	var half := 0
-	for class_id in HALF_CASTERS:
-		half += int(classes.get(class_id, 0))
-	var third := int(third_caster.get("eldritch_knight", 0))
-	third += int(third_caster.get("arcane_trickster", 0))
+	var third := 0
+	for class_id in classes.keys():
+		var level := int(classes[class_id])
+		if level <= 0:
+			continue
+		match caster_kind(str(class_id)):
+			"full":
+				full += level
+			"half":
+				half += level
+			"third":
+				var entry := subclass_entry(str(class_id),
+						str(subclasses.get(class_id, "")))
+				if str(entry.get("caster", "")) == "third":
+					third += level
 	return clampi(full + half / 2 + third / 3, 0, 20)
 
 
@@ -155,8 +184,121 @@ static func spell_slots_for_caster_level(level: int) -> Array:
 	return result
 
 
-static func spell_slots(classes: Dictionary, third_caster: Dictionary = {}) -> Array:
-	return spell_slots_for_caster_level(caster_level(classes, third_caster))
+static func spell_slots(classes: Dictionary, subclasses: Dictionary = {}) -> Array:
+	return spell_slots_for_caster_level(caster_level(classes, subclasses))
+
+
+## Максимальный уровень заклинаний по прогрессии класса (без общего пула ячеек).
+static func class_spell_max_level(class_id: String, level: int,
+		subclasses: Dictionary = {}) -> int:
+	if level <= 0:
+		return 0
+	var kind := caster_kind(class_id)
+	if kind == "pact":
+		return int(pact_magic(level).get("level", 0))
+	## Своя таблица класса: половинные округляются вверх (паладин 5 → 3),
+	## третьи — вверх от трети уровня; мультикласс при этом складывается
+	## с округлением вниз (caster_level).
+	var table_level := 0
+	if kind == "full":
+		table_level = level
+	elif kind == "half":
+		table_level = ceili(level / 2.0) if level >= 2 else 0
+	elif kind == "third":
+		var entry := subclass_entry(class_id, str(subclasses.get(class_id, "")))
+		if str(entry.get("caster", "")) == "third" and level >= 3:
+			table_level = ceili(level / 3.0)
+	if table_level <= 0:
+		return 0
+	var slots := spell_slots_for_caster_level(table_level)
+	for index in range(slots.size() - 1, -1, -1):
+		if int(slots[index]) > 0:
+			return index + 1
+	return 0
+
+
+## Лимит подготовленных заклинаний: уровень класса + модификатор
+## характеристики, минимум 1. Для известных кастеров лимита нет (−1).
+static func class_prepared_limit(class_id: String, level: int,
+		stats: Dictionary) -> int:
+	if level <= 0:
+		return 0
+	var info := class_info(class_id)
+	var prepared := bool(info.get("preparation_prepared",
+			class_id in PREPARED_CLASSES))
+	if not prepared:
+		return -1
+	var stat := str(info.get("cast_stat", ""))
+	var bonus := 0
+	if stat in CharacterState.STAT_KEYS:
+		bonus = modifier(int(stats.get(stat, 10)))
+	return maxi(1, level + bonus)
+
+
+## Заклинания подкласса, доступные на уровне класса (домены, клятвы и т.п.).
+## Только таблицы CLASS_LEVEL: у SPELL_LEVEL это расширение списка, а не
+## закреплённые заклинания; ключи там — уровни заклинаний, не класса.
+static func subclass_spells(class_id: String, subclass_id: String,
+		level: int) -> Array:
+	var entry := subclass_entry(class_id, subclass_id)
+	var levels: Variant = entry.get("levels", {})
+	var result: Array = []
+	if str(entry.get("level_type", "CLASS_LEVEL")) != "CLASS_LEVEL":
+		return result
+	if not (levels is Dictionary):
+		return result
+	for key in levels.keys():
+		if int(key) > level:
+			continue
+		var values: Variant = levels[key]
+		if not (values is Array):
+			continue
+		for value in values:
+			var spell_id := str(value)
+			if not spell_id.is_empty() and not result.has(spell_id):
+				result.append(spell_id)
+	return result
+
+
+## Класс, чей список заклинаний открывает подкласс (Мистический рыцарь
+## и Мистический ловкач учат по списку волшебника).
+static func subclass_spell_list(class_id: String, subclass_id: String) -> String:
+	return str(subclass_entry(class_id, subclass_id).get("spell_list", ""))
+
+
+static func _progress_value(table: Variant, level: int) -> int:
+	if not (table is Array) or (table as Array).is_empty():
+		return 0
+	if level < 1 or level > (table as Array).size():
+		return 0
+	return maxi(0, int(table[level - 1]))
+
+
+## Лимит заговоров класса по таблице прогрессии (подкласс важнее класса).
+static func class_cantrips_limit(class_id: String, level: int,
+		subclass_id: String = "") -> int:
+	if level <= 0:
+		return 0
+	var sub := subclass_entry(class_id, subclass_id)
+	var subclass_table: Variant = sub.get("cantrips_by_level")
+	if subclass_table is Array and not (subclass_table as Array).is_empty():
+		return _progress_value(subclass_table, level)
+	return _progress_value(class_info(class_id).get("cantrips_by_level"), level)
+
+
+## Лимит известных заклинаний; −1 — лимита нет (подготовляющий/нет таблицы).
+static func class_known_limit(class_id: String, level: int,
+		subclass_id: String = "") -> int:
+	if level <= 0:
+		return -1
+	var sub := subclass_entry(class_id, subclass_id)
+	var subclass_table: Variant = sub.get("known_by_level")
+	if subclass_table is Array and not (subclass_table as Array).is_empty():
+		return _progress_value(subclass_table, level)
+	var class_table: Variant = class_info(class_id).get("known_by_level")
+	if class_table is Array and not (class_table as Array).is_empty():
+		return _progress_value(class_table, level)
+	return -1
 
 
 static func hit_dice_max(classes: Dictionary) -> Dictionary:
@@ -205,7 +347,39 @@ static func magic_stat(character: CharacterState) -> String:
 			var caster := str(info.get("caster", "none"))
 			if caster in ["full", "half", "pact"]:
 				return str(info.get("cast_stat", ""))
+			if caster == "third":
+				var entry := subclass_entry(class_id, character.subclass_of(class_id))
+				if str(entry.get("caster", "")) == "third":
+					return str(info.get("cast_stat", ""))
 	return ""
+
+
+## Модификатор заклинательной характеристики конкретного класса.
+## null — у класса нет заклинательной характеристики.
+static func spellcasting_modifier(character: CharacterState,
+		class_id: String) -> Variant:
+	var stat := ""
+	if not class_id.is_empty():
+		stat = str(class_info(class_id).get("cast_stat", ""))
+	if stat.is_empty():
+		stat = magic_stat(character)
+	if stat.is_empty():
+		return null
+	return modifier(character.stat(stat))
+
+
+## Формула урона/лечения с числом вместо «+ мод.» (модификатор класса).
+static func spell_formula_text(entry: Dictionary, character: CharacterState,
+		class_id: String) -> String:
+	var formula := str(entry.get("formula", "")).strip_edges()
+	if formula.is_empty() or not formula.contains("мод."):
+		return formula
+	var value: Variant = spellcasting_modifier(character, class_id)
+	if value == null:
+		return formula
+	var number := int(value)
+	var replacement := "+ %d" % number if number >= 0 else "− %d" % absi(number)
+	return formula.replace("+ мод.", replacement).replace("мод.", str(number))
 
 
 static func armor_class(character: CharacterState, items: Array) -> int:
@@ -453,39 +627,85 @@ static func resource_max(def: Dictionary, level: int, stats: Dictionary) -> int:
 				maximum = int(pair[1])
 		if maximum > 0:
 			maximum = maxi(maximum, int(def.get("min", 0)))
-	elif def.has("per_level"):
-		maximum = int(def.get("per_level", 0)) * level
-	elif def.has("stat"):
+		return maximum
+	if def.has("per_level") and not def.has("stat") \
+			and not def.has("prof_mult") and not def.has("level_mult"):
+		return int(def.get("per_level", 0)) * level
+	## Ресурсы подклассов: база + характеристика + уровень + мастерство.
+	var value := int(def.get("base", 0))
+	if def.has("stat"):
 		var score := int(stats.get(str(def.get("stat", "")), 10))
-		maximum = maxi(int(def.get("min", 1)), modifier(score))
-	elif def.has("base"):
-		maximum = int(def.get("base", 0))
+		value += modifier(score) * int(def.get("stat_mult", 1))
+	if def.has("prof_mult"):
+		value += int(def.get("prof_mult", 0)) * proficiency(level)
+	if def.has("level_mult"):
+		value += int(def.get("level_mult", 0)) * level
+	if def.has("stat"):
+		maximum = maxi(int(def.get("min", 1)), value)
+	elif def.has("base") or def.has("prof_mult") or def.has("level_mult"):
+		maximum = maxi(int(def.get("min", 0)), value)
 	return maximum
 
 
-static func default_resources(classes: Dictionary, stats: Dictionary) -> Array:
+static func default_resources(classes: Dictionary, stats: Dictionary,
+		subclasses: Dictionary = {}) -> Array:
 	var result: Array = []
 	for class_id in classes_order():
 		var level := int(classes.get(class_id, 0))
 		if level <= 0:
 			continue
 		var definitions: Variant = class_info(class_id).get("resources", [])
-		if not (definitions is Array):
+		if definitions is Array:
+			for raw in definitions:
+				if not (raw is Dictionary):
+					continue
+				var maximum := resource_max(raw, level, stats)
+				if maximum <= 0:
+					continue
+				result.append({
+					"id": "cls:%s:%s" % [class_id, str(raw.get("key", ""))],
+					"name": str(raw.get("name", "Ресурс")),
+					"max": maximum,
+					"cur": maximum,
+					"recharge": str(raw.get("recharge", "long")),
+				})
+		## Свои ресурсы выбранного подкласса (Знамение, Глаза могилы…).
+		var subclass_id := str(subclasses.get(class_id, ""))
+		if subclass_id.is_empty():
 			continue
-		for raw in definitions:
+		var entry := subclass_entry(class_id, subclass_id)
+		var sub_definitions: Variant = entry.get("resources", [])
+		if not (sub_definitions is Array):
+			continue
+		for raw in sub_definitions:
 			if not (raw is Dictionary):
+				continue
+			if level < int(raw.get("level", 0)):
+				continue
+			var name := str(raw.get("name", "Ресурс"))
+			if _resource_name_taken(result, class_id, name):
 				continue
 			var maximum := resource_max(raw, level, stats)
 			if maximum <= 0:
 				continue
 			result.append({
-				"id": "cls:%s:%s" % [class_id, str(raw.get("key", ""))],
-				"name": str(raw.get("name", "Ресурс")),
+				"id": "cls:%s:sub:%s" % [class_id, str(raw.get("key", ""))],
+				"name": name,
 				"max": maximum,
 				"cur": maximum,
 				"recharge": str(raw.get("recharge", "long")),
 			})
 	return result
+
+
+static func _resource_name_taken(resources: Array, class_id: String, name: String) -> bool:
+	for entry in resources:
+		if not (entry is Dictionary):
+			continue
+		if str(entry.get("name", "")) == name \
+				and str(entry.get("id", "")).begins_with("cls:%s:" % class_id):
+			return true
+	return false
 
 
 ## Перезарядка по имени ресурса из classes.json; неизвестное — «долгий».
@@ -504,7 +724,8 @@ static func resource_recharge_default(resource_name: String) -> String:
 static func sync_character(character: CharacterState) -> bool:
 	## Подтягивает дефолтные ресурсы и ограничивает потраченное по максимумам.
 	var changed := false
-	var defaults := default_resources(character.classes, character.stats)
+	var defaults := default_resources(character.classes, character.stats,
+			character.class_subclasses)
 	var wanted := {}
 	for entry in defaults:
 		wanted[str(entry["id"])] = entry
@@ -539,14 +760,18 @@ static func sync_character(character: CharacterState) -> bool:
 			character.resources.append(entry.duplicate())
 			changed = true
 
-	for key in character.third_caster.keys():
-		var clamped := clampi(int(character.third_caster[key]), 0,
-				character.third_caster_host_level(str(key)))
-		if clamped != int(character.third_caster[key]):
-			character.third_caster[key] = clamped
+	## Подкласс допустим только для класса с уровнем > 0 и только из данных;
+	## ниже порога выбора подкласса (subclass_level) он сбрасывается.
+	for class_id in character.class_subclasses.keys():
+		var subclass_id := str(character.class_subclasses[class_id])
+		var level := character.class_level(str(class_id))
+		var threshold := int(class_info(str(class_id)).get("subclass_level", 3))
+		if level <= 0 or level < threshold \
+				or subclass_entry(str(class_id), subclass_id).is_empty():
+			character.class_subclasses.erase(class_id)
 			changed = true
 
-	var maximums := spell_slots(character.classes, character.third_caster)
+	var maximums := spell_slots(character.classes, character.class_subclasses)
 	for index in 9:
 		var maximum := int(maximums[index])
 		var used := int(character.slots_used[index])

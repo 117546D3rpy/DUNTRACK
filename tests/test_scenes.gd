@@ -7,6 +7,7 @@ const SCENE_PATHS := [
 	"res://scenes/tracker_rail.tscn",
 	"res://scenes/item_card.tscn",
 	"res://scenes/tracker_page.tscn",
+	"res://scenes/spells_page.tscn",
 	"res://scenes/inventory_page.tscn",
 	"res://scenes/settings_page.tscn",
 	"res://scenes/main.tscn",
@@ -81,9 +82,11 @@ func test_ui_with_character_data() -> bool:
 	var inventory_page: Node = main.find_child("InventoryPage", true, false)
 	var tracker_page: Node = main.find_child("TrackerPage", true, false)
 	var settings_page: Node = main.find_child("SettingsPage", true, false)
+	var spells_page: Node = main.find_child("SpellsPage", true, false)
 	assert_not_null(inventory_page, "страница инвентаря")
 	assert_not_null(tracker_page, "страница трекера")
 	assert_not_null(settings_page, "страница настроек")
+	assert_not_null(spells_page, "страница заклинаний")
 
 	if inventory_page != null:
 		# Добавление из словаря
